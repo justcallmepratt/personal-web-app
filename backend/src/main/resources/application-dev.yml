@@ -1,6 +1,7 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db.nxqiuqlwyjimioosaiio.supabase.co:5432/postgres?sslmode=require}
+    # No default: the database to use is deploy config, not code (practices review P3).
+    url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SUPABASE_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
