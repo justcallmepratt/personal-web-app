@@ -164,6 +164,38 @@ class MarketResearchJobTest {
     }
 
     @Test
+    void whenAnotherInstanceHoldsTheLock_theRunIsSkipped_andTheJobIsFreeAfterwards(CapturedOutput output) {
+        on();
+        RunLock heldElsewhere = (name, task) -> false;
+        job = new MarketResearchJob(TestSettings.on().build(), service, SATURDAY, heldElsewhere);
+        job.start();
+
+        job.scheduledRun();
+
+        verify(service, never()).run(any(), anyBoolean());
+        assertThat(job.running()).isFalse();
+        assertThat(output.getOut()).contains("Market research: skipped, because another instance of the API is running it");
+    }
+
+    @Test
+    void everyRunHappensInsideTheMarketResearchLock() {
+        on();
+        java.util.List<String> taken = new java.util.ArrayList<>();
+        RunLock recording = (name, task) -> {
+            taken.add(name);
+            task.run();
+            return true;
+        };
+        job = new MarketResearchJob(TestSettings.on().build(), service, SATURDAY, recording);
+        job.start();
+
+        job.scheduledRun();
+
+        assertThat(taken).containsExactly(MarketResearchJob.LOCK_NAME);
+        verify(service).run(WEEK, false);
+    }
+
+    @Test
     void ifTheJobIsSwitchedOffLater_aTriggerIsRefused() {
         on();
         job(TestSettings.on()).start();
@@ -193,7 +225,7 @@ class MarketResearchJobTest {
 
         assertThat(monday.currentWeek()).isEqualTo(LocalDate.of(2026, 11, 16));
         assertThat(sunday.currentWeek()).isEqualTo(LocalDate.of(2026, 11, 9));
-        assertThat(new MarketResearchJob(TestSettings.defaults(), service).currentWeek().getDayOfWeek().getValue())
+        assertThat(new MarketResearchJob(TestSettings.defaults(), service, RunLock.NONE).currentWeek().getDayOfWeek().getValue())
                 .isEqualTo(1);
     }
 }

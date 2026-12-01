@@ -396,10 +396,10 @@ three PostgreSQL classes need Docker and are skipped with a message without it; 
 fails if any is skipped. Any new table or entity should get a case there. `mvn verify`
 also enforces the JaCoCo gate (95% instructions).
 
-The `dev` profile's default datasource host is Supabase's direct host
-(`db.<ref>.supabase.co`), which is IPv6-only on the free plan. Production should set
-`SPRING_DATASOURCE_URL` to the Supabase session pooler instead (see
-[DEPLOYMENT.md](DEPLOYMENT.md)).
+The `dev` profile has no default datasource: `SPRING_DATASOURCE_URL` must be set, so a
+local run never reaches a real database by accident (practices review P3). Use the
+Supabase session pooler or a local Postgres; the direct `db.<ref>.supabase.co` host is
+IPv6-only on the free plan (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ## Database — Postgres (backend only)
 

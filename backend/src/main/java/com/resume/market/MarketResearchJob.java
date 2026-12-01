@@ -27,9 +27,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * the schedule is set up after startup, inside a catch, and a bad cron expression falls
  * back to the default.
  *
- * <p>The API runs as one instance, so one flag is enough to make sure two runs never
- * overlap: a trigger that arrives while a run is going is refused, not queued. The
- * database's unique week is the backstop.
+ * <p>Inside one instance, a flag makes sure two runs never overlap: a trigger that arrives
+ * while a run is going is refused, not queued. Across instances, each run takes a
+ * {@link RunLock}, so a second replica skips the run instead of fetching the same week
+ * again. The database's unique week is the backstop.
  */
 @Component
 public class MarketResearchJob {
@@ -37,21 +38,29 @@ public class MarketResearchJob {
 
     public enum Trigger { STARTED, ALREADY_RUNNING, DISABLED }
 
+    static final String LOCK_NAME = "market-research";
+
     private final MarketResearchSettings settings;
     private final MarketResearchService service;
     private final Clock clock;
+    private final RunLock lock;
     private final AtomicBoolean running = new AtomicBoolean();
     private volatile ThreadPoolTaskScheduler scheduler;
 
     @Autowired
-    public MarketResearchJob(MarketResearchSettings settings, MarketResearchService service) {
-        this(settings, service, Clock.systemUTC());
+    public MarketResearchJob(MarketResearchSettings settings, MarketResearchService service, RunLock lock) {
+        this(settings, service, Clock.systemUTC(), lock);
     }
 
     MarketResearchJob(MarketResearchSettings settings, MarketResearchService service, Clock clock) {
+        this(settings, service, clock, RunLock.NONE);
+    }
+
+    MarketResearchJob(MarketResearchSettings settings, MarketResearchService service, Clock clock, RunLock lock) {
         this.settings = settings;
         this.service = service;
         this.clock = clock;
+        this.lock = lock;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -125,7 +134,9 @@ public class MarketResearchJob {
 
     private void runAndRelease(boolean force) {
         try {
-            service.run(currentWeek(), force);
+            if (!lock.runExclusively(LOCK_NAME, () -> service.run(currentWeek(), force))) {
+                log.info("Market research: skipped, because another instance of the API is running it");
+            }
         } catch (Throwable e) {
             log.error("Market research run FAILED unexpectedly", e);
         } finally {

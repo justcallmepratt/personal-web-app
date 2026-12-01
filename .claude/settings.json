@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make verify)",
+      "Bash(make build)",
+      "Bash(make help)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(node .ci-baseline/bin/ci-baseline.mjs:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./.env.local)",
+      "Read(./**/.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env.*.local)",
+      "Read(./secrets/**)",
+      "Bash(make deploy:*)",
+      "Bash(make migrate:*)",
+      "Bash(git push --force:*)"
+    ]
+  }
+}
