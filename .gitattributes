@@ -1,0 +1,15 @@
+# Line endings are the repository's decision, not each machine's.
+# Text is stored with LF; Windows scripts are checked out with CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary: never touched.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.jar binary
+*.zip binary

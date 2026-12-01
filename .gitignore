@@ -14,7 +14,9 @@ backend/target/
 .idea/
 .vscode/
 *.iml
-.claude/
+.claude/*
+# Shared agent permissions are committed (ci-baseline); personal ones stay local.
+!.claude/settings.json
 
 # OS
 .DS_Store

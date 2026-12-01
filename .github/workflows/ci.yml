@@ -161,6 +161,31 @@ jobs:
       - name: Build
         run: pnpm build
 
+  # ── Baseline (.ci-baseline, from justcallmepratt/engineering-baseline) ──
+  # Config, Docker and CI hygiene for the whole repository, and the PR title as the
+  # squash commit's subject. No dependencies, no secrets.
+  baseline:
+    name: Baseline — config and PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Check the repository
+        run: node .ci-baseline/bin/ci-baseline.mjs check .
+
+      # Dependabot writes its own titles, which often run past 72 characters.
+      - name: Check the PR title
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | node .ci-baseline/bin/ci-baseline.mjs lint-commit --title
+
   # ── JobSync importer (tools/jobsync-importer) ────────────────────────────
   # A command-line tool with no dependencies: nothing to install, lint or build.
   # Its tests use synthetic backups and a mock API on localhost; no network, no secrets.
