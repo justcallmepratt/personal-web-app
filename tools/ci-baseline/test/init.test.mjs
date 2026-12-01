@@ -11,10 +11,13 @@ test('init copies the templates and vendors the tool', () => {
   const result = init(target)
   assert.equal(result.created.length, plan().length)
   for (const file of ['.github/workflows/ci.yml', 'Makefile', '.githooks/commit-msg', 'docs/CI_CD.md',
+    'AGENTS.md', 'CLAUDE.md', '.claude/settings.json', 'docs/AI_ENGINEERING.md',
     `${VENDOR_DIR}/bin/ci-baseline.mjs`, `${VENDOR_DIR}/src/check.mjs`]) {
     assert.ok(existsSync(join(target, file)), file)
   }
   assert.ok(statSync(join(target, '.githooks/commit-msg')).mode & 0o100, 'the hook is executable')
+  const settings = JSON.parse(readFileSync(join(target, '.claude/settings.json'), 'utf8'))
+  assert.ok(settings.permissions.deny.includes('Read(./.env)'), 'agents may not read .env')
 })
 
 test('init keeps existing files unless forced', () => {

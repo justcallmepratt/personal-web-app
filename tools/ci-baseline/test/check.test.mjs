@@ -86,3 +86,40 @@ test('findings name the file and line', () => {
 test('a missing directory is an error', () => {
   assert.throws(() => check('/no/such/dir'), /not a directory/)
 })
+
+test('AI: agent instructions are expected; either file counts', () => {
+  assert.deepEqual(withClean({ 'AGENTS.md': null }), ['warning:no-agent-instructions'])
+  assert.deepEqual(withClean({ 'AGENTS.md': null, 'CLAUDE.md': '@AGENTS.md\n' }), [])
+})
+
+test('AI: personal agent settings must be gitignored', () => {
+  const local = { '.claude/settings.local.json': '{}' }
+  assert.deepEqual(withClean(local), ['error:claude-local-settings'])
+  assert.deepEqual(withClean({ ...local, '.gitignore': '.env\n.claude/settings.local.json\n' }), [])
+  assert.deepEqual(withClean({ ...local, '.gitignore': '.env\n/.claude/\n' }), [])
+  // The shared settings file is meant to be committed.
+  assert.deepEqual(withClean({ '.claude/settings.json': '{}' }), [])
+})
+
+test('AI: a key in a client-bundled variable is an error', () => {
+  assert.deepEqual(withClean({ 'src/chat.ts': 'const key = process.env.NEXT_PUBLIC_OPENAI_API_KEY\n' }), ['error:public-secret'])
+  assert.deepEqual(withClean({ 'web/.env.local': 'VITE_ANTHROPIC_API_KEY=\n', '.gitignore': '.env\n.env.local\n' }), ['error:public-secret'])
+  assert.deepEqual(withClean({ 'src/a.js': 'import.meta.env.REACT_APP_STRIPE_SECRET\n' }), ['error:public-secret'])
+  assert.deepEqual(withClean({ '.env.example': 'NEXT_PUBLIC_MAPS_TOKEN=\n' }), ['error:public-secret'])
+  // Public settings that are not secrets, and server-side keys, are fine.
+  assert.deepEqual(withClean({ 'src/a.ts': 'process.env.NEXT_PUBLIC_SITE_URL\nprocess.env.ANTHROPIC_API_KEY\n' }), [])
+  // An identifier that only looks like one, a comment line in an env file, and tests are not reads.
+  assert.deepEqual(withClean({ 'src/rules.ts': 'const PUBLIC_SECRET = /x/\n', '.env.example': '# VITE_API_KEY=\n' }), [])
+  assert.deepEqual(withClean({ 'src/chat.test.ts': 'process.env.VITE_OPENAI_API_KEY\n' }), [])
+})
+
+test('AI: a model ID written into code is a warning; config, tests and docs are not scanned', () => {
+  assert.deepEqual(withClean({ 'src/llm.ts': "const model = 'claude-sonnet-5-5'\n" }), ['warning:hardcoded-model-id'])
+  assert.deepEqual(withClean({ 'app/llm.py': 'client.create(model="gpt-4o-mini")\n' }), ['warning:hardcoded-model-id'])
+  assert.deepEqual(withClean({ 'src/llm.ts': 'const model = process.env.LLM_MODEL\n' }), [])
+  assert.deepEqual(withClean({ 'src/llm.test.ts': "model: 'claude-haiku-5-5'\n" }), [])
+  assert.deepEqual(withClean({ 'test/fixtures.mjs': "model: 'gpt-5'\n" }), [])
+  assert.deepEqual(withClean({ 'docs/models.md': "'claude-opus-5-5'\n", '.env.example': 'LLM_MODEL=claude-opus-5-5\n' }), [])
+  // Unrelated strings that merely start the same way.
+  assert.deepEqual(withClean({ 'src/a.ts': "const css = 'gpt-header'\nconst k = 'claude-code'\n" }), [])
+})

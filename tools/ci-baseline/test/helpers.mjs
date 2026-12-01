@@ -20,6 +20,7 @@ export function repo(files = {}) {
 /** A repository with nothing for any rule to complain about. */
 export const CLEAN = {
   '.gitignore': 'node_modules/\n.env\n',
+  'AGENTS.md': '# Agent instructions\n',
   '.gitattributes': '* text=auto eol=lf\n',
   '.github/workflows/ci.yml': 'name: CI\n',
   Makefile: 'verify:\n\tnpm test\n',

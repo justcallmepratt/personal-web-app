@@ -177,8 +177,73 @@ export function gitattributes(root, files) {
     : [finding('no-gitattributes', 'warning', '.', 'no .gitattributes; line endings will depend on each machine', 'git hygiene')]
 }
 
+// ── AI engineering ──────────────────────────────────────────────────────────────────
+
+const SOURCE = /\.(m?[jt]sx?|cjs|py|java|kt|go|rb|cs|php|rs|swift)$/
+const TEST_PATH = /(^|\/)(test|tests|__tests__|spec|e2e)\/|\.(test|spec)\.[^/]+$/
+const readLines = (root, file) => readFileSync(join(root, file), 'utf8').split('\n')
+
+/** Agents need the project's rules in a file they read: AGENTS.md, imported by CLAUDE.md. */
+export function agentInstructions(root, files) {
+  return files.includes('AGENTS.md') || files.includes('CLAUDE.md') ? []
+    : [finding('no-agent-instructions', 'warning', '.', 'no AGENTS.md or CLAUDE.md; coding agents start without the project\'s rules', 'AI engineering')]
+}
+
+/** Personal agent settings hold local paths and grants; they must not be shared by accident. */
+export function claudeLocalSettings(root, files) {
+  const local = files.filter((f) => f.endsWith('.claude/settings.local.json'))
+  if (local.length === 0) return []
+  const ignore = existsSync(join(root, '.gitignore')) ? readFileSync(join(root, '.gitignore'), 'utf8') : ''
+  const ignored = ignore.split('\n').map((l) => l.trim().replace(/^\//, ''))
+    .some((l) => ['.claude/', '.claude', '.claude/settings.local.json', '**/.claude/settings.local.json', '*.local.json'].includes(l))
+  return ignored ? [] : local.map((f) =>
+    finding('claude-local-settings', 'error', f, 'personal agent settings are not gitignored; add .claude/settings.local.json to .gitignore', 'AI engineering'))
+}
+
+// A variable whose prefix makes the bundler ship it to the browser.
+const PUBLIC_NAME = '((?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC|NUXT_PUBLIC|GATSBY)_[A-Z0-9_]*?(?:API_KEY|APIKEY|SECRET|TOKEN|PASSWORD|PRIVATE_KEY))\\b'
+// Only a read of the environment counts, not any identifier that happens to match.
+const PUBLIC_SECRET_IN_CODE = new RegExp(`\\benv\\.${PUBLIC_NAME}`)
+const PUBLIC_SECRET_IN_ENV = new RegExp(`^\\s*(?:export\\s+)?${PUBLIC_NAME}\\s*=`)
+const ENV_FILE = /(^|\/)\.env(\.[a-z]+)?$/
+
+/** A key in a public-prefixed variable is in every visitor's browser. AI keys leak this way most. */
+export function publicSecrets(root, files) {
+  const out = []
+  for (const file of files.filter((f) => ENV_FILE.test(f) || (SOURCE.test(f) && !TEST_PATH.test(f)))) {
+    const pattern = ENV_FILE.test(file) ? PUBLIC_SECRET_IN_ENV : PUBLIC_SECRET_IN_CODE
+    readLines(root, file).forEach((line, i) => {
+      const match = pattern.exec(line)
+      if (match) {
+        out.push(finding('public-secret', 'error', `${file}:${i + 1}`,
+          `${match[1]} is bundled into client code; keep keys server-side and call the API from the server`, '12F III config, AI engineering'))
+      }
+    })
+  }
+  return out
+}
+
+// Model IDs as string literals: claude-…, gpt-4…, o3-mini, gemini-1.5-…
+const MODEL_ID = /["'`]((?:claude-(?:opus|sonnet|haiku|fable|instant|[0-9])|gpt-[0-9]|o[0-9]-|gemini-[0-9]|mistral-|llama-?[0-9])[A-Za-z0-9.:@_-]*)["'`]/
+
+/** A model ID in code turns a model upgrade into a code change; it belongs in config. */
+export function hardcodedModelIds(root, files) {
+  const out = []
+  for (const file of files.filter((f) => SOURCE.test(f) && !TEST_PATH.test(f))) {
+    readLines(root, file).forEach((line, i) => {
+      const match = MODEL_ID.exec(line)
+      if (match) {
+        out.push(finding('hardcoded-model-id', 'warning', `${file}:${i + 1}`,
+          `model "${match[1]}" is written into code; read it from config (e.g. LLM_MODEL) so an upgrade is a config change`, '12F III config, AI engineering'))
+      }
+    })
+  }
+  return out
+}
+
 export const RULES = [
   composeSecretDefaults, exampleEnvSecrets, envFileIgnored, lockfiles, dockerfiles, ciPresent, oneCommandBuild, gitattributes,
+  agentInstructions, claudeLocalSettings, publicSecrets, hardcodedModelIds,
 ]
 
 /** Runs every rule on root. */

@@ -1,6 +1,6 @@
 # ci-baseline
 
-A reusable CI/CD baseline for twelve-factor services. It copies a deployment pipeline,
+A reusable CI/CD and AI-engineering baseline for twelve-factor services. It copies a deployment pipeline,
 a `make` contract, git hooks and two checklists into a project. It also ships checks that
 catch what went wrong in this repository before a reviewer has to. Node 22, no
 dependencies.
@@ -12,6 +12,9 @@ The rules come from:
   [parallel change](https://martinfowler.com/bliki/ParallelChange.html).
 - The Linux kernel's [patch rules](https://www.kernel.org/doc/html/latest/process/submitting-patches.html).
 - The [fallacies of distributed computing](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing).
+- The way this repository works with coding agents and the ECC plugin: an `AGENTS.md` that
+  `CLAUDE.md` imports, reviews by specialist agents, each finding checked by hand, and
+  review files with Fixed, Ask and Note statuses.
 
 [`templates/docs/CI_CD.md`](templates/docs/CI_CD.md) maps each rule to the place it is enforced.
 
@@ -50,6 +53,9 @@ committing.
 | `.github/dependabot.yml` | Weekly grouped updates for Actions and Docker. |
 | `.gitattributes`, `.editorconfig`, `.gitignore`, `.env.example` | Line endings, formatting and config hygiene. |
 | `docs/CI_CD.md` | The pipeline, where each rule comes from, database changes, releases and rollback. |
+| `AGENTS.md`, `CLAUDE.md` | Agent instructions: layout, checks, rules. `CLAUDE.md` imports `AGENTS.md` so every agent reads the same file. |
+| `.claude/settings.json` | Shared agent permissions: allows `make verify` and read-only git; denies reading `.env`, `make deploy`, `make migrate` and force-push. |
+| `docs/AI_ENGINEERING.md` | Working with agents: context files, the plan → write → specialist review → human verification → record loop, guardrails. Building on models: config, timeouts, output validation, prompt injection, evals in CI, cost limits. |
 | `docs/PRODUCTION_READINESS.md` | Distributed-systems checklist: timeouts, retries, idempotency, locks, shutdown, observability. |
 
 ## Commands
@@ -74,6 +80,10 @@ ci-baseline lint-commit [file] [--title]  reads stdin without a file
 | `docker-unpinned-base` | warning | `FROM node` or `FROM node:latest` |
 | `no-makefile`, `no-verify-target` | warning | No single command that CI and people share |
 | `no-gitattributes` | warning | Line endings left to each machine |
+| `public-secret` | error | `process.env.NEXT_PUBLIC_OPENAI_API_KEY`, or `VITE_…_TOKEN=` in an env file: a key the bundler ships to every browser |
+| `claude-local-settings` | error | `.claude/settings.local.json` present but not gitignored |
+| `no-agent-instructions` | warning | No `AGENTS.md` or `CLAUDE.md` |
+| `hardcoded-model-id` | warning | `'claude-sonnet-…'`, `"gpt-4o"` written into source (tests excluded); it belongs in config |
 
 A variable counts as a secret when its name ends in `PASSWORD`, `PASS`, `SECRET`, `TOKEN`,
 `API_KEY`, `PRIVATE_KEY`, `ACCESS_KEY` or `CREDENTIAL(S)`.
@@ -101,7 +111,9 @@ A variable counts as a secret when its name ends in `PASSWORD`, `PASS`, `SECRET`
 
 These need judgement, so they are checklist items in the PR template and
 `PRODUCTION_READINESS.md`, not automated checks:
-- Timeouts on network calls.
+- Timeouts on network calls, including model calls.
+- Evals, output validation and prompt-injection defences.
+- Whether each AI review finding was checked by a person.
 - In-memory state.
 - Jobs that must run once.
 - Backward-compatible migrations.

@@ -3,6 +3,9 @@
 .env.local
 .env.*.local
 
+# Personal agent settings (the shared .claude/settings.json is committed)
+.claude/settings.local.json
+
 # Dependencies and build output
 node_modules/
 target/

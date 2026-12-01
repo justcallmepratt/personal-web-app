@@ -13,4 +13,8 @@
 - [ ] **Config:** new settings are env vars, listed in `.env.example`. Secrets have no default.
 - [ ] **Network calls:** each has a timeout. Retries only on idempotent operations, with
       backoff and jitter.
+- [ ] **AI-assisted:** if an agent wrote or reviewed part of this, I checked each change and
+      finding against the code myself, and the commit has a `Co-Authored-By:` trailer.
+- [ ] **Model calls:** the model ID comes from config, output is validated before use, and
+      evals cover any prompt change (docs/AI_ENGINEERING.md).
 - [ ] **Rollback:** redeploying the previous image is safe after this merges.

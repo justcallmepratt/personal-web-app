@@ -78,6 +78,13 @@ steps are also the commands people run.
 - **Good taste:** remove the special case rather than add a branch for it. Small functions,
   obvious names, comments that say why.
 
+## AI engineering
+
+How coding agents work in this repo (instructions, reviews, guardrails), and the rules for
+features that call a model, are in [AI_ENGINEERING.md](AI_ENGINEERING.md). `check` enforces
+the mechanical parts: agent instructions exist, personal agent settings are gitignored, no
+API key is in a client-side variable, and no model ID is written into code.
+
 ## Database changes: expand, then contract
 
 Migrations run **before** the new code, and the old code keeps running during the deploy
