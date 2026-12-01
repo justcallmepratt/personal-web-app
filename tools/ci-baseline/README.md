@@ -18,6 +18,15 @@ The rules come from:
 
 [`templates/docs/CI_CD.md`](templates/docs/CI_CD.md) maps each rule to the place it is enforced.
 
+## Wiki
+
+[`wiki/`](wiki/Home.md) is the reference behind the kit: 17 pages of rules, examples and
+sources. It covers code craft, git, CI/CD, Twelve-Factor, distributed systems, databases,
+testing, reliability, security, APIs, code review, AI engineering, the named laws, and the
+lessons from this repository. It was written without web access, so every source is
+listed in [`wiki/Sources.md`](wiki/Sources.md) with a **Verified** column to tick off.
+`init` does not copy the wiki into projects; it stays here as the shared reference.
+
 ## Use it in a project
 
 ```bash
