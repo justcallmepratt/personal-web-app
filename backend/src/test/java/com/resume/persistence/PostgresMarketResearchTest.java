@@ -8,6 +8,7 @@ import com.resume.market.MarketResearchService;
 import com.resume.market.MarketResearchService.Outcome;
 import com.resume.market.MarketResearchService.Status;
 import com.resume.market.MarketSummaryStore;
+import com.resume.market.PostgresRunLock;
 import com.resume.market.TargetRoles;
 import com.resume.model.ContentSuggestion;
 import com.resume.model.MarketResearchRun;
@@ -138,6 +139,7 @@ class PostgresMarketResearchTest {
     @Autowired ProjectRepository projects;
     @Autowired ExperienceRepository experiences;
     @Autowired JwtUtil jwt;
+    @Autowired PostgresRunLock runLock;
     @Autowired MockMvc mockMvc;
     @Autowired DataSource dataSource;
 
@@ -696,5 +698,39 @@ class PostgresMarketResearchTest {
                 .andExpect(jsonPath("$.summary.roles[1].role").value("forward-deployed-engineer"))
                 .andExpect(jsonPath("$.summary.roles[1].listingsExamined").value(0))
                 .andExpect(jsonPath("$.lastRun.status").value("completed"));
+    }
+
+    @Test
+    void theRunLock_letsOneHolderInAtATime_andIsFreedAfterwardsEvenWhenTheTaskFails() throws Exception {
+        java.util.concurrent.CountDownLatch held = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean secondRan = new java.util.concurrent.atomic.AtomicBoolean();
+
+        Thread first = new Thread(() -> runLock.runExclusively("market-research", () -> {
+            held.countDown();
+            try {
+                release.await(10, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }));
+        first.start();
+        assertThat(held.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+
+        // Another session, as a second replica would have: refused at once, task not run.
+        assertThat(runLock.runExclusively("market-research", () -> secondRan.set(true))).isFalse();
+        assertThat(secondRan).isFalse();
+        // A different name is a different lock.
+        assertThat(runLock.runExclusively("other-job", () -> { })).isTrue();
+
+        release.countDown();
+        first.join(10_000);
+
+        // Released: the next holder gets in, and a task that throws still releases it.
+        assertThatThrownBy(() -> runLock.runExclusively("market-research", () -> {
+            throw new IllegalStateException("boom");
+        })).isInstanceOf(IllegalStateException.class).hasMessage("boom");
+        assertThat(runLock.runExclusively("market-research", () -> secondRan.set(true))).isTrue();
+        assertThat(secondRan).isTrue();
     }
 }
