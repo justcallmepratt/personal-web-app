@@ -1,0 +1,20 @@
+# Weekly, grouped updates: one PR per ecosystem for patch and minor versions, so updates
+# arrive in small batches instead of a backlog. Add your app's ecosystem (npm, maven,
+# pip, gomod, ...) as another entry.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

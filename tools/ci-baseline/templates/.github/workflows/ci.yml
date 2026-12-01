@@ -1,0 +1,145 @@
+# CI/CD baseline. See docs/CI_CD.md for why each stage exists.
+#
+#   pull request:  title → baseline check → verify → build (no push)
+#   push to main:  baseline check → verify → build & push once → staging → production
+#
+# Every stage after "build" uses the same image digest. Nothing is rebuilt on the way to
+# production, so what was tested is what runs.
+#
+# Per-environment config lives in GitHub Environments (Settings → Environments):
+#   variables: BASE_URL                 secrets: whatever `make migrate` / `make deploy` need
+# Add required reviewers to "production" there if a person should approve each release.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A newer commit on a PR replaces the older run. On main, runs queue instead: cancelling
+# a deploy halfway leaves an environment in a state nobody chose.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The squash commit takes its subject from the PR title, so the title is the commit.
+  title:
+    name: PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      # The title is user input: pass it through the environment, never into the script.
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | node .ci-baseline/bin/ci-baseline.mjs lint-commit --title
+
+  baseline:
+    name: Baseline check
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node .ci-baseline/bin/ci-baseline.mjs check .
+
+  # The commit stage: fast, and the same command a person runs before pushing.
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Add the toolchain setup your stack needs here (setup-node, setup-java, ...).
+      - run: make verify
+
+  build:
+    name: Build image
+    needs: [baseline, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          make build IMAGE="$image"
+      # Only main publishes. A PR proves the image builds and stops there.
+      - name: Push
+        id: push
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          # Deploy by digest: a tag can be moved, a digest cannot.
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE")"
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+          echo "Published $digest" >> "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    name: Deploy to staging
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: ${{ vars.BASE_URL }}
+    # One deploy per environment at a time, and never cancelled halfway.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      # Migrations run before the new code, so they must be backward compatible:
+      # expand now, contract in a later release (docs/CI_CD.md, "Database changes").
+      - run: make migrate ENV=staging
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: make deploy ENV=staging IMAGE="${{ needs.build.outputs.image }}"
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      - run: make smoke BASE_URL="${{ vars.BASE_URL }}"
+
+  production:
+    name: Deploy to production
+    needs: [build, staging]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.BASE_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - run: make migrate ENV=production
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: make deploy ENV=production IMAGE="${{ needs.build.outputs.image }}"
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      - run: make smoke BASE_URL="${{ vars.BASE_URL }}"
