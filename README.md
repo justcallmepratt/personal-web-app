@@ -102,7 +102,7 @@ docker compose up --build
 Running the API outside Docker:
 
 ```bash
-cp backend/.env.example backend/.env   # fill in SUPABASE_DB_PASSWORD and JWT_SECRET
+cp backend/.env.example backend/.env   # fill in SPRING_DATASOURCE_URL, SUPABASE_DB_PASSWORD, JWT_SECRET
 cd backend && ./run-dev.sh             # Spring Boot on :8080
 ```
 
