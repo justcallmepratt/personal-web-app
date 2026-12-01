@@ -42,4 +42,5 @@ npm test
 
 - [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) is the security review. Don't repeat its findings.
 - [docs/ECC_REVIEW_2026-11.md](docs/ECC_REVIEW_2026-11.md) is the code review. Check its open "Ask" items before you change those areas.
+- [docs/PRACTICES_REVIEW_2026-12.md](docs/PRACTICES_REVIEW_2026-12.md) checks the repo against Twelve-Factor, Martin Fowler's CI and database practices, and Torvalds-style Git history. Check its open "Ask" items before you change those areas.
 - The owner uses the ECC plugin's skills and reviewer agents on this project.
