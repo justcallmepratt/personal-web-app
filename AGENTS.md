@@ -31,7 +31,7 @@ npm test
 ## Rules
 
 - **The site is public.** Never add an email address, phone number or home address to content, code, docs or commits.
-- **Never commit `backend/mvnw.cmd`.** It often shows as modified, but only because of line endings.
+- **`backend/mvnw.cmd` is stored with LF line endings, and checkouts get CRLF** (`backend/.gitattributes`). If it shows as modified, check `git ls-files --eol backend/mvnw.cmd` shows `i/lf` before you commit it.
 - **Commits:** author them as Pratham Sachan with the GitHub no-reply address. Use one small PR per area, branched from `main`, and never push to `main` directly.
 - **Dependencies:** prefer LTS lines (Node, Java, Spring Boot). Non-LTS libraries wait about three months after a release.
 - **Tests:** every fix or feature comes with tests. Tests live in `src/test` in each app and `backend/src/test`.
@@ -42,4 +42,5 @@ npm test
 
 - [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) is the security review. Don't repeat its findings.
 - [docs/ECC_REVIEW_2026-11.md](docs/ECC_REVIEW_2026-11.md) is the code review. Check its open "Ask" items before you change those areas.
+- [docs/PRACTICES_REVIEW_2026-12.md](docs/PRACTICES_REVIEW_2026-12.md) checks the repo against Twelve-Factor, Martin Fowler's CI and database practices, and Torvalds-style Git history. Check its open "Ask" items before you change those areas.
 - The owner uses the ECC plugin's skills and reviewer agents on this project.
