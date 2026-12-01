@@ -8,7 +8,7 @@ services:
     image: supabase/postgres:15.1.0.147
     container_name: personal-web-app-db
     environment:
-      POSTGRES_PASSWORD: ${SUPABASE_DB_PASSWORD:-password}
+      POSTGRES_PASSWORD: ${SUPABASE_DB_PASSWORD:?set SUPABASE_DB_PASSWORD in .env}
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
@@ -31,9 +31,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://supabase-db:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${SUPABASE_DB_PASSWORD:-password}
-      # The fallback JWT secret and admin password hash below are for local use only.
-      # The hash is a publicly known sample; never use either in a deployed environment.
+      SPRING_DATASOURCE_PASSWORD: ${SUPABASE_DB_PASSWORD:?set SUPABASE_DB_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ random bytes) in .env}
       # No default: a well-known sample hash would be a well-known admin password.
       ADMIN_PASSWORD_HASH: '${ADMIN_PASSWORD_HASH:?set ADMIN_PASSWORD_HASH (a bcrypt hash) in .env}'
@@ -47,8 +45,6 @@ services:
     depends_on:
       supabase-db:
         condition: service_healthy
-    volumes:
-      - ./backend/.env:/app/.env:ro
 
   # Frontend (Next.js)
   frontend:
