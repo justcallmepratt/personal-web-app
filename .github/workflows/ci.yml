@@ -186,30 +186,6 @@ jobs:
       - name: Smoke run
         run: node bin/jobsync-importer.mjs --help
 
-  # ── CI/CD baseline kit (tools/ci-baseline) ───────────────────────────────
-  # No dependencies. Tests use temporary directories only; no network, no secrets.
-  ci-baseline:
-    name: CI baseline kit — Node 22
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    defaults:
-      run:
-        working-directory: tools/ci-baseline
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      - name: Test
-        run: npm test
-
-      # The kit's own checks against this repository: errors fail, warnings are shown.
-      - name: Check this repository
-        run: node bin/ci-baseline.mjs check ../..
-
   # ── Kafka micro-frontend ─────────────────────────────────────────────────
   kafka:
     name: Kafka — Node 22 / pnpm

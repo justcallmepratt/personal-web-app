@@ -15,8 +15,6 @@ backend/target/
 .vscode/
 *.iml
 .claude/
-# The ci-baseline kit ships a shared .claude/settings.json template.
-!tools/ci-baseline/templates/.claude/
 
 # OS
 .DS_Store

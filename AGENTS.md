@@ -12,7 +12,6 @@ Portfolio site at <https://justcallmepratt.dev>. This file is for coding agents 
 | `backend/` | The API, on Railway | Spring Boot 4.1, Java 21, Maven |
 | `supabase/` | Postgres schema: `init.sql` for a new database, `migrations/` for the existing one. Keep the two in step | PostgreSQL |
 | `tools/jobsync-importer/` | CLI that files content suggestions from a JobSync backup | Node 22, no dependencies |
-| `tools/ci-baseline/` | Reusable CI/CD baseline for other projects: pipeline template, `check` and `lint-commit` | Node 22, no dependencies |
 
 Next.js 16 is not the Next.js in your training data. Each app has its own `AGENTS.md`. Read `node_modules/next/dist/docs/` in that app before writing Next.js code.
 
@@ -25,7 +24,7 @@ CI (`.github/workflows/ci.yml`) runs these. **Backend**, **Frontend** and **Admi
 pnpm install --frozen-lockfile && pnpm exec tsc --noEmit && pnpm lint && pnpm test && pnpm build
 # backend/: unit, slice and PostgreSQL (Testcontainers, needs Docker) tests, plus the coverage gate
 mvn -B verify
-# tools/jobsync-importer/ and tools/ci-baseline/
+# tools/jobsync-importer/
 npm test
 ```
 
