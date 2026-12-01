@@ -88,7 +88,9 @@ stays off until its three variables are set ([turn it on](#turn-on-market-resear
    contact rate limit, two CodeQL alerts to dismiss) are under "Security follow-ups" in
    the [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8) in Notion.
 7. **Dependabot PR #38** (Maven wrapper 3.10.0 → 3.10.1) is held: its diff rewrites
-   `backend/mvnw.cmd` with CRLF line endings. Merge or close it deliberately.
+   `backend/mvnw.cmd` with CRLF line endings. Once the file is stored as LF
+   ([practices review P15](PRACTICES_REVIEW_2026-12.md)), ask Dependabot to recreate it, then
+   review it.
 8. **Product work, not operations:** Vercel Web Analytics (decided, not
    added); turning on the weekly market research (built, off:
    [steps](#turn-on-market-research)); the monorepo move (later);

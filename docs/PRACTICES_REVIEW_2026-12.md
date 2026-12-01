@@ -69,12 +69,12 @@ The gaps fall into four areas:
 | P12 | Torvalds: one logical change per commit | history | PRs are squash-merged, so each PR becomes one commit. Several combine unrelated fixes: #112 has 7 changes across 16 files, and #117, #120 and #122 join fixes with ";". `git revert` and `git bisect` then work on the whole bundle | Ask: one fix per PR (AGENTS.md already says "one small PR per area"), or rebase-merge when a PR holds several atomic commits |
 | P13 | Torvalds: commit messages | history | 18 of the last 50 subjects are over 72 characters. The styles are mixed: `fix(api): …`, `Resume: …`, `JobSync importer: …`, `Add UMass …`. Bodies are good and explain why (see #112) | Ask: a PR-title check for Conventional Commits under 72 characters, since the squash commit takes its subject from the PR title |
 | P14 | Torvalds: don't break userspace | frontend ↔ API | Vercel and Railway deploy the same push independently, so for a few minutes the frontend and the API can be on different versions. An incompatible API change breaks the site in that window | Note: keep API changes backward compatible for one deploy. Add first and remove in a later PR, the same Parallel Change as P6 |
-| P15 | Git hygiene | backend | **Why `backend/mvnw.cmd` always shows as modified:** `backend/.gitattributes` says `*.cmd text eol=crlf`, but the file is stored in the index with CRLF. Git normalises `text` files to LF in the index, so it always sees a difference, and a stop hook that checks for uncommitted changes keeps firing. This is also why Dependabot #38 shows a CRLF rewrite | Ask: one commit made with `git add --renormalize backend/mvnw.cmd` (stores LF, and checkouts still get CRLF) ends it for good. AGENTS.md forbids committing the file, so this needs your approval and a matching AGENTS.md change |
+| P15 | Git hygiene | backend | **Why `backend/mvnw.cmd` always shows as modified:** `backend/.gitattributes` says `*.cmd text eol=crlf`, but the file is stored in the index with CRLF. Git normalises `text` files to LF in the index, so it always sees a difference, and a stop hook that checks for uncommitted changes keeps firing. This is also why Dependabot #38 shows a CRLF rewrite | Fixed: renormalised with `git add --renormalize backend/mvnw.cmd`. The index now stores LF, checkouts still get CRLF, the content is unchanged, and AGENTS.md is updated to match |
 | P16 | Torvalds: signed history | GitHub settings | Signed commits are not required on `main` | Note: optional for a single-owner repo |
 
 ## Suggested order
 
-1. P15 and P3: small, and they remove day-to-day friction.
+1. P3: small, and it removes day-to-day friction.
 2. P7 and P8: owner settings, a few minutes each.
 3. P5: a small code change, with a test.
 4. P6: the largest. It changes how you deploy, so it needs a short plan first.
