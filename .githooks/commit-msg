@@ -1,0 +1,4 @@
+#!/bin/sh
+# Checks the commit message against the same rules CI applies to PR titles.
+# Turn on once per clone: git config core.hooksPath .githooks
+exec node .ci-baseline/bin/ci-baseline.mjs lint-commit "$1"
