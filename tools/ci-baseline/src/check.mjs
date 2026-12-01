@@ -180,7 +180,10 @@ export function gitattributes(root, files) {
 // ── AI engineering ──────────────────────────────────────────────────────────────────
 
 const SOURCE = /\.(m?[jt]sx?|cjs|py|java|kt|go|rb|cs|php|rs|swift)$/
-const TEST_PATH = /(^|\/)(test|tests|__tests__|spec|e2e)\/|\.(test|spec)\.[^/]+$/
+// A file is a test if it sits in a test directory or is named *.test.* / *.spec.*.
+const TEST_DIR = /(^|\/)(test|tests|__tests__|spec|e2e)\//
+const TEST_FILE = /\.(test|spec)\.[^/]+$/
+const isTest = (file) => TEST_DIR.test(file) || TEST_FILE.test(file)
 const readLines = (root, file) => readFileSync(join(root, file), 'utf8').split('\n')
 
 /** Agents need the project's rules in a file they read: AGENTS.md, imported by CLAUDE.md. */
@@ -210,7 +213,7 @@ const ENV_FILE = /(^|\/)\.env(\.[a-z]+)?$/
 /** A key in a public-prefixed variable is in every visitor's browser. AI keys leak this way most. */
 export function publicSecrets(root, files) {
   const out = []
-  for (const file of files.filter((f) => ENV_FILE.test(f) || (SOURCE.test(f) && !TEST_PATH.test(f)))) {
+  for (const file of files.filter((f) => ENV_FILE.test(f) || (SOURCE.test(f) && !isTest(f)))) {
     const pattern = ENV_FILE.test(file) ? PUBLIC_SECRET_IN_ENV : PUBLIC_SECRET_IN_CODE
     readLines(root, file).forEach((line, i) => {
       const match = pattern.exec(line)
@@ -229,7 +232,7 @@ const MODEL_ID = /["'`]((?:claude-(?:opus|sonnet|haiku|fable|instant|[0-9])|gpt-
 /** A model ID in code turns a model upgrade into a code change; it belongs in config. */
 export function hardcodedModelIds(root, files) {
   const out = []
-  for (const file of files.filter((f) => SOURCE.test(f) && !TEST_PATH.test(f))) {
+  for (const file of files.filter((f) => SOURCE.test(f) && !isTest(f))) {
     readLines(root, file).forEach((line, i) => {
       const match = MODEL_ID.exec(line)
       if (match) {
