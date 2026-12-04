@@ -61,6 +61,26 @@ describe('certification panel: credential plate', () => {
     expect(screen.getByText('VERIFIED')).not.toHaveAttribute('aria-hidden')
   })
 
+  it('puts the heading before the issuer in the DOM, and keeps the meta row visually first', () => {
+    const { container } = render(<CertificationsList items={[{ ...base, date: '2023-05', url: 'https://example.test/v' }]} />)
+    const heading = screen.getByRole('heading', { name: 'Cert' })
+    const issuer = screen.getByText('Issuer')
+    expect(heading.compareDocumentPosition(issuer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const plate = container.querySelector('.cred-plate')!
+    expect(plate.className).toContain('flex-col')
+    const meta = issuer.closest('p')!.parentElement!
+    const body = heading.closest('[class*="order-"]')!
+    expect(meta.className).toContain('order-1')
+    expect(body.className).toContain('order-2')
+  })
+
+  it('gives the VERIFIED tag screen-reader context without changing its visible text', () => {
+    render(<CertificationsList items={[{ ...base, url: 'https://example.test/v' }]} />)
+    const tag = screen.getByText('VERIFIED')
+    expect(tag.querySelector('.sr-only')).toHaveTextContent('credential link available')
+    expect(tag).toHaveTextContent(/^VERIFIED.*credential link available$/)
+  })
+
   it('hides decorative glyphs from assistive tech', () => {
     const { container } = render(<CertificationsList items={[{ ...base, url: 'https://example.test/v' }]} />)
     for (const el of container.querySelectorAll('[data-decor]')) {

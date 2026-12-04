@@ -20,18 +20,23 @@ interface PlateProps {
 /** Credential chip: a compact plate with a solid accent bar on its left edge. */
 export function CredentialPlate({ issuer, date, tag, children, className = '' }: PlateProps) {
   return (
-    <div className={`cred-plate h-full ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs uppercase tracking-widest font-[var(--font-mono)]">
+    // The heading (in children) comes first in the DOM so heading navigation
+    // lands on the certificate name; flex ordering keeps the meta row above it.
+    <div className={`cred-plate flex flex-col h-full ${className}`}>
+      <div className="order-2 mt-2 space-y-2">{children}</div>
+      <div className="order-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs uppercase tracking-widest font-[var(--font-mono)]">
         <p className="flex flex-wrap gap-x-2 text-cp-teal">
           <span>{issuer}</span>
           <span aria-hidden="true" data-decor>·</span>
           <span>{date}</span>
         </p>
         {tag && (
-          <span className="px-1.5 py-0.5 border border-cp-teal text-cp-teal tracking-widest">{tag}</span>
+          <span className="px-1.5 py-0.5 border border-cp-teal text-cp-teal tracking-widest">
+            {tag}
+            <span className="sr-only"> — credential link available</span>
+          </span>
         )}
       </div>
-      <div className="mt-2 space-y-2">{children}</div>
     </div>
   )
 }
