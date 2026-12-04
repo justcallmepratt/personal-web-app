@@ -305,11 +305,12 @@ body {
   box-shadow: 0 0 6px var(--color-cp-yellow);
 }
 
-@media (min-width: 768px) {
+/* Screen only: an unlayered `display` here would beat Tailwind's print:hidden. */
+@media screen and (min-width: 768px) {
   .hud-corner { display: block; }
 }
 
-@media (min-width: 1024px) {
+@media screen and (min-width: 1024px) {
   .hud-gauge { display: block; }
 }
 

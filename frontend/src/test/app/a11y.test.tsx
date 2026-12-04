@@ -139,6 +139,14 @@ describe('immersion layer motion is opt-in', () => {
   })
 })
 
+describe('HUD decorations on paper', () => {
+  it('only switches the corner brackets and the scroll gauge on for screens', () => {
+    expect(css).toMatch(/@media screen and \(min-width: 768px\) \{\s*\.hud-corner \{ display: block; \}/)
+    expect(css).toMatch(/@media screen and \(min-width: 1024px\) \{\s*\.hud-gauge \{ display: block; \}/)
+    expect(css).not.toMatch(/@media \(min-width: \d+px\) \{\s*\.hud-/)
+  })
+})
+
 describe('chamfered frame', () => {
   const bevel = css.slice(css.indexOf('@supports (corner-top-right-shape: bevel)'))
 
