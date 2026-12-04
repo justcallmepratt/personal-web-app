@@ -11,7 +11,7 @@ function SkeletonEntry() {
 
 export default function ExperienceLoading() {
   return (
-    <section className="max-w-6xl mx-auto px-4 py-16 space-y-12">
+    <section className="max-w-6xl mx-auto px-4 py-16 min-h-screen space-y-12">
       <div className="h-8 w-48 bg-cp-border animate-pulse mx-auto mb-12" />
       {Array.from({ length: 3 }).map((_, i) => <SkeletonEntry key={i} />)}
     </section>

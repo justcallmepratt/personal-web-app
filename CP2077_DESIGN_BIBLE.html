@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CP2077 UI Design Bible — Vilimovský / CDPR</title>
+<title>CP2077 UI Design Bible — unofficial fan reference</title>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   OFFICIAL CP2077 DESIGN SYSTEM — NEO MILITARISM
-   Source: Vladimír Vilimovský, Senior UI Artist, CDPR
-   behance.net/gallery/118663901 + /133185623
-   Game Days 2022 Talk + Fonts In Use confirmation
+   UNOFFICIAL FAN REFERENCE — NEO MILITARISM
+   After the public breakdowns by Vladimír Vilimovský (CDPR)
+   behance.net/gallery/118663901 + /133185623, Fonts In Use.
+   The variables below style this document only. The site's
+   tokens are in frontend/src/app/globals.css (section 10).
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 :root {
-  /* ── OFFICIAL PALETTE (confirmed: color-hex.com/color-palette/1041326) ── */
+  /* ── FAN-COMPILED PALETTE (color-hex.com/color-palette/1041326) ── */
   --red:        #C5003C;   /* PRIMARY — Neo Militarism player UI red */
   --red-dark:   #880425;   /* Deep pressed/fill red */
   --red-glow:   #FF003C;   /* Neon bloom layer */
@@ -40,7 +41,7 @@
   --text:       #A8B0C8;
   --text-bright:#E8ECF8;
 
-  /* ── TYPOGRAPHY (confirmed: fontsinuse.com/uses/60926) ── */
+  /* ── TYPOGRAPHY (reported: fontsinuse.com/uses/60926) ── */
   --font-ui:      'Rajdhani', sans-serif;      /* PRIMARY — entire game UI */
   --font-display: 'Orbitron', sans-serif;      /* SECONDARY — decorative/non-critical */
   --font-mono:    'Share Tech Mono', monospace; /* Terminal / data streams */
@@ -915,24 +916,24 @@ tr:hover td { background: rgba(197,0,60,0.03); }
 <!-- TOP BAR -->
 <div class="topbar">
   <div class="topbar-logo">CP<span>//</span>2077 &nbsp; UI DESIGN BIBLE</div>
-  <div class="topbar-meta">SOURCE: <em>VLADIMÍR VILIMOVSKÝ</em> · SENIOR UI ARTIST · CD PROJEKT RED · 2018—PRESENT</div>
+  <div class="topbar-meta">UNOFFICIAL FAN REFERENCE · AFTER THE WORK OF <em>VLADIMÍR VILIMOVSKÝ</em>, SENIOR UI ARTIST, CD PROJEKT RED</div>
 </div>
 
 <div class="page">
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-eyebrow">// SCRAPED FROM OFFICIAL DESIGNER PORTFOLIO — BEHANCE + GAME DAYS 2022 TALK</div>
+  <div class="hero-eyebrow">// COMPILED FROM PUBLIC BREAKDOWNS AND REPORTS — NOT AN OFFICIAL DOCUMENT</div>
   <h1 class="hero-title" data-text="CYBERPUNK 2077 USER INTERFACE">CYBERPUNK 2077 USER INTERFACE</h1>
   <p class="hero-sub">
-    Complete design system extracted from <strong>Vladimír Vilimovský's</strong> official portfolio — both Behance parts — and cross-referenced with the Game Days 2022 talk "The Art of UI." All four official Night City UI styles documented. <strong>Neo Militarism</strong> is the default player UI and HUD. This document is the ground truth for implementation.
+    The design reference for justcallmepratt.dev, an unofficial fan homage. It records what is publicly reported about the game's interface, mainly <strong>Vladimír Vilimovský's</strong> two Behance breakdowns, and what the site does with it. <strong>Neo Militarism</strong> is the style the site follows. Where this document and the code disagree, the code in <code class="inline">frontend/src</code> wins; section 13 says how well each claim is supported.
   </p>
   <div class="hero-meta">
     <div class="hero-stat"><span class="hero-stat-val">VLADIMÍR VILIMOVSKÝ</span><span class="hero-stat-label">Senior UI Artist / CDPR</span></div>
-    <div class="hero-stat"><span class="hero-stat-val">2018 → PRESENT</span><span class="hero-stat-label">Engagement period</span></div>
-    <div class="hero-stat"><span class="hero-stat-val">NEO MILITARISM</span><span class="hero-stat-label">Default player UI style</span></div>
-    <div class="hero-stat"><span class="hero-stat-val">RAJDHANI</span><span class="hero-stat-label">Primary UI font (all game UI)</span></div>
-    <div class="hero-stat"><span class="hero-stat-val">#C5003C</span><span class="hero-stat-label">Primary accent — deliberate RED</span></div>
+    <div class="hero-stat"><span class="hero-stat-val">2018 → PRESENT</span><span class="hero-stat-label">At CDPR (reported)</span></div>
+    <div class="hero-stat"><span class="hero-stat-val">NEO MILITARISM</span><span class="hero-stat-label">Style the site follows</span></div>
+    <div class="hero-stat"><span class="hero-stat-val">RAJDHANI</span><span class="hero-stat-label">Running text on the site</span></div>
+    <div class="hero-stat"><span class="hero-stat-val">#C5003C</span><span class="hero-stat-label">Line red · text red is #FF2E57</span></div>
   </div>
 </div>
 
@@ -943,8 +944,8 @@ tr:hover td { background: rgba(197,0,60,0.03); }
   <div class="section-head">
     <span class="section-num">// 01</span>
     <div>
-      <div class="section-title">THE FOUR OFFICIAL UI STYLES</div>
-      <div class="section-desc">From the UI Art Bible (Part 1 — behance.net/gallery/118663901). Each style maps to a Night City societal era. Only Neo Militarism applies to the resume site.</div>
+      <div class="section-title">THE FOUR IN-WORLD STYLES</div>
+      <div class="section-desc">The game uses four art styles, each tied to an era of Night City (Behance Part 1; 80.lv interview with the concept team). The one-line mottos below are the reported ones. The swatches and "use in" notes are this document's own illustration, not taken from the art bible. Only Neo Militarism applies to the site.</div>
     </div>
   </div>
 
@@ -959,7 +960,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       <div class="style-tag tag-ref">STYLE 01</div>
       <div class="style-name">ENTROPISM</div>
       <p class="style-desc">Functional poverty. CRT terminal aesthetic, worn surfaces. Born from scarcity — minimal resources expressed through minimal design. Phosphor-green data readouts, industrial grime.</p>
-      <div class="style-phrase">// Survival over style</div>
+      <div class="style-phrase">// Necessity over style.</div>
       <div class="style-colors mt-8">
         <div class="swatch" style="background:#3D5A20;" title="#3D5A20"></div>
         <div class="swatch" style="background:#8AB060;" title="#8AB060"></div>
@@ -974,7 +975,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       <div class="style-tag tag-ref">STYLE 02</div>
       <div class="style-name">KITSCH</div>
       <p class="style-desc">Commercial excess. Maximum brightness, maximum noise. Neon signage and advertising saturation. Over-the-top visual overload — every surface screaming for attention.</p>
-      <div class="style-phrase">// Louder. More. Always more.</div>
+      <div class="style-phrase">// Style over substance.</div>
       <div class="style-colors mt-8">
         <div class="swatch" style="background:#FF69B4;" title="#FF69B4"></div>
         <div class="swatch" style="background:#9B59B6;" title="#9B59B6"></div>
@@ -986,9 +987,9 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     </div>
 
     <div class="style-card style-neomil">
-      <div class="style-tag tag-default">STYLE 03 — DEFAULT PLAYER UI</div>
+      <div class="style-tag tag-default">STYLE 03 — THE PLAYER'S UI AND HUD</div>
       <div class="style-name">NEO MILITARISM</div>
-      <p class="style-desc">Cold, threatening elegance. Corporate precision with militaristic formality. "Substance over style." Forceful, functional, high-quality — never flashy. <strong style="color:var(--red)">RED is the primary color</strong> — a deliberate non-conformist decision against all UI conventions. Encountered in wealthy corporate zones and business districts.</p>
+      <p class="style-desc">Cold, threatening elegance. Corporate precision with militaristic formality. Forceful, functional, never flashy. <strong style="color:var(--red)">Red is the default colour</strong>, a choice the UI team itself called a struggle because red normally means a fault (quote below).</p>
       <div class="style-phrase">// Substance over style.</div>
       <div class="style-colors mt-8">
         <div class="swatch" style="background:#C5003C;" title="#C5003C PRIMARY"></div>
@@ -997,14 +998,14 @@ tr:hover td { background: rgba(197,0,60,0.03); }
         <div class="swatch" style="background:#55EAD4;" title="#55EAD4 TERTIARY"></div>
         <div class="swatch" style="background:#000000;border:1px solid #333;" title="#000000"></div>
       </div>
-      <div class="mt-8" style="font-size:10px;color:var(--text-dim);">⚠ IMPLEMENT THIS STYLE. All other styles are reference only.</div>
+      <div class="mt-8" style="font-size:10px;color:var(--text-dim);">The site follows this style. The other three are reference only.</div>
     </div>
 
     <div class="style-card style-neokitsch">
       <div class="style-tag tag-ref">STYLE 04</div>
       <div class="style-name">NEO KITSCH</div>
       <p class="style-desc">Premium commercial luxury. Gold accents, high-end advertising aesthetic. Status signaling through material quality. Refined excess — not cheap neon but opulent gold. Corporate elite.</p>
-      <div class="style-phrase">// Luxury as language.</div>
+      <div class="style-phrase">// Style and substance.</div>
       <div class="style-colors mt-8">
         <div class="swatch" style="background:#D8BC66;" title="#D8BC66"></div>
         <div class="swatch" style="background:#B89A40;" title="#B89A40"></div>
@@ -1025,19 +1026,19 @@ tr:hover td { background: rgba(197,0,60,0.03); }
 </div>
 
 <!-- ════════════════════════════════════════════
-     SECTION 02 — OFFICIAL COLOR PALETTE
+     SECTION 02 — COLOUR SYSTEM
      ════════════════════════════════════════════ -->
 <div class="section">
   <div class="section-head">
     <span class="section-num">// 02</span>
     <div>
       <div class="section-title">NEO MILITARISM COLOR SYSTEM</div>
-      <div class="section-desc">Confirmed palette: color-hex.com/color-palette/1041326 + ColorsWall Art Bible extractions + Vilimovský's stated design intent.</div>
+      <div class="section-desc">Fan-compiled values (color-hex.com/color-palette/1041326 and similar). No official hex values were found. The site takes its three accents from this palette and adds a brighter red for text, because the line red is too dark to read as text on black.</div>
     </div>
   </div>
 
   <!-- Primary colors -->
-  <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// PRIMARY PALETTE — CONFIRMED</div>
+  <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// SITE ACCENTS</div>
   <div class="grid-5">
 
     <div class="color-block">
@@ -1050,7 +1051,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">NEO-MIL RED</div>
-        <div class="color-role">Player HUD primary. Active states, borders, headings. The defining color of Neo Militarism.</div>
+        <div class="color-role">Site token <strong>cp-red-deep</strong>. Borders, fills and glows only: 3.0–3.4:1 on the site backgrounds, below WCAG AA for text.</div>
       </div>
     </div>
 
@@ -1063,7 +1064,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">DEEP RED</div>
-        <div class="color-role">Pressed states. Fill for active panels. Shadow layer on primary red elements.</div>
+        <div class="color-role">Reference only. Not used on the site.</div>
       </div>
     </div>
 
@@ -1076,7 +1077,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">COMBAT YELLOW</div>
-        <div class="color-role">Secondary accent. Warnings, highlights, secondary CTAs. Also used as branding on game marketing.</div>
+        <div class="color-role">Site token <strong>cp-yellow</strong>. Logo, taglines, secondary buttons, links, notices and the scroll marker.</div>
       </div>
     </div>
 
@@ -1089,7 +1090,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">NET TEAL</div>
-        <div class="color-role">Tertiary. Hacker / NET contexts only. Terminal inputs, data stream visualizations, hacking minigame.</div>
+        <div class="color-role">Site token <strong>cp-teal</strong>. Field labels, chips, the terminal cursor, HUD readouts and brackets. Used across the site, not only in terminal contexts.</div>
       </div>
     </div>
 
@@ -1102,23 +1103,24 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">VOID BLACK</div>
-        <div class="color-role">Absolute background. No gradients on page background. Pure black only.</div>
+        <div class="color-role">Page background, set on &lt;html&gt;. A faint grid and two corner glows sit on top of it (section 07).</div>
       </div>
     </div>
 
   </div>
 
   <!-- Extended -->
-  <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin:20px 0 8px;font-family:var(--font-mono)">// EXTENDED PALETTE — FROM ART BIBLE (ColorsWall / CDPR Design Bible)</div>
+  <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin:20px 0 8px;font-family:var(--font-mono)">// TEXT RED, THEN REFERENCE COLOURS THE SITE DOES NOT USE</div>
   <div class="grid-5">
 
     <div class="color-block">
-      <div class="color-swatch" style="background:#FF003C;">
-        <div class="color-info"><span class="color-hex">#FF003C</span><span class="color-token">--red-glow</span></div>
+      <div class="color-swatch" style="background:#FF2E57;">
+        <span class="color-primary-mark">★ TEXT</span>
+        <div class="color-info"><span class="color-hex">#FF2E57</span><span class="color-token">cp-red</span></div>
       </div>
       <div class="color-body">
-        <div class="color-name">NEON BLOOM</div>
-        <div class="color-role">box-shadow glow layer only. Never as fill color. Always at reduced opacity.</div>
+        <div class="color-name">TEXT RED</div>
+        <div class="color-role">Site token <strong>cp-red</strong>. Every piece of red text: 5.1–5.8:1 on the site backgrounds. Not from the fan palette; chosen for contrast.</div>
       </div>
     </div>
 
@@ -1128,7 +1130,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">BRIGHT YELLOW</div>
-        <div class="color-role">Brighter yellow variant from Art Bible. Use for highest-priority highlight states.</div>
+        <div class="color-role">Reference only. Not used on the site.</div>
       </div>
     </div>
 
@@ -1138,7 +1140,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">NEO KITSCH GOLD</div>
-        <div class="color-role">High-tier item indicators. Legendary rarity level. Featured project badges.</div>
+        <div class="color-role">Reference only (Neo Kitsch). Not used on the site.</div>
       </div>
     </div>
 
@@ -1148,7 +1150,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">DEEP TEAL</div>
-        <div class="color-role">Dark teal for secondary data panels in hacker context.</div>
+        <div class="color-role">Reference only. Not used on the site.</div>
       </div>
     </div>
 
@@ -1158,14 +1160,14 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </div>
       <div class="color-body">
         <div class="color-name">WARM GRAY</div>
-        <div class="color-role">Body text. Descriptive copy. Secondary UI labels not warranting accent color.</div>
+        <div class="color-role">Reference only. Site body text is cp-text #C8CDD8.</div>
       </div>
     </div>
 
   </div>
 
   <!-- Surface system -->
-  <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin:20px 0 8px;font-family:var(--font-mono)">// SURFACE HIERARCHY</div>
+  <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin:20px 0 8px;font-family:var(--font-mono)">// SITE SURFACES AND NEUTRALS (globals.css)</div>
   <table>
     <thead>
       <tr>
@@ -1173,12 +1175,14 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       </tr>
     </thead>
     <tbody>
-      <tr><td class="td-token">--black</td><td class="td-hex">#000000</td><td><span class="td-dot" style="background:#000000;border:1px solid #333;"></span></td><td class="td-role">Page background — absolute black, no exceptions</td></tr>
-      <tr><td class="td-token">--surface</td><td class="td-hex">#0D0D0D</td><td><span class="td-dot" style="background:#0D0D0D;"></span></td><td class="td-role">Base panel background — dark but not pure black</td></tr>
-      <tr><td class="td-token">--surface-2</td><td class="td-hex">#111318</td><td><span class="td-dot" style="background:#111318;"></span></td><td class="td-role">Elevated surface — cards, popovers, overlays</td></tr>
-      <tr><td class="td-token">--surface-3</td><td class="td-hex">#161820</td><td><span class="td-dot" style="background:#161820;"></span></td><td class="td-role">Highest elevation — tooltips, active panel states</td></tr>
-      <tr><td class="td-token">--border</td><td class="td-hex">#1C2030</td><td><span class="td-dot" style="background:#1C2030;"></span></td><td class="td-role">Default inactive border</td></tr>
-      <tr><td class="td-token">--muted</td><td class="td-hex">#3A4060</td><td><span class="td-dot" style="background:#3A4060;"></span></td><td class="td-role">Muted / disabled element text</td></tr>
+      <tr><td class="td-token">cp-dark</td><td class="td-hex">#000000</td><td><span class="td-dot" style="background:#000000;border:1px solid #333;"></span></td><td class="td-role">Page background. True black, so OLED pixels are off</td></tr>
+      <tr><td class="td-token">cp-panel</td><td class="td-hex">#0A0A10</td><td><span class="td-dot" style="background:#0A0A10;"></span></td><td class="td-role">Mobile menu and secondary panels</td></tr>
+      <tr><td class="td-token">(HUD panel)</td><td class="td-hex">#111318</td><td><span class="td-dot" style="background:#111318;"></span></td><td class="td-role">HUDChrome panel background. Not a token yet; hard-coded in HUDChrome.tsx</td></tr>
+      <tr><td class="td-token">cp-border</td><td class="td-hex">#1E2235</td><td><span class="td-dot" style="background:#1E2235;"></span></td><td class="td-role">Hairlines, dividers and the page grid</td></tr>
+      <tr><td class="td-token">cp-border-strong</td><td class="td-hex">#5F6688</td><td><span class="td-dot" style="background:#5F6688;"></span></td><td class="td-role">Field and control outlines: 3.3:1 or better (WCAG needs 3:1)</td></tr>
+      <tr><td class="td-token">cp-muted</td><td class="td-hex">#7A82A2</td><td><span class="td-dot" style="background:#7A82A2;"></span></td><td class="td-role">Muted text: 4.9:1 or better. The older #3A4060 failed AA</td></tr>
+      <tr><td class="td-token">cp-text</td><td class="td-hex">#C8CDD8</td><td><span class="td-dot" style="background:#C8CDD8;"></span></td><td class="td-role">Body text</td></tr>
+      <tr><td class="td-token">cp-focus</td><td class="td-hex">#FFFFFF</td><td><span class="td-dot" style="background:#FFFFFF;"></span></td><td class="td-role">Keyboard focus outline, 2px</td></tr>
     </tbody>
   </table>
 
@@ -1186,10 +1190,10 @@ tr:hover td { background: rgba(197,0,60,0.03); }
   <div class="panel panel-accent mt-16" style="padding:14px 18px;">
     <div class="panel-label">CRITICAL DESIGN RULE</div>
     <div style="font-size:13px;color:var(--text-bright);line-height:1.7;font-weight:600;margin-top:4px;">
-      RED (#C5003C) IS THE DEFAULT PRIMARY COLOR — NOT AN ERROR STATE.
+      RED IS THE DEFAULT COLOUR, NOT AN ERROR STATE — AND RED TEXT IS #FF2E57.
     </div>
     <div style="font-size:12px;color:var(--text);margin-top:6px;line-height:1.6;">
-      In Neo Militarism, red communicates active selection, primary hierarchy, and player identity. Do <strong style="color:var(--red)">NOT</strong> remap red exclusively to errors or danger. Use <strong style="color:var(--yellow)">--yellow (#F3E600)</strong> for actual warnings. Use <strong style="color:var(--teal)">--teal (#55EAD4)</strong> for hacking/success states. The non-conformist use of red as primary is the <em>defining signature</em> of this UI system.
+      Red marks the active item, primary panels and the player's identity. Because red is already the default, an error is never signalled by colour alone: it gets a plain message, a panel title such as "System fault", and one glitch burst (section 08). Use <strong style="color:var(--yellow)">yellow (#F3E600)</strong> for warnings and notices. Never put red text on a red fill. Lines, fills and glows use <strong style="color:var(--red)">#C5003C</strong>; text uses <strong style="color:#FF2E57">#FF2E57</strong>.
     </div>
   </div>
 </div>
@@ -1202,14 +1206,14 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <span class="section-num">// 03</span>
     <div>
       <div class="section-title">TYPOGRAPHY SYSTEM</div>
-      <div class="section-desc">Confirmed source: fontsinuse.com/uses/60926 — "Most the entire in-game user interface is set in Rajdhani." Orbitron confirmed as secondary. Part 2 explicitly documents font selection rationale.</div>
+      <div class="section-desc">Fonts In Use (community-curated, fontsinuse.com/uses/60926) reports that most of the in-game UI is set in Rajdhani, with Orbitron for secondary text. The studio has not confirmed this. The site uses three open-licence faces and gives them the roles below, which are its own and differ from the game's.</div>
     </div>
   </div>
 
   <!-- Font rows -->
   <div class="font-row">
     <div class="font-meta">
-      <span class="font-role-badge badge-primary">PRIMARY — ALL UI</span>
+      <span class="font-role-badge badge-primary">RUNNING TEXT</span>
       <div class="font-name">Rajdhani</div>
       <div class="font-foundry">Indian Type Foundry (ITF)</div>
       <div class="font-weights">wght: 400 500 600 700</div>
@@ -1217,34 +1221,34 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <div class="font-sample">
       <div class="font-sample-text" style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;letter-spacing:0.08em;color:var(--red);">NIGHT CITY DEVELOPER</div>
       <div class="font-sample-text" style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:400;letter-spacing:0.05em;color:var(--text);margin-top:6px;">Full Stack Engineer — Java 21 · Spring Boot · Next.js · MongoDB</div>
-      <div class="font-sample-text" style="font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.18em;color:var(--text-dim);margin-top:4px;text-transform:uppercase;">UI LABELS · NAVIGATION · BODY COPY · DATA READOUTS · TAGS</div>
+      <div class="font-sample-text" style="font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.18em;color:var(--text-dim);margin-top:4px;text-transform:uppercase;">PARAGRAPHS · LIST ITEMS · DESCRIPTIONS — WEIGHT 500, 0.02EM</div>
     </div>
   </div>
 
   <div class="font-row mt-8">
     <div class="font-meta">
-      <span class="font-role-badge badge-secondary">SECONDARY — DISPLAY</span>
+      <span class="font-role-badge badge-secondary">DISPLAY — HEADINGS</span>
       <div class="font-name">Orbitron</div>
       <div class="font-foundry">Matt McInerney</div>
       <div class="font-weights">wght: 400 600 700 900</div>
     </div>
     <div class="font-sample">
       <div class="font-sample-text" style="font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;letter-spacing:0.15em;color:var(--text-bright);">SECTION_HEADING.EXE</div>
-      <div class="font-sample-text" style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.2em;color:var(--text-dim);margin-top:6px;text-transform:uppercase;">STAT VALUES · LOGO · HERO NAME ONLY</div>
-      <div class="font-sample-text" style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:0.06em;">⚠ Used sparingly. Never below 14px. Never for body copy or labels.</div>
+      <div class="font-sample-text" style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.2em;color:var(--text-dim);margin-top:6px;text-transform:uppercase;">LOGO · HERO NAME · PAGE AND SECTION HEADINGS · CARD TITLES</div>
+      <div class="font-sample-text" style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:0.06em;">Never below 14px. Never for running text or labels.</div>
     </div>
   </div>
 
   <div class="font-row mt-8">
     <div class="font-meta">
-      <span class="font-role-badge badge-tertiary">TERTIARY — TERMINAL</span>
+      <span class="font-role-badge badge-tertiary">LABELS AND READOUTS</span>
       <div class="font-name">Share Tech Mono</div>
       <div class="font-foundry">Carrois Type Design</div>
       <div class="font-weights">wght: 400 only</div>
     </div>
     <div class="font-sample">
       <div class="font-sample-text" style="font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--teal);">&gt; ESTABLISHING SECURE CHANNEL...<br>&gt; CONNECTION ESTABLISHED ✓<br>&gt; ENTER TRANSMISSION DATA:</div>
-      <div class="font-sample-text" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:6px;">// terminal · data streams · code annotations · hacking interface</div>
+      <div class="font-sample-text" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:6px;">// nav · buttons · chips · field labels · HUD status bar · code</div>
     </div>
   </div>
 
@@ -1252,12 +1256,12 @@ tr:hover td { background: rgba(197,0,60,0.03); }
   <div class="panel panel-teal mt-12" style="padding:12px 16px;">
     <div class="panel-label">WEB NOTE</div>
     <div style="font-size:11px;color:var(--teal);margin-top:4px;line-height:1.6;font-family:var(--font-mono);">
-      Blender (headlines) + Refinery (website) are licensed paid fonts used on CDPR's official marketing sites. These are NOT available on Google Fonts. Do not attempt to source them. Rajdhani + Orbitron are the correct free alternatives confirmed for in-game UI and recommended for web implementation.
+      All three faces are on Google Fonts under the SIL Open Font License and are loaded with next/font in frontend/src/app/layout.tsx. The game's logo is custom lettering, and Blender, a commercial face, is reported on in-world screens. Neither is used here, and no look-alike of the logo lettering should be added.
     </div>
   </div>
 
   <!-- Type scale -->
-  <div class="mt-24" style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px;font-family:var(--font-mono)">// RECOMMENDED TYPE SCALE</div>
+  <div class="mt-24" style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px;font-family:var(--font-mono)">// TYPE SCALE AS SHIPPED</div>
   <div class="panel" style="padding:0 24px;">
     <div class="type-scale-row" style="border-bottom:1px solid var(--border);padding:12px 0 8px;">
       <span class="scale-size" style="color:var(--text-dim);">SIZE</span>
@@ -1265,65 +1269,65 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       <span class="scale-sample" style="color:var(--text-dim);font-size:10px;font-family:var(--font-mono);">SAMPLE</span>
     </div>
     <div class="type-scale-row">
-      <span class="scale-size">72px / 900</span>
+      <span class="scale-size">36 / 48 / 72px</span>
       <span class="scale-role">Hero name</span>
-      <span class="scale-sample" style="font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;color:var(--red);letter-spacing:0.15em;">FIRSTNAME</span>
+      <span class="scale-sample" style="font-family:'Orbitron',sans-serif;font-size:28px;color:var(--text-bright);letter-spacing:-0.025em;">Firstname Lastname</span>
     </div>
     <div class="type-scale-row">
-      <span class="scale-size">40px / 700</span>
-      <span class="scale-role">Hero tagline</span>
-      <span class="scale-sample" style="font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;letter-spacing:0.12em;color:var(--text-bright);">NIGHT CITY DEV</span>
-    </div>
-    <div class="type-scale-row">
-      <span class="scale-size">28px / 700</span>
+      <span class="scale-size">24px</span>
       <span class="scale-role">Section heading</span>
-      <span class="scale-sample" style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;letter-spacing:0.08em;color:var(--red);">EXPERIENCE.LOG</span>
+      <span class="scale-sample" style="font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:0.05em;color:var(--text-bright);">// FEATURED OPS</span>
     </div>
     <div class="type-scale-row">
-      <span class="scale-size">20px / 600</span>
+      <span class="scale-size">18px</span>
       <span class="scale-role">Card title</span>
-      <span class="scale-sample" style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:600;letter-spacing:0.06em;color:var(--text-bright);">Senior Engineer — CDPR</span>
+      <span class="scale-sample" style="font-family:'Orbitron',sans-serif;font-size:16px;letter-spacing:0.05em;color:#FF2E57;">Project title</span>
     </div>
     <div class="type-scale-row">
-      <span class="scale-size">16px / 400</span>
-      <span class="scale-role">Body copy</span>
-      <span class="scale-sample" style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:400;letter-spacing:0.04em;color:var(--text);">Description text from project.description or experience.highlights[]</span>
+      <span class="scale-size">16–18px</span>
+      <span class="scale-role">Hero tagline</span>
+      <span class="scale-sample" style="font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--yellow);">// Role at company</span>
     </div>
     <div class="type-scale-row">
-      <span class="scale-size">13px / 600</span>
+      <span class="scale-size">14–16px / 500</span>
+      <span class="scale-role">Running text</span>
+      <span class="scale-sample" style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;letter-spacing:0.02em;color:var(--text);">Description text from a project or an experience entry.</span>
+    </div>
+    <div class="type-scale-row">
+      <span class="scale-size">12px</span>
       <span class="scale-role">UI label</span>
-      <span class="scale-sample" style="font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);">SECTION IDENTIFIER · NAV LINK · BUTTON TEXT</span>
+      <span class="scale-sample" style="font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--teal);">NAV LINK · BUTTON · FIELD LABEL</span>
     </div>
     <div class="type-scale-row" style="border-bottom:none;">
-      <span class="scale-size">10px / 600</span>
+      <span class="scale-size">10px</span>
       <span class="scale-role">Micro label</span>
-      <span class="scale-sample" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--red);letter-spacing:0.15em;">// PANEL_LABEL · VERSION_STRING · STATUS_TAG</span>
+      <span class="scale-sample" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:0.2em;text-transform:uppercase;">chip · status bar readout · panel tag</span>
     </div>
   </div>
 
   <!-- Letter spacing rules -->
   <div class="mt-16">
-    <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// LETTER SPACING — MANDATORY (Rajdhani reads flat without tracking)</div>
+    <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// LETTER SPACING AS SHIPPED</div>
     <div class="grid-4">
       <div class="panel" style="text-align:center;padding:14px;">
-        <div style="font-size:22px;font-family:'Rajdhani',sans-serif;font-weight:400;letter-spacing:0.02em;color:var(--text);">BODY</div>
-        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.02–0.05em</div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Body copy</div>
+        <div style="font-size:22px;font-family:'Rajdhani',sans-serif;font-weight:500;letter-spacing:0.02em;color:var(--text);">Body</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.02em</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Running text</div>
       </div>
       <div class="panel" style="text-align:center;padding:14px;">
-        <div style="font-size:18px;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:0.1em;color:var(--text);text-transform:uppercase;">LABEL</div>
-        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.08–0.12em</div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Nav / UI labels</div>
+        <div style="font-size:14px;font-family:'Share Tech Mono',monospace;letter-spacing:0.2em;color:var(--text);text-transform:uppercase;">LABEL</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.15–0.25em</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Nav, buttons, labels</div>
       </div>
       <div class="panel" style="text-align:center;padding:14px;">
-        <div style="font-size:14px;font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:0.18em;color:var(--text-bright);text-transform:uppercase;">HEADING</div>
-        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.15–0.2em</div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Orbitron sections</div>
+        <div style="font-size:16px;font-family:'Orbitron',sans-serif;letter-spacing:0.05em;color:var(--text-bright);text-transform:uppercase;">HEADING</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.05em</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Section and card headings</div>
       </div>
       <div class="panel" style="text-align:center;padding:14px;">
-        <div style="font-size:20px;font-family:'Orbitron',sans-serif;font-weight:900;letter-spacing:0.25em;color:var(--red);text-transform:uppercase;">HERO</div>
-        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">0.2–0.3em</div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Hero name</div>
+        <div style="font-size:20px;font-family:'Orbitron',sans-serif;letter-spacing:-0.025em;color:var(--text-bright);">Hero</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:6px;">-0.025em</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Hero name, set tight</div>
       </div>
     </div>
   </div>
@@ -1337,30 +1341,30 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <span class="section-num">// 04</span>
     <div>
       <div class="section-title">SHAPE LANGUAGE — GEOMETRY RULES</div>
-      <div class="section-desc">Zero rounded corners. Angular geometry exclusively. All chamfers are 45° cuts via clip-path. Confirmed by visual analysis of Vilimovský's panels in both portfolio parts.</div>
+      <div class="section-desc">No rounded corners. One 45° cut, made with clip-path. This is how the game's panels look in published screenshots; it is an observation, not a documented rule. The site uses a single chamfer: 16px off the top-right corner, on panels and buttons alike.</div>
     </div>
   </div>
 
   <div class="grid-4">
     <div>
-      <div class="geom-demo geom-chamfer-br" style="border-color:rgba(197,0,60,0.4);">STANDARD</div>
-      <div class="geom-label">Bottom-Right Chamfer</div>
-      <div class="geom-value">16px cut — panels, cards</div>
+      <div class="geom-demo" style="border-color:rgba(197,0,60,0.4);clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">SITE</div>
+      <div class="geom-label">Top-Right Chamfer</div>
+      <div class="geom-value">16px cut — .hud-clip, panels and buttons</div>
     </div>
     <div>
       <div class="geom-demo geom-chamfer-tl" style="border-color:rgba(197,0,60,0.4);">TOP-LEFT</div>
       <div class="geom-label">Top-Left Chamfer</div>
-      <div class="geom-value">16px cut — directional emphasis</div>
+      <div class="geom-value">Reference only — not used on the site</div>
     </div>
     <div>
       <div class="geom-demo geom-chamfer-both" style="border-color:rgba(197,0,60,0.4);">FEATURED</div>
       <div class="geom-label">Double Chamfer</div>
-      <div class="geom-value">Both diagonal cuts — hero panels</div>
+      <div class="geom-value">Reference only — not used on the site</div>
     </div>
     <div>
       <div class="geom-demo geom-chamfer-sm" style="border-color:rgba(197,0,60,0.4);">BTN</div>
       <div class="geom-label">Button Chamfer</div>
-      <div class="geom-value">8px cut — buttons, chips, tags</div>
+      <div class="geom-value">Reference only — site chips are plain rectangles</div>
     </div>
   </div>
 
@@ -1368,12 +1372,12 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <div>
       <div class="corner-demo"></div>
       <div class="geom-label">Corner Accent Marks</div>
-      <div class="geom-value">L-bracket decoration on panel corners</div>
+      <div class="geom-value">On the site: four brackets at the viewport corners (HudFrame)</div>
     </div>
     <div>
       <div class="geom-demo geom-hard" style="border-left:3px solid var(--red);border-color:var(--border);">LEFT STRIPE</div>
       <div class="geom-label">Left Accent Stripe</div>
-      <div class="geom-value">3px border-left — list items, cards</div>
+      <div class="geom-value">3px, deep red — project cards</div>
     </div>
     <div>
       <div style="height:80px;border:1px solid var(--border);position:relative;overflow:hidden;">
@@ -1381,30 +1385,28 @@ tr:hover td { background: rgba(197,0,60,0.03); }
         <div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">TOP GRADIENT LINE</div>
       </div>
       <div class="geom-label">Top Gradient Line</div>
-      <div class="geom-value">Panels & section headers</div>
+      <div class="geom-value">Reference only — not used on the site</div>
     </div>
     <div>
       <div style="height:80px;border:1px solid var(--border);background:repeating-linear-gradient(transparent,transparent 2px,rgba(197,0,60,0.02) 2px,rgba(197,0,60,0.02) 4px);display:flex;align-items:center;justify-content:center;">
         <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">SCANLINES</span>
       </div>
       <div class="geom-label">Scanline Texture</div>
-      <div class="geom-value">Fixed overlay — entire viewport</div>
+      <div class="geom-value">Fixed overlay, whole viewport, rgba(0,0,0,0.06)</div>
     </div>
   </div>
 
   <!-- Clip-path CSS -->
-  <div class="mt-16" style="font-size:10px;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// CLIP-PATH CSS (copy-paste ready)</div>
-  <pre><code><span class="cmt">/* Standard panel — bottom-right 16px chamfer */</span>
-<span class="kw">.cp-panel</span> { clip-path: polygon(0 0, 100% 0, 100% calc(100% - <span class="val">16px</span>), calc(100% - <span class="val">16px</span>) 100%, 0 100%); }
+  <div class="mt-16" style="font-size:10px;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// THE SITE'S ONE SHAPE (globals.css)</div>
+  <pre><code><span class="cmt">/* Panels (HUDChrome) and buttons (NeonButton): 16px off the top-right corner */</span>
+<span class="kw">.hud-clip</span> { clip-path: polygon(0 0, calc(100% - <span class="val">16px</span>) 0, 100% <span class="val">16px</span>, 100% 100%, 0 100%); }
 
-<span class="cmt">/* Featured / hero — TL + BR double chamfer */</span>
-<span class="kw">.cp-featured</span> { clip-path: polygon(<span class="val">16px</span> 0, 100% 0, 100% calc(100% - <span class="val">16px</span>), calc(100% - <span class="val">16px</span>) 100%, 0 100%, 0 <span class="val">16px</span>); }
+<span class="cmt">/* clip-path cuts off everything outside the shape, so:</span>
+<span class="cmt">   - the focus ring is drawn inside (outline-offset: -5px)</span>
+<span class="cmt">   - an outer box-shadow glow on the same element is not visible</span>
+<span class="cmt">   - the cut edge has no border line. Both are known gaps (section 06). */</span>
 
-<span class="cmt">/* Button / small element — 8px chamfer */</span>
-<span class="kw">.cp-btn</span> { clip-path: polygon(0 0, 100% 0, 100% calc(100% - <span class="val">8px</span>), calc(100% - <span class="val">8px</span>) 100%, 0 100%); }
-
-<span class="cmt">/* NEVER use border-radius on any UI element. border-radius: 0 always. */</span>
-<span class="cmt">/* Exception: circular avatar images only */</span></code></pre>
+<span class="cmt">/* No border-radius on any UI element, including loading skeletons. */</span></code></pre>
 </div>
 
 <!-- ════════════════════════════════════════════
@@ -1415,7 +1417,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <span class="section-num">// 05</span>
     <div>
       <div class="section-title">COMPONENT LIBRARY — RENDERED</div>
-      <div class="section-desc">All components rendered live in the official Neo Militarism aesthetic. These demonstrate exact implementation of the design rules.</div>
+      <div class="section-desc">Mock-ups drawn in this document's own styling, kept as a visual reference. They are not the shipped components: those are in frontend/src/components, and where the two differ the code wins. The stat panels and the segmented bar are not on the site.</div>
     </div>
   </div>
 
@@ -1471,8 +1473,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
       <div style="font-family:var(--font-mono);font-size:9px;color:var(--teal);margin-bottom:12px;letter-spacing:0.1em;">SEGMENTED BAR (HUD-style — ammo/health)</div>
       <div style="margin-bottom:10px;">
         <div style="font-size:11px;color:var(--text);letter-spacing:0.06em;font-weight:600;margin-bottom:6px;">HEALTH</div>
-        <div class="seg-bar"><?php for($i=0;$i<20;$i++) echo '<div class="seg'.(rand(0,4)===0?' empty':'').'"></div>'; ?></div>
-        <div class="seg-bar mt-4" style="margin-top:4px;">
+        <div class="seg-bar">
           <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg empty"></div><div class="seg empty"></div><div class="seg empty"></div><div class="seg empty"></div><div class="seg empty"></div><div class="seg empty"></div><div class="seg empty"></div>
         </div>
         <div style="font-size:9px;color:var(--text-dim);margin-top:4px;font-family:var(--font-mono);">// 13/20 — yellow threshold at 30%, red flash at 10%</div>
@@ -1536,7 +1537,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <span class="section-num">// 06</span>
     <div>
       <div class="section-title">NEON GLOW SYSTEM</div>
-      <div class="section-desc">Implemented via box-shadow + text-shadow. Use sparingly — only on primary interactive elements and featured content. Never stack multiple glows.</div>
+      <div class="section-desc">Box-shadow and text-shadow recipes, kept as reference. On the site, panels and buttons carry a faint glow in their accent colour, and buttons and nav links gain <code class="inline">text-shadow: 0 0 8px currentColor</code> on hover. Known gap: both sit on .hud-clip elements, and clip-path hides an outer box-shadow, so only the hover text glow and the project card stripe are visible today. One glow per element.</div>
     </div>
   </div>
   <div class="grid-3">
@@ -1576,109 +1577,102 @@ text-shadow:
     <span class="section-num">// 07</span>
     <div>
       <div class="section-title">BACKGROUND SYSTEM</div>
-      <div class="section-desc">All background effects are CSS-only. Applied as fixed overlays to avoid performance hits. Grid uses red tint to maintain Neo Militarism palette coherence.</div>
+      <div class="section-desc">CSS only. The page background and grid are on &lt;html&gt;; &lt;body&gt; has no background, so the fixed layers behind the content (z-index -1) show through. The grid is a neutral blue-grey, not red: red is kept for things that mean something.</div>
     </div>
   </div>
-  <div class="grid-3">
+  <div class="grid-4">
     <div>
-      <div class="bg-demo" style="background:#000;background-image:linear-gradient(rgba(197,0,60,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(197,0,60,0.04) 1px,transparent 1px);background-size:40px 40px;">
-        <div class="bg-label">GRID-BG</div>
+      <div class="bg-demo" style="background:#000;background-image:linear-gradient(#1E223560 1px,transparent 1px),linear-gradient(90deg,#1E223560 1px,transparent 1px);background-size:40px 40px;">
+        <div class="bg-label">GRID</div>
       </div>
-      <div class="geom-label">Red Grid Overlay</div>
-      <div class="geom-value">40px × 40px · rgba(197,0,60,0.04)</div>
+      <div class="geom-label">Page Grid</div>
+      <div class="geom-value">40px × 40px · #1E2235 at 38% · fixed</div>
     </div>
     <div>
-      <div class="bg-demo" style="background:radial-gradient(ellipse at center,#050608 40%,#000 100%);">
-        <div class="bg-label">VIGNETTE</div>
+      <div class="bg-demo" style="background:radial-gradient(60% 50% at 0% 0%,#55EAD414,transparent 70%),radial-gradient(55% 45% at 100% 100%,#C5003C24,transparent 70%),#000;">
+        <div class="bg-label">BACKDROP</div>
       </div>
-      <div class="geom-label">Radial Vignette</div>
-      <div class="geom-value">Fixed overlay · darkens edges</div>
+      <div class="geom-label">Corner Glows</div>
+      <div class="geom-value">Teal top-left · red bottom-right · static</div>
     </div>
     <div>
-      <div class="bg-demo" style="background:#050608;background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);">
+      <div class="bg-demo" style="background:radial-gradient(circle at 50% 50%,#55EAD426,transparent 55%),#000;">
+        <div class="bg-label">POINTER LIGHT</div>
+      </div>
+      <div class="geom-label">Pointer Light</div>
+      <div class="geom-value">560px · follows a mouse · off on touch, reduced motion and FX off</div>
+    </div>
+    <div>
+      <div class="bg-demo" style="background:#050608;background-image:repeating-linear-gradient(transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);">
         <div class="bg-label">SCANLINES</div>
       </div>
-      <div class="geom-label">CRT Scanline Texture</div>
-      <div class="geom-value">4px cycle · rgba(0,0,0,0.03–0.05)</div>
+      <div class="geom-label">Scanline Texture</div>
+      <div class="geom-value">4px cycle · rgba(0,0,0,0.06) · over everything, static</div>
     </div>
   </div>
 </div>
 
 <!-- ════════════════════════════════════════════
-     SECTION 08 — ANIMATION RULES
+     SECTION 08 — MOTION
      ════════════════════════════════════════════ -->
 <div class="section">
   <div class="section-head">
     <span class="section-num">// 08</span>
     <div>
-      <div class="section-title">ANIMATION — OFFICIAL PATTERNS</div>
-      <div class="section-desc">Documented in Part 2: "schematically showing why our HUD is curved by the shader." Glitch + flicker = signature effects. HUD has viewport-curve perspective transform.</div>
+      <div class="section-title">MOTION — WHAT THE SITE RUNS</div>
+      <div class="section-desc">The game's easing and timing rules were not found in any source, so these are the site's own. The principle comes from the game: the interface is calm, and a glitch marks a malfunction. Every effect below is off under prefers-reduced-motion and when the visitor switches FX off.</div>
     </div>
   </div>
+  <table>
+    <thead>
+      <tr><th>Effect</th><th>Timing</th><th>Where</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Boot sequence</td><td class="td-hex">1.7s of lines, 0.35s fade</td><td class="td-role">First visit in a tab. Any key or click skips it</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Route wipe</td><td class="td-hex">0.45s, ease-out</td><td class="td-role">Every navigation (app/template.tsx)</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Hero decode</td><td class="td-hex">20 steps × 45ms</td><td class="td-role">The hero name, once per load. The real text keeps its place underneath</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Glitch burst</td><td class="td-hex">About 0.4s in every 5–7s</td><td class="td-role">Glitch headings. One burst only on the 404 and error screens</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Panel rise</td><td class="td-hex">Scroll-driven, no duration</td><td class="td-role">HUD panels as they enter the viewport. Needs CSS view timelines; otherwise static</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Hover sheen</td><td class="td-hex">0.7s, ease-out</td><td class="td-role">HUD panels on hover</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Button jitter</td><td class="td-hex">0.2s, 3 steps</td><td class="td-role">Buttons on hover</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Sweep beam</td><td class="td-hex">7s, linear, loops</td><td class="td-role">A faint band moving down the viewport</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Cursor blink</td><td class="td-hex">1s, 2 steps</td><td class="td-role">The terminal cursor</td></tr>
+      <tr><td style="color:var(--text-bright);font-weight:600;">Skill bars</td><td class="td-hex">1.2s, ease-out</td><td class="td-role">Framer Motion, once, when scrolled into view</td></tr>
+    </tbody>
+  </table>
 
-  <div class="grid-2">
+  <div class="grid-2 mt-16">
     <div>
-      <div style="font-family:var(--font-mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin-bottom:8px;">// GLITCH TEXT (HERO NAME)</div>
-      <pre><code><span class="cmt">/* ::before = red offset, ::after = teal offset */</span>
-<span class="kw">.cp-glitch</span> { position: <span class="val">relative</span>; }
-<span class="kw">.cp-glitch::before</span> {
-  content: attr(<span class="str">data-text</span>);
-  position: <span class="val">absolute</span>; inset: 0;
-  color: <span class="val">#FF003C</span>;     <span class="cmt">/* red offset layer */</span>
-  animation: glitch-red 6s steps(2) infinite;
-  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin-bottom:8px;">// GLITCH: A SHORT BURST, THEN A LONG REST</div>
+      <pre><code><span class="cmt">/* The colour copies stay fully clipped for 92% of the cycle. */</span>
+<span class="kw">@keyframes</span> glitch {
+  0%, 92%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  93% { clip-path: inset(0 0 85% 0);    transform: translate(<span class="val">-3px</span>, 0); }
+  95% { clip-path: inset(40% 0 40% 0);  transform: translate(<span class="val">3px</span>, 0); }
+  97% { clip-path: inset(80% 0 5% 0);   transform: translate(<span class="val">-2px</span>, 0); }
+  99% { clip-path: inset(20% 0 65% 0);  transform: translate(<span class="val">2px</span>, 0); }
 }
-<span class="kw">.cp-glitch::after</span> {
-  content: attr(<span class="str">data-text</span>);
-  color: <span class="val">#55EAD4</span>;     <span class="cmt">/* teal offset layer */</span>
-  animation: glitch-teal 6s steps(2) infinite 0.1s;
-  clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%);
-}
-<span class="kw">@keyframes</span> glitch-red {
-  0%,88%,100% { transform: translate(0); opacity: 0; }
-  89%  { transform: translate(<span class="val">-3px,1px</span>);  opacity: 0.8; }
-  91%  { transform: translate(<span class="val">3px,-1px</span>);  opacity: 0.8; }
-  93%  { transform: translate(<span class="val">-2px,2px</span>); opacity: 0.6; }
-  97%  { transform: translate(0);         opacity: 0; }
-}</code></pre>
+<span class="kw">.glitch-text::before</span> { color: var(--color-cp-red);
+  animation: glitch 5s infinite steps(1); }
+<span class="kw">.glitch-text::after</span>  { color: var(--color-cp-teal);
+  animation: glitch 7s infinite steps(1) 1.3s; }</code></pre>
     </div>
     <div>
-      <div style="font-family:var(--font-mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin-bottom:8px;">// SCREEN FLICKER + PULSE GLOW</div>
-      <pre><code><span class="cmt">/* Ambient screen flicker — full page */</span>
-<span class="kw">@keyframes</span> cp-flicker {
-  0%,100%  { opacity: 1;    }
-  92%      { opacity: 1;    }
-  93%      { opacity: 0.85; }
-  94%      { opacity: 1;    }
-  96.5%    { opacity: 0.9;  }
-  97%      { opacity: 1;    }
-}
-<span class="cmt">/* Neon pulse — active panel borders */</span>
-<span class="kw">@keyframes</span> cp-pulse-glow {
-  0%,100% {
-    box-shadow: 0 0 0 1px <span class="val">#C5003C</span>,
-                0 0 8px rgba(<span class="val">197,0,60</span>,0.4);
-  }
-  50%     {
-    box-shadow: 0 0 0 1px <span class="val">#C5003C</span>,
-                0 0 20px rgba(<span class="val">197,0,60</span>,0.8),
-                0 0 40px rgba(<span class="val">197,0,60</span>,0.3);
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin-bottom:8px;">// THE GATE EVERY NEW EFFECT GOES THROUGH</div>
+      <pre><code><span class="cmt">/* Motion is opt-in: screens only, OS allows it, FX not switched off. */</span>
+<span class="kw">@media</span> screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-fx="off"]) <span class="kw">.my-effect</span> {
+    animation: my-effect 0.4s ease-out;
   }
 }
-<span class="cmt">/* HUD viewport curve (from Part 2 Art Bible) */</span>
-<span class="kw">.cp-hud</span> {
-  transform: perspective(<span class="val">1200px</span>) rotateX(<span class="val">1.5deg</span>);
-}</code></pre>
-      <div style="font-family:var(--font-mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin:12px 0 8px;">// TYPEWRITER / BOOT SEQUENCE</div>
-      <pre><code><span class="kw">.cp-typewriter</span> {
-  overflow: hidden; white-space: nowrap;
-  border-right: 2px solid <span class="val">#C5003C</span>;
-  width: 0;
-  animation: type 2s steps(30,end) forwards,
-             blink 0.75s step-end infinite;
-}
-<span class="kw">@keyframes</span> type  { to { width: <span class="val">100%</span>; } }
-<span class="kw">@keyframes</span> blink { 50% { border-color: transparent; } }</code></pre>
+<span class="cmt">/* a11y.test.tsx fails the build if an effect animates outside this block. */</span></code></pre>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin:12px 0 8px;">// RULES</div>
+      <div class="panel" style="padding:12px 16px;">
+        <div class="rule-row"><span class="rule-key">FLASHING</span><span class="rule-val">No large-area flashes. A glitch moves thin slices of text only. No full-page flicker.</span></div>
+        <div class="rule-row"><span class="rule-key">LAYOUT</span><span class="rule-val">An effect never moves the content around it.</span></div>
+        <div class="rule-row"><span class="rule-key">SCREEN READERS</span><span class="rule-val">Decorative copies and readouts are hidden from assistive tech.</span></div>
+        <div class="rule-row"><span class="rule-key">NOT USED</span><span class="rule-val">Screen flicker, pulsing borders, the typewriter reveal and the curved-HUD transform from earlier versions of this document. The curve is reported in Behance Part 2 ("curved by the shader"); the game later made it optional.</span></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1690,8 +1684,8 @@ text-shadow:
   <div class="section-head">
     <span class="section-num">// 09</span>
     <div>
-      <div class="section-title">FULLSCREEN PANELS — FROM PART 2</div>
-      <div class="section-desc">Documented in Part 2 (behance.net/gallery/133185623), Part 05 chapter: "perfectly organized layouts, and systematic interactions." Layout principle: left nav rail + right content area.</div>
+      <div class="section-title">GAME SCREENS — REFERENCE ONLY</div>
+      <div class="section-desc">A catalogue of the game's screens, after Behance Part 2. This section could not be re-checked against the source in 2026-12 (section 13), so treat the one-line descriptions as an earlier compiler's summary. Nothing here is a rule for the site. Loose site parallels: journal → experience timeline, inventory → projects grid, attributes → skills, messages → contact form.</div>
     </div>
   </div>
 
@@ -1701,7 +1695,7 @@ text-shadow:
   </div>
 
   <div class="grid-3 mt-16">
-    <div class="panel-card"><div class="panel-icon">👤</div><div><div class="panel-info-name">CHARACTER CREATION</div><div class="panel-info-desc">Model left, attribute sliders right. Heavy Rajdhani data labels. Framer Motion animated on entry.</div></div></div>
+    <div class="panel-card"><div class="panel-icon">👤</div><div><div class="panel-info-name">CHARACTER CREATION</div><div class="panel-info-desc">Model left, attribute sliders right. Heavy data labels.</div></div></div>
     <div class="panel-card"><div class="panel-icon">◈</div><div><div class="panel-info-name">HUB MENU</div><div class="panel-info-desc">Radial or list navigation. Red active indicator line. Section code identifiers (e.g. // 01).</div></div></div>
     <div class="panel-card"><div class="panel-icon">⊞</div><div><div class="panel-info-name">INVENTORY</div><div class="panel-info-desc">Grid of item slots. Item preview panel on right. Stats comparison bar charts.</div></div></div>
     <div class="panel-card"><div class="panel-icon">◎</div><div><div class="panel-info-name">MAP</div><div class="panel-info-desc">Dark cartographic base. Red player marker. Waypoint system with chamfered pin icons.</div></div></div>
@@ -1712,7 +1706,7 @@ text-shadow:
     <div class="panel-card"><div class="panel-icon">◐</div><div><div class="panel-info-name">APPEARANCE / V</div><div class="panel-info-desc">Character customization. Live 3D preview left. Option panels right with Rajdhani labels.</div></div></div>
   </div>
 
-  <div class="mt-16" style="font-size:10px;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// HUD ELEMENTS (Part 2, Part 09)</div>
+  <div class="mt-16" style="font-size:10px;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// HUD ELEMENTS (after Part 2, not re-checked)</div>
   <div class="grid-3">
     <div class="panel-card"><div class="panel-icon">⚡</div><div><div class="panel-info-name">INTERACTION PROMPT</div><div class="panel-info-desc">Speedometer · Dialog choice · Quest tracker</div></div></div>
     <div class="panel-card"><div class="panel-icon">🚗</div><div><div class="panel-info-name">CALL VEHICLE POPUP</div><div class="panel-info-desc">Chamfered popup card, vehicle data readout</div></div></div>
@@ -1724,158 +1718,117 @@ text-shadow:
 </div>
 
 <!-- ════════════════════════════════════════════
-     SECTION 10 — TAILWIND IMPLEMENTATION TOKENS
+     SECTION 10 — SITE TOKENS
      ════════════════════════════════════════════ -->
 <div class="section">
   <div class="section-head">
     <span class="section-num">// 10</span>
     <div>
-      <div class="section-title">TAILWIND CONFIG — PRODUCTION TOKENS</div>
-      <div class="section-desc">Complete tailwind.config.ts replacing the incorrect version in AGENT_PLAN.md. Primary accent corrected to Red (#C5003C). Font roles corrected (Rajdhani = UI primary).</div>
+      <div class="section-title">SITE TOKENS — AS SHIPPED</div>
+      <div class="section-desc">The site uses Tailwind CSS 4, so there is no tailwind.config.ts: tokens are declared in an @theme block in frontend/src/app/globals.css, and the accent pairs for inline styles are in frontend/src/lib/theme.ts. This is a copy for reading. Change the code, then update this.</div>
     </div>
   </div>
+  <pre><code><span class="cmt">/* frontend/src/app/globals.css */</span>
+<span class="kw">@theme</span> {
+  --color-cp-red:           <span class="val">#FF2E57</span>;  <span class="cmt">/* red text: 5.1–5.8:1 */</span>
+  --color-cp-red-deep:      <span class="val">#C5003C</span>;  <span class="cmt">/* red borders, fills, glows only */</span>
+  --color-cp-teal:          <span class="val">#55EAD4</span>;
+  --color-cp-yellow:        <span class="val">#F3E600</span>;
+  --color-cp-dark:          <span class="val">#000000</span>;  <span class="cmt">/* page background */</span>
+  --color-cp-panel:         <span class="val">#0A0A10</span>;
+  --color-cp-border:        <span class="val">#1E2235</span>;
+  --color-cp-border-strong: <span class="val">#5F6688</span>;  <span class="cmt">/* field outlines: 3:1 or better */</span>
+  --color-cp-muted:         <span class="val">#7A82A2</span>;  <span class="cmt">/* muted text: 4.9:1 or better */</span>
+  --color-cp-focus:         <span class="val">#FFFFFF</span>;
+  --color-cp-text:          <span class="val">#C8CDD8</span>;
 
-  <pre><code><span class="cmt">// tailwind.config.ts — DEFINITIVE VERSION</span>
-<span class="cmt">// Source: Vilimovský Behance portfolio + confirmed cross-references</span>
-<span class="kw">import</span> type { Config } from <span class="str">'tailwindcss'</span>
-
-<span class="kw">const</span> config: Config = {
-  content: [<span class="str">'./app/**/*.{ts,tsx}'</span>, <span class="str">'./components/**/*.{ts,tsx}'</span>],
-  theme: {
-    extend: {
-      colors: {
-        <span class="cmt">// ── PRIMARY PALETTE (Confirmed: color-hex.com/1041326) ──</span>
-        <span class="str">'cp-red'</span>:        <span class="str">'#C5003C'</span>,   <span class="cmt">// PRIMARY — Neo Militarism player UI</span>
-        <span class="str">'cp-red-dark'</span>:   <span class="str">'#880425'</span>,   <span class="cmt">// Pressed / deep fill</span>
-        <span class="str">'cp-red-glow'</span>:   <span class="str">'#FF003C'</span>,   <span class="cmt">// Neon bloom only (never fill)</span>
-        <span class="str">'cp-yellow'</span>:     <span class="str">'#F3E600'</span>,   <span class="cmt">// Secondary accent / warnings</span>
-        <span class="str">'cp-yellow-alt'</span>: <span class="str">'#FCEC0C'</span>,   <span class="cmt">// Art Bible yellow variant</span>
-        <span class="str">'cp-teal'</span>:       <span class="str">'#55EAD4'</span>,   <span class="cmt">// Tertiary — hacker/NET only</span>
-        <span class="str">'cp-teal-dark'</span>:  <span class="str">'#136377'</span>,   <span class="cmt">// Dark teal variant</span>
-        <span class="str">'cp-gold'</span>:       <span class="str">'#D8BC66'</span>,   <span class="cmt">// Neo Kitsch / legend tier</span>
-        <span class="str">'cp-olive'</span>:      <span class="str">'#978D01'</span>,   <span class="cmt">// Inactive/disabled state</span>
-        <span class="str">'cp-earth'</span>:      <span class="str">'#58482C'</span>,   <span class="cmt">// Entropism reference</span>
-        <span class="cmt">// ── SURFACES ──</span>
-        <span class="str">'cp-black'</span>:      <span class="str">'#000000'</span>,
-        <span class="str">'cp-surface'</span>:    <span class="str">'#0D0D0D'</span>,
-        <span class="str">'cp-surface-2'</span>:  <span class="str">'#111318'</span>,
-        <span class="str">'cp-border'</span>:     <span class="str">'#1C2030'</span>,
-        <span class="str">'cp-muted'</span>:      <span class="str">'#3A4060'</span>,
-        <span class="str">'cp-text'</span>:       <span class="str">'#A8B0C8'</span>,
-        <span class="str">'cp-bright'</span>:     <span class="str">'#E8ECF8'</span>,
-      },
-      fontFamily: {
-        <span class="cmt">// CONFIRMED: fontsinuse.com/uses/60926</span>
-        <span class="str">'ui'</span>:      [<span class="str">'Rajdhani'</span>, <span class="str">'sans-serif'</span>],       <span class="cmt">// PRIMARY — entire game UI</span>
-        <span class="str">'display'</span>: [<span class="str">'Orbitron'</span>, <span class="str">'sans-serif'</span>],       <span class="cmt">// SECONDARY — decorative only</span>
-        <span class="str">'mono'</span>:    [<span class="str">'Share Tech Mono'</span>, <span class="str">'monospace'</span>], <span class="cmt">// Terminal / hacking</span>
-      },
-      letterSpacing: {
-        <span class="str">'ui'</span>:      <span class="str">'0.04em'</span>,   <span class="cmt">// Body copy</span>
-        <span class="str">'label'</span>:   <span class="str">'0.1em'</span>,    <span class="cmt">// Nav / data labels</span>
-        <span class="str">'display'</span>: <span class="str">'0.18em'</span>,   <span class="cmt">// Orbitron section headers</span>
-        <span class="str">'hero'</span>:    <span class="str">'0.25em'</span>,   <span class="cmt">// Orbitron hero name</span>
-      },
-      keyframes: {
-        <span class="str">'cp-glitch-red'</span>: {
-          <span class="str">'0%,88%,100%'</span>: { transform: <span class="str">'translate(0)'</span>, opacity: <span class="str">'0'</span> },
-          <span class="str">'89%'</span>: { transform: <span class="str">'translate(-3px,1px)'</span>,  opacity: <span class="str">'0.8'</span> },
-          <span class="str">'91%'</span>: { transform: <span class="str">'translate(3px,-1px)'</span>,  opacity: <span class="str">'0.8'</span> },
-          <span class="str">'93%'</span>: { transform: <span class="str">'translate(-2px,2px)'</span>, opacity: <span class="str">'0.6'</span> },
-          <span class="str">'97%'</span>: { transform: <span class="str">'translate(0)'</span>,         opacity: <span class="str">'0'</span> },
-        },
-        <span class="str">'cp-flicker'</span>: {
-          <span class="str">'0%,100%'</span>: { opacity: <span class="str">'1'</span>    },
-          <span class="str">'93%'</span>:     { opacity: <span class="str">'0.85'</span> },
-          <span class="str">'94%'</span>:     { opacity: <span class="str">'1'</span>    },
-          <span class="str">'96.5%'</span>:   { opacity: <span class="str">'0.9'</span>  },
-          <span class="str">'97%'</span>:     { opacity: <span class="str">'1'</span>    },
-        },
-        <span class="str">'cp-pulse-glow'</span>: {
-          <span class="str">'0%,100%'</span>: { boxShadow: <span class="str">'0 0 0 1px #C5003C, 0 0 8px rgba(197,0,60,0.4)'</span> },
-          <span class="str">'50%'</span>:     { boxShadow: <span class="str">'0 0 0 1px #C5003C, 0 0 20px rgba(197,0,60,0.8), 0 0 40px rgba(197,0,60,0.3)'</span> },
-        },
-      },
-      animation: {
-        <span class="str">'glitch-red'</span>:  <span class="str">'cp-glitch-red 6s steps(2) infinite'</span>,
-        <span class="str">'flicker'</span>:     <span class="str">'cp-flicker 8s ease-in-out infinite'</span>,
-        <span class="str">'pulse-glow'</span>:  <span class="str">'cp-pulse-glow 3s ease-in-out infinite'</span>,
-      },
-      boxShadow: {
-        <span class="str">'cp'</span>:       <span class="str">'0 0 0 1px #C5003C, 0 0 8px rgba(197,0,60,0.4)'</span>,
-        <span class="str">'cp-hover'</span>: <span class="str">'0 0 0 1px #C5003C, 0 0 20px rgba(197,0,60,0.6), 0 0 40px rgba(197,0,60,0.2)'</span>,
-        <span class="str">'cp-teal'</span>:  <span class="str">'0 0 0 1px #55EAD4, 0 0 8px rgba(85,234,212,0.4)'</span>,
-        <span class="str">'cp-yellow'</span>:<span class="str">'0 0 0 1px #F3E600, 0 0 8px rgba(243,230,0,0.4)'</span>,
-      },
-      backgroundImage: {
-        <span class="str">'cp-grid'</span>: <span class="str">'linear-gradient(rgba(197,0,60,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(197,0,60,0.04) 1px,transparent 1px)'</span>,
-      },
-      backgroundSize: { <span class="str">'cp-grid'</span>: <span class="str">'40px 40px'</span> },
-    },
-  },
+  --font-ui:      Rajdhani;         <span class="cmt">/* running text */</span>
+  --font-display: Orbitron;         <span class="cmt">/* headings, logo */</span>
+  --font-mono:    "Share Tech Mono"; <span class="cmt">/* labels, readouts */</span>
 }
 
-<span class="kw">export default</span> config</code></pre>
+<span class="cmt">// frontend/src/lib/theme.ts — `line` for borders and glows, `text` for text</span>
+<span class="kw">export const</span> accents = {
+  red:    { line: <span class="val">'#C5003C'</span>, text: <span class="val">'#FF2E57'</span> },
+  yellow: { line: <span class="val">'#F3E600'</span>, text: <span class="val">'#F3E600'</span> },
+  teal:   { line: <span class="val">'#55EAD4'</span>, text: <span class="val">'#55EAD4'</span> },
+}
+
+<span class="cmt">/* State on <html>, set before first paint by lib/fxScript.ts */</span>
+html[data-fx="off"]   <span class="cmt">/* the visitor switched effects off (localStorage) */</span>
+html[data-booted]     <span class="cmt">/* the boot screen already played in this tab (sessionStorage) */</span></code></pre>
+  <div class="section-desc" style="margin-top:12px;">Not tokens yet: the HUD panel background <code class="inline">#111318</code> (HUDChrome.tsx) and the field background <code class="inline">#000000</code> (TerminalInput.tsx) are hard-coded. Tests in frontend/src/test/app/a11y.test.tsx read the colour tokens and check their contrast.</div>
 </div>
 
 <!-- ════════════════════════════════════════════
-     SECTION 11 — CORRECTIONS TO AGENT_PLAN.MD
+     SECTION 11 — WHERE THE SITE DEPARTS FROM THE GAME
      ════════════════════════════════════════════ -->
 <div class="section">
   <div class="section-head">
     <span class="section-num">// 11</span>
     <div>
-      <div class="section-title">CORRECTIONS TO AGENT_PLAN.MD</div>
-      <div class="section-desc">The previous AGENT_PLAN.md contained design inaccuracies. This section lists every correction. Agent must apply these when implementing.</div>
+      <div class="section-title">WHERE THE SITE DEPARTS FROM THE GAME</div>
+      <div class="section-desc">A homage, not a copy. Each row is a deliberate difference and the reason for it. "Reported" means the claim about the game comes from the sources in section 13, not from the studio directly.</div>
     </div>
   </div>
-
   <table>
     <thead>
-      <tr><th>Item</th><th>AGENT_PLAN.md (WRONG)</th><th>THIS DOCUMENT (CORRECT)</th><th>Source</th></tr>
+      <tr><th>Item</th><th>The game (reported)</th><th>The site</th><th>Why</th></tr>
     </thead>
     <tbody>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Primary accent color</td>
-        <td style="color:#880425;">#FCE300 yellow</td>
-        <td style="color:var(--teal);">#C5003C red — Neo Militarism primary</td>
-        <td class="td-role">Vilimovský Part 2 + color-hex.com/1041326</td>
+        <td style="color:var(--text-bright);font-weight:600;">Red as text</td>
+        <td class="td-role">One red for lines and text</td>
+        <td style="color:var(--teal);">#C5003C for lines, #FF2E57 for text</td>
+        <td class="td-role">The line red is 3.0–3.4:1 on black; text needs 4.5:1</td>
       </tr>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Primary UI font</td>
-        <td style="color:#880425;">Orbitron listed as body/UI</td>
-        <td style="color:var(--teal);">Rajdhani = entire game UI. Orbitron = secondary only</td>
-        <td class="td-role">fontsinuse.com/uses/60926</td>
+        <td style="color:var(--text-bright);font-weight:600;">Type roles</td>
+        <td class="td-role">Rajdhani for most UI, Orbitron secondary</td>
+        <td style="color:var(--teal);">Rajdhani for running text, Orbitron for headings, Share Tech Mono for labels</td>
+        <td class="td-role">A reading site has long paragraphs and few labels; mono labels carry the terminal feel</td>
       </tr>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Yellow role</td>
-        <td style="color:#880425;">Primary brand / hero color</td>
-        <td style="color:var(--teal);">Secondary accent, warnings, highlights only</td>
-        <td class="td-role">Vilimovský: "RED is primary"</td>
+        <td style="color:var(--text-bright);font-weight:600;">Teal</td>
+        <td class="td-role">Fan sources tie it to hacking and the Net</td>
+        <td style="color:var(--teal);">Used across the site for labels, chips and readouts</td>
+        <td class="td-role">The site needs a calm second colour so red is not overloaded, a criticism made of the game</td>
       </tr>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Cyan/Teal role</td>
-        <td style="color:#880425;">Listed as primary accent</td>
-        <td style="color:var(--teal);">Tertiary — hacker/NET contexts ONLY</td>
-        <td class="td-role">Art Bible color system</td>
+        <td style="color:var(--text-bright);font-weight:600;">Glitch</td>
+        <td class="td-role">Chromatic ghosting on HUD elements; optional since update 2.1</td>
+        <td style="color:var(--teal);">A short burst with long rests; one burst on error screens</td>
+        <td class="td-role">Constant motion tires readers and is the weak point for photosensitivity</td>
       </tr>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Glitch layer colors</td>
-        <td style="color:#880425;">Generic / not specified</td>
-        <td style="color:var(--teal);">::before = #FF003C red · ::after = #55EAD4 teal</td>
-        <td class="td-role">Official animation pattern</td>
+        <td style="color:var(--text-bright);font-weight:600;">HUD curve</td>
+        <td class="td-role">Curved by a shader; optional since update 2.1</td>
+        <td style="color:var(--teal);">Flat</td>
+        <td class="td-role">Curving text on a document page costs legibility for little gain</td>
       </tr>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Grid overlay color</td>
-        <td style="color:#880425;">rgba(0,212,255,0.03) cyan grid</td>
-        <td style="color:var(--teal);">rgba(197,0,60,0.04) red grid — maintains palette</td>
-        <td class="td-role">Neo Militarism color coherence</td>
+        <td style="color:var(--text-bright);font-weight:600;">Effects switch</td>
+        <td class="td-role">In the settings menu</td>
+        <td style="color:var(--teal);">An FX button in the status bar, plus prefers-reduced-motion</td>
+        <td class="td-role">A visitor should not have to hunt for it</td>
       </tr>
       <tr>
-        <td style="color:var(--text-bright);font-weight:600;">Tailwind fontFamily</td>
-        <td style="color:#880425;">font-display: Orbitron for sections</td>
-        <td style="color:var(--teal);">font-ui: Rajdhani for sections, font-display: Orbitron for logo/hero</td>
-        <td class="td-role">fontsinuse.com/uses/60926</td>
+        <td style="color:var(--text-bright);font-weight:600;">Grid and chrome</td>
+        <td class="td-role">Not documented</td>
+        <td style="color:var(--teal);">Neutral blue-grey grid, one top-right chamfer</td>
+        <td class="td-role">Red is kept for things that carry meaning</td>
+      </tr>
+      <tr>
+        <td style="color:var(--text-bright);font-weight:600;">Microtext</td>
+        <td class="td-role">Decorative labels and codes</td>
+        <td style="color:var(--teal);">Real data only: route, scroll position, UTC time, build SHA</td>
+        <td class="td-role">Critics note the game's decorative text reads as real information</td>
+      </tr>
+      <tr>
+        <td style="color:var(--text-bright);font-weight:600;">Logo, icons, fonts</td>
+        <td class="td-role">Custom lettering, Blender on in-world screens</td>
+        <td style="color:var(--teal);">None of them. An original PS//SYS mark in Orbitron</td>
+        <td class="td-role">The site is public and unofficial</td>
       </tr>
     </tbody>
   </table>
@@ -1891,29 +1844,31 @@ text-shadow:
     <div class="panel panel-accent" style="padding:16px 20px;">
       <div class="panel-label">TOKENS</div>
       <div style="margin-top:8px;">
-        <div class="rule-row"><span class="rule-key">PRIMARY RED</span><span class="rule-val"><code class="inline">#C5003C</code> — active, selected, borders, primary CTAs</span></div>
-        <div class="rule-row"><span class="rule-key">RED DARK</span><span class="rule-val"><code class="inline">#880425</code> — pressed fills, shadow layer</span></div>
-        <div class="rule-row"><span class="rule-key">RED GLOW</span><span class="rule-val"><code class="inline">#FF003C</code> — neon box-shadow only, never fill</span></div>
-        <div class="rule-row"><span class="rule-key">YELLOW</span><span class="rule-val"><code class="inline">#F3E600</code> — secondary, warnings, featured badges</span></div>
-        <div class="rule-row"><span class="rule-key">TEAL</span><span class="rule-val"><code class="inline">#55EAD4</code> — NET/hacker contexts, terminal, success</span></div>
-        <div class="rule-row"><span class="rule-key">GOLD</span><span class="rule-val"><code class="inline">#D8BC66</code> — legend tier, Neo Kitsch reference</span></div>
-        <div class="rule-row"><span class="rule-key">FONT UI</span><span class="rule-val">Rajdhani 400/500/600/700 — all game UI</span></div>
-        <div class="rule-row"><span class="rule-key">FONT DISPLAY</span><span class="rule-val">Orbitron — hero name, logo, stat values</span></div>
-        <div class="rule-row"><span class="rule-key">FONT MONO</span><span class="rule-val">Share Tech Mono — terminal, data, annotations</span></div>
+        <div class="rule-row"><span class="rule-key">TEXT RED</span><span class="rule-val"><code class="inline">#FF2E57</code> cp-red — all red text</span></div>
+        <div class="rule-row"><span class="rule-key">LINE RED</span><span class="rule-val"><code class="inline">#C5003C</code> cp-red-deep — borders, fills, glows; never text</span></div>
+        <div class="rule-row"><span class="rule-key">YELLOW</span><span class="rule-val"><code class="inline">#F3E600</code> cp-yellow — logo, taglines, secondary actions, notices</span></div>
+        <div class="rule-row"><span class="rule-key">TEAL</span><span class="rule-val"><code class="inline">#55EAD4</code> cp-teal — labels, chips, readouts, cursor</span></div>
+        <div class="rule-row"><span class="rule-key">TEXT</span><span class="rule-val"><code class="inline">#C8CDD8</code> body · <code class="inline">#7A82A2</code> muted</span></div>
+        <div class="rule-row"><span class="rule-key">SURFACES</span><span class="rule-val"><code class="inline">#000000</code> page · <code class="inline">#0A0A10</code> panel · <code class="inline">#111318</code> HUD panel</span></div>
+        <div class="rule-row"><span class="rule-key">BORDERS</span><span class="rule-val"><code class="inline">#1E2235</code> hairlines · <code class="inline">#5F6688</code> fields and controls</span></div>
+        <div class="rule-row"><span class="rule-key">FONT UI</span><span class="rule-val">Rajdhani 500 — running text</span></div>
+        <div class="rule-row"><span class="rule-key">FONT DISPLAY</span><span class="rule-val">Orbitron — logo, hero name, headings, card titles</span></div>
+        <div class="rule-row"><span class="rule-key">FONT MONO</span><span class="rule-val">Share Tech Mono — nav, buttons, labels, readouts</span></div>
       </div>
     </div>
     <div class="panel" style="padding:16px 20px;">
       <div class="panel-label">RULES</div>
       <div style="margin-top:8px;">
-        <div class="rule-row"><span class="rule-key">BORDER-RADIUS</span><span class="rule-val"><strong>0px always.</strong> Chamfer via clip-path only.</span></div>
-        <div class="rule-row"><span class="rule-key">CHAMFER STD</span><span class="rule-val">16px — panels · 8px — buttons/chips</span></div>
-        <div class="rule-row"><span class="rule-key">TRACKING</span><span class="rule-val">0.04em body · 0.1em labels · 0.18em Orbitron · 0.25em hero</span></div>
-        <div class="rule-row"><span class="rule-key">GLITCH</span><span class="rule-val">::before red (#FF003C) · ::after teal (#55EAD4)</span></div>
-        <div class="rule-row"><span class="rule-key">GLOW SHADOW</span><span class="rule-val">0 0 0 1px #C5003C, 0 0 8px rgba(197,0,60,0.4)</span></div>
-        <div class="rule-row"><span class="rule-key">GRID BG</span><span class="rule-val">40px×40px · rgba(197,0,60,0.04) on #000</span></div>
-        <div class="rule-row"><span class="rule-key">HUD CURVE</span><span class="rule-val">perspective(1200px) rotateX(1.5deg) — documented in Part 2</span></div>
-        <div class="rule-row"><span class="rule-key">ALL-CAPS</span><span class="rule-val">Mandatory on all UI labels, nav, tags, buttons</span></div>
-        <div class="rule-row"><span class="rule-key">RED IS NOT ERROR</span><span class="rule-val">Red = primary identity. Yellow = warnings. Never remap.</span></div>
+        <div class="rule-row"><span class="rule-key">BORDER-RADIUS</span><span class="rule-val"><strong>0 always.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">CHAMFER</span><span class="rule-val">One shape: 16px off the top-right corner (.hud-clip), panels and buttons</span></div>
+        <div class="rule-row"><span class="rule-key">TRACKING</span><span class="rule-val">0.02em running text · 0.15–0.25em mono labels · 0.05em headings · tight hero name</span></div>
+        <div class="rule-row"><span class="rule-key">GLITCH</span><span class="rule-val">A burst, then a rest. Copies in cp-red and cp-teal. One burst on error screens</span></div>
+        <div class="rule-row"><span class="rule-key">MOTION GATE</span><span class="rule-val">Inside <code class="inline">prefers-reduced-motion: no-preference</code> and <code class="inline">html:not([data-fx="off"])</code></span></div>
+        <div class="rule-row"><span class="rule-key">GRID BG</span><span class="rule-val">40px × 40px · #1E2235 at 38% on #000, set on &lt;html&gt;</span></div>
+        <div class="rule-row"><span class="rule-key">CONTRAST</span><span class="rule-val">Text 4.5:1, control outlines 3:1, on every site background. Tests enforce it</span></div>
+        <div class="rule-row"><span class="rule-key">LABELS</span><span class="rule-val">All caps for nav, buttons, chips and field labels. Running text in sentence case</span></div>
+        <div class="rule-row"><span class="rule-key">RED IS NOT ERROR</span><span class="rule-val">Red is the default colour. Say errors in words; use yellow for warnings</span></div>
+        <div class="rule-row"><span class="rule-key">NO GAME ASSETS</span><span class="rule-val">No logo, logo lettering, icons, artwork, sounds or proprietary fonts</span></div>
       </div>
     </div>
   </div>
@@ -1925,7 +1880,7 @@ text-shadow:
     <span class="section-num">// 13</span>
     <div>
       <div class="section-title">FIELD NOTES — 2026-12 RESEARCH AND SITE RULES</div>
-      <div class="section-desc">Added after a research pass and an audit of the live site. Where a note here disagrees with sections 01–12, this section is what the site implements (frontend/src/app/globals.css). Each finding says how well it is supported.</div>
+      <div class="section-desc">Findings from the 2026-12 research pass and site audit, with how well each is supported. Sections 01–12 were rewritten afterwards to match, so this section is the evidence behind them.</div>
     </div>
   </div>
   <div class="grid-2">
@@ -1936,13 +1891,13 @@ text-shadow:
         <div class="rule-row"><span class="rule-key">PHOTOSENSITIVITY</span><span class="rule-val">Launch braindance sequences triggered seizures; the effect was changed in a patch on 11 Dec 2020. Source: Game Informer, TechCrunch. <strong>Well supported.</strong></span></div>
         <div class="rule-row"><span class="rule-key">RED OVERLOAD</span><span class="rule-val">Outside critiques fault the overloaded red, red text on red fills, and decorative text that reads as real information. Source: interfaceingame.com critique, Super Jump analysis. <strong>Third-party opinion, read as excerpts only.</strong></span></div>
         <div class="rule-row"><span class="rule-key">TYPE HIERARCHY</span><span class="rule-val">Rajdhani for most UI, Orbitron for secondary text (section 03). <strong>Community-sourced (Fonts In Use), consistent with other reports.</strong></span></div>
-        <div class="rule-row"><span class="rule-key">NOT VERIFIED</span><span class="rule-val">Official hex values and colour roles; easing and timing rules; a stated rule on when glitch is used; the marketing typefaces. Treat the values in sections 02 and 08 as fan-compiled, not official.</span></div>
+        <div class="rule-row"><span class="rule-key">NOT VERIFIED</span><span class="rule-val">Official hex values and colour roles; easing and timing rules; a stated rule on when glitch is used; the marketing typefaces. The palette in section 02 is fan-compiled, not official; the timings in section 08 are the site's own.</span></div>
       </div>
     </div>
     <div class="panel" style="padding:16px 20px;">
       <div class="panel-label">WHAT THE SITE DOES</div>
       <div style="margin-top:8px;">
-        <div class="rule-row"><span class="rule-key">GLITCH</span><span class="rule-val">A short burst, then a long rest (copies hidden 92% of the cycle). One burst on the 404 and error screens. This replaces the looping pattern in section 08.</span></div>
+        <div class="rule-row"><span class="rule-key">GLITCH</span><span class="rule-val">A short burst, then a long rest (copies hidden 92% of the cycle). One burst on the 404 and error screens. See section 08.</span></div>
         <div class="rule-row"><span class="rule-key">FX SWITCH</span><span class="rule-val">A status-bar button turns effects off and remembers the choice. All motion is also off under <code class="inline">prefers-reduced-motion</code>.</span></div>
         <div class="rule-row"><span class="rule-key">RED AS TEXT</span><span class="rule-val"><code class="inline">#C5003C</code> is 3.0–3.4:1 on the site backgrounds, below WCAG AA for text. Text uses <code class="inline">#FF2E57</code>; <code class="inline">#C5003C</code> is for borders, fills and glows. Never red text on a red fill.</span></div>
         <div class="rule-row"><span class="rule-key">MUTED TEXT</span><span class="rule-val"><code class="inline">#3A4060</code> fails AA. The site uses <code class="inline">#7A82A2</code> for muted text and <code class="inline">#5F6688</code> for field borders.</span></div>
@@ -1961,15 +1916,15 @@ text-shadow:
 <div class="divider"></div>
 <div class="footer">
   <div class="footer-credits">
-    <strong>PRIMARY SOURCE</strong> — Vladimír Vilimovský, Senior UI Artist, CD PROJEKT RED<br>
+    <strong>MAIN SOURCES</strong> — the public breakdowns by Vladimír Vilimovský, Senior UI Artist, CD PROJEKT RED<br>
     behance.net/gallery/118663901 (Part 1) · behance.net/gallery/133185623 (Part 2)<br>
-    Game Days 2022 Talk: "The Art of UI" · youtube.com/watch?v=b4S8uCIMN_Y<br>
+    Game Days 2022 talk "The Art of UI" (cited by an earlier version; not re-checked)<br>
     Typography: fontsinuse.com/uses/60926 · Colors: color-hex.com/color-palette/1041326<br>
-    © 2022 CD PROJEKT S.A. All UI design rights reserved. This document is a reference compilation.
+    Unofficial fan reference, not endorsed by CD PROJEKT RED. Cyberpunk 2077 and its interface design belong to CD PROJEKT S.A.
   </div>
   <div style="font-family:var(--font-display);font-size:9px;font-weight:900;color:var(--red);letter-spacing:0.3em;text-align:right;">
     CP//2077<br>
-    <span style="color:var(--text-dim);font-size:8px;letter-spacing:0.2em;">DESIGN BIBLE v2.1</span>
+    <span style="color:var(--text-dim);font-size:8px;letter-spacing:0.2em;">DESIGN BIBLE v3.0</span>
   </div>
 </div>
 

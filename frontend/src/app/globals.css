@@ -106,8 +106,41 @@ body {
   }
 }
 
+/* ── Chamfered frame ────────────────────────────────────────────────────────
+   One 16px cut on the top-right corner. Where the browser can bevel a corner,
+   the border, the outer glow and the focus ring all follow the cut. Elsewhere
+   clip-path makes the shape (and hides the outer glow), and a 1px line in the
+   element's own border colour is drawn along the cut: 22.63px = 16px × √2. */
 .hud-clip {
+  position: relative;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.hud-clip::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 22.63px;
+  height: 0;
+  border-top: 1px solid;
+  border-color: inherit;
+  transform-origin: 100% 0;
+  transform: translateY(16px) rotate(45deg);
+  pointer-events: none;
+}
+
+@supports (corner-top-right-shape: bevel) {
+  .hud-clip {
+    clip-path: none;
+    border-top-right-radius: 16px;
+    corner-top-right-shape: bevel;
+    overflow: clip;
+  }
+
+  .hud-clip::before {
+    content: none;
+  }
 }
 
 .glitch-text {
@@ -163,6 +196,13 @@ body {
   /* clip-path cuts off anything drawn outside the box, so the ring goes inside. */
   .hud-clip:focus-visible {
     outline-offset: -5px;
+  }
+
+  /* A bevelled corner clips nothing, so the ring can sit outside again. */
+  @supports (corner-top-right-shape: bevel) {
+    .hud-clip:focus-visible {
+      outline-offset: 3px;
+    }
   }
 }
 
@@ -265,11 +305,12 @@ body {
   box-shadow: 0 0 6px var(--color-cp-yellow);
 }
 
-@media (min-width: 768px) {
+/* Screen only: an unlayered `display` here would beat Tailwind's print:hidden. */
+@media screen and (min-width: 768px) {
   .hud-corner { display: block; }
 }
 
-@media (min-width: 1024px) {
+@media screen and (min-width: 1024px) {
   .hud-gauge { display: block; }
 }
 
@@ -493,6 +534,59 @@ html[data-fx="off"] .cursor-glow {
   .terminal-cursor::after {
     animation: none !important;
     opacity: 1;
+  }
+}
+
+/* ── Resume dossier ─────────────────────────────────────────────────────────
+   Frames the resume as a file on screen. Screen only: on paper the wrapper
+   has no rules at all, so the printed page stays plain black on white. */
+@media screen {
+  .dossier {
+    position: relative;
+    padding: 1.25rem;
+    background: #111318CC;
+    border: 1px solid var(--color-cp-border-strong);
+    border-left: 3px solid var(--color-cp-teal);
+  }
+
+  .dossier::before,
+  .dossier::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    width: 18px;
+    height: 18px;
+    border: 0 solid var(--color-cp-teal);
+    pointer-events: none;
+  }
+
+  .dossier::before {
+    top: -1px;
+    border-top-width: 2px;
+    border-right-width: 2px;
+  }
+
+  .dossier::after {
+    bottom: -1px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+  }
+
+  .dossier-tab {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-cp-border);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-cp-teal);
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .dossier {
+    padding: 2rem;
   }
 }
 

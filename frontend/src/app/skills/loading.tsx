@@ -12,7 +12,7 @@ function SkeletonBar() {
 
 export default function SkillsLoading() {
   return (
-    <section className="max-w-6xl mx-auto px-4 py-16">
+    <section className="max-w-6xl mx-auto px-4 py-16 min-h-screen">
       <div className="h-8 w-36 bg-cp-border animate-pulse mb-8" />
       <div className="grid md:grid-cols-2 gap-6">
         {Array.from({ length: 4 }).map((_, i) => (

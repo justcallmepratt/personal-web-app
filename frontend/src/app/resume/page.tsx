@@ -15,7 +15,10 @@ export default async function ResumePage() {
   const data = await getResumeData().catch(() => localResumeData())
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 md:py-16 print:p-0 print:max-w-none">
-      <ResumeDocument data={data} pdfHref={RESUME_PDF_PATH} />
+      <div className="dossier">
+        <p aria-hidden="true" className="dossier-tab print:hidden">▰ Dossier // personnel file</p>
+        <ResumeDocument data={data} pdfHref={RESUME_PDF_PATH} />
+      </div>
     </div>
   )
 }

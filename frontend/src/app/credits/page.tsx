@@ -1,5 +1,5 @@
 import HUDChrome from '@/components/layout/HUDChrome'
-import GlitchText from '@/components/ui/GlitchText'
+import PageHeader from '@/components/ui/PageHeader'
 import type { Accent } from '@/lib/theme'
 import {
   creditSections,
@@ -61,9 +61,7 @@ function SectionHeading({ id, accent, children }: { id: string; accent: Accent; 
 export default function CreditsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 md:py-16 space-y-8">
-      <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl tracking-wider">
-        <GlitchText text="// CREDITS" />
-      </h1>
+      <PageHeader title="// CREDITS" />
 
       <section aria-labelledby="disclaimer">
         <SectionHeading id="disclaimer" accent="red">Unofficial fan work</SectionHeading>

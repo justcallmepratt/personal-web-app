@@ -1,6 +1,6 @@
 export default function ContactLoading() {
   return (
-    <section className="max-w-2xl mx-auto px-4 py-16 space-y-6 animate-pulse">
+    <section className="max-w-2xl mx-auto px-4 py-16 min-h-screen space-y-6 animate-pulse">
       <div className="h-8 w-56 bg-cp-border" />
       <div className="h-3 w-80 bg-cp-border" />
       <div className="hud-clip bg-cp-panel border border-cp-border p-5 space-y-4">

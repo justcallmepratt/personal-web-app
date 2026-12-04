@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import PlannedProjects from '@/components/sections/PlannedProjects'
 import ProjectsGrid from '@/components/sections/ProjectsGrid'
-import GlitchText from '@/components/ui/GlitchText'
+import PageHeader from '@/components/ui/PageHeader'
+import SystemNotice from '@/components/ui/SystemNotice'
 import { api } from '@/lib/api'
 
 export const metadata = { title: 'Projects' }
@@ -13,9 +14,7 @@ export default async function ProjectsPage() {
   ])
   return (
     <section className="max-w-6xl mx-auto px-4 py-10 md:py-16">
-      <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl mb-6 sm:mb-8 tracking-wider">
-        <GlitchText text="// PROJECTS" />
-      </h1>
+      <PageHeader title="// PROJECTS" className="mb-6 sm:mb-8" />
       <Link
         href="/projects/kafka"
         className="inline-flex items-center min-h-[44px] mb-6 text-sm uppercase tracking-[0.2em] font-[var(--font-mono)] text-cp-teal hover:underline"
@@ -23,7 +22,7 @@ export default async function ProjectsPage() {
         ▶ Live demo: Apache Kafka producer / consumer
       </Link>
       {projects.length === 0 ? (
-        <p className="text-cp-red font-[var(--font-mono)]">{'// No projects loaded //'}</p>
+        <SystemNotice>{'// No projects loaded //'}</SystemNotice>
       ) : (
         <ProjectsGrid projects={projects} />
       )}
