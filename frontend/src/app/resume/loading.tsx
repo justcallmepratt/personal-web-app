@@ -1,6 +1,6 @@
 export default function ResumeLoading() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-16">
+    <div className="max-w-4xl mx-auto px-4 py-16 min-h-screen">
       <div className="h-10 w-64 bg-cp-border animate-pulse mb-4" />
       <div className="h-4 w-80 max-w-full bg-cp-border animate-pulse mb-10" />
       <div className="space-y-8">

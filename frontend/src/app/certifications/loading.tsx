@@ -1,6 +1,6 @@
 export default function CertificationsLoading() {
   return (
-    <section className="max-w-6xl mx-auto px-4 py-16">
+    <section className="max-w-6xl mx-auto px-4 py-16 min-h-screen">
       <div className="h-8 w-56 bg-cp-border animate-pulse mb-8" />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 3 }).map((_, i) => (

@@ -1,5 +1,6 @@
 import ResearchList from '@/components/sections/ResearchList'
-import GlitchText from '@/components/ui/GlitchText'
+import PageHeader from '@/components/ui/PageHeader'
+import SystemNotice from '@/components/ui/SystemNotice'
 import { api } from '@/lib/api'
 import { pageMetadata } from '@/lib/site'
 
@@ -13,11 +14,9 @@ export default async function ResearchPage() {
   const items = await api.getResearch().catch(() => [])
   return (
     <section className="max-w-6xl mx-auto px-4 py-10 md:py-16">
-      <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl mb-6 sm:mb-8 tracking-wider">
-        <GlitchText text="// RESEARCH" />
-      </h1>
+      <PageHeader title="// RESEARCH" className="mb-6 sm:mb-8" />
       {items.length === 0 ? (
-        <p className="text-cp-red font-[var(--font-mono)]">{'// No research loaded //'}</p>
+        <SystemNotice>{'// No research loaded //'}</SystemNotice>
       ) : (
         <ResearchList items={items} />
       )}

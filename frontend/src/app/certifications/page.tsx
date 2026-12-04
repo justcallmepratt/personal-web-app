@@ -1,6 +1,7 @@
 import CertificationsList from '@/components/sections/CertificationsList'
 import EducationList from '@/components/sections/EducationList'
-import GlitchText from '@/components/ui/GlitchText'
+import PageHeader from '@/components/ui/PageHeader'
+import SystemNotice from '@/components/ui/SystemNotice'
 import { api } from '@/lib/api'
 import { pageMetadata } from '@/lib/site'
 
@@ -19,14 +20,12 @@ export default async function CertificationsPage() {
   ])
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 md:py-16 space-y-12">
-      <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl tracking-wider">
-        <GlitchText text="// CERTIFICATIONS" />
-      </h1>
+      <PageHeader title="// CERTIFICATIONS" />
 
       <section aria-labelledby="certifications-heading">
         <h2 id="certifications-heading" className={sectionHeading}>Certifications</h2>
         {items.length === 0 ? (
-          <p className="text-cp-red font-[var(--font-mono)]">{'// No certifications loaded //'}</p>
+          <SystemNotice>{'// No certifications loaded //'}</SystemNotice>
         ) : (
           <CertificationsList items={items} headingLevel={3} />
         )}

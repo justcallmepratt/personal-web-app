@@ -1,5 +1,6 @@
 import SkillsChart from '@/components/sections/SkillsChart'
-import GlitchText from '@/components/ui/GlitchText'
+import PageHeader from '@/components/ui/PageHeader'
+import SystemNotice from '@/components/ui/SystemNotice'
 import { api } from '@/lib/api'
 import { pageMetadata } from '@/lib/site'
 
@@ -15,11 +16,9 @@ export default async function SkillsPage() {
 
   return (
     <section className="max-w-6xl mx-auto px-4 py-10 md:py-16">
-      <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl mb-6 sm:mb-8 tracking-wider">
-        <GlitchText text="// LOADOUT" />
-      </h1>
+      <PageHeader title="// LOADOUT" className="mb-6 sm:mb-8" />
       {skills.length === 0 ? (
-        <p className="text-cp-red font-[var(--font-mono)]">{'// Loadout empty //'}</p>
+        <SystemNotice>{'// Loadout empty //'}</SystemNotice>
       ) : (
         <SkillsChart skills={skills} />
       )}
