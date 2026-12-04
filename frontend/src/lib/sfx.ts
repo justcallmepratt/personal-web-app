@@ -6,14 +6,15 @@
 //
 // The rules, all checked at play time:
 //   - off unless the visitor switched it on (localStorage `sfx` === 'on')
-//   - silent while FX is off or the OS asks for reduced motion (motionAllowed)
+//   - silent while FX is off (sound follows the FX switch alone; reduced
+//     motion is about movement, so it does not silence UI sounds)
 //   - the AudioContext is built on the first sound that may play, which is
 //     always inside a click, never at page load
 //   - any Web Audio failure is swallowed: a missing sound must never break
 //     the interaction that asked for it
 
 import { useSyncExternalStore } from 'react'
-import { motionAllowed } from '@/lib/fx'
+import { FX_EVENT, fxEnabled } from '@/lib/fx'
 
 export const SFX_STORAGE_KEY = 'sfx'
 const SFX_EVENT = 'sfx-change'
@@ -42,13 +43,41 @@ export function setSfx(on: boolean): void {
 }
 
 function subscribe(onChange: () => void): () => void {
+  // Another tab's change arrives as a `storage` event (null key: storage was
+  // cleared). It wins over any in-memory fallback held by this tab.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== null && e.key !== SFX_STORAGE_KEY) return
+    memoryChoice = null
+    onChange()
+  }
   window.addEventListener(SFX_EVENT, onChange)
-  return () => window.removeEventListener(SFX_EVENT, onChange)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(SFX_EVENT, onChange)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+function subscribeMuted(onChange: () => void): () => void {
+  const unsubscribe = subscribe(onChange)
+  window.addEventListener(FX_EVENT, onChange)
+  return () => {
+    unsubscribe()
+    window.removeEventListener(FX_EVENT, onChange)
+  }
 }
 
 /** True while SFX is on. Server render and first client render say false. */
 export function useSfx(): boolean {
   return useSyncExternalStore(subscribe, sfxEnabled, () => false)
+}
+
+/**
+ * True while SFX is on but nothing can play because FX is off (the same gate
+ * playSfx applies). Server render and first client render say false.
+ */
+export function useSfxMuted(): boolean {
+  return useSyncExternalStore(subscribeMuted, () => sfxEnabled() && !fxEnabled(), () => false)
 }
 
 export type SfxName = 'select' | 'open' | 'close' | 'on'
@@ -85,16 +114,17 @@ export function resetSfxEngine(): void {
   context = null
 }
 
-/** Play one sound if SFX is on and motion is allowed. Never throws. */
+/** Play one sound if SFX is on and FX is not off. Never throws. */
 export function playSfx(name: SfxName): void {
-  if (!sfxEnabled() || !motionAllowed()) return
+  if (!sfxEnabled() || !fxEnabled()) return
   try {
+    if (context?.state === 'closed') context = null
     if (!context) {
       const Ctor = audioContextClass()
       if (!Ctor) return
       context = new Ctor()
     }
-    if (context.state === 'suspended') context.resume().catch(() => {})
+    if (context.state !== 'running') context.resume().catch(() => {})
     const v = VOICES[name]
     const t = context.currentTime
     const osc = context.createOscillator()

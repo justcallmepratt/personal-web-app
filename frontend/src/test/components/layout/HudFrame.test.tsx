@@ -165,6 +165,28 @@ describe('HudFrame', () => {
     expect(localStorage.getItem('sfx')).toBe('off')
   })
 
+  it('reads "SFX: muted" with a reason while SFX is on but FX is off, and follows the FX switch', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
+    render(<HudFrame />)
+    const toggle = screen.getByRole('button', { name: /^SFX/ })
+    await userEvent.click(toggle)
+    expect(toggle).toHaveTextContent(': on')
+    expect(toggle).not.toHaveAccessibleDescription(/muted/)
+    await userEvent.click(screen.getByRole('button', { name: /^FX/ }))
+    expect(toggle).toHaveTextContent(': muted')
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle).toHaveAccessibleDescription('muted while effects are off')
+    await userEvent.click(screen.getByRole('button', { name: /^FX/ }))
+    expect(toggle).toHaveTextContent(': on')
+  })
+
+  it('keeps reading "SFX: on" under reduced motion', async () => {
+    setSfx(true)
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+    render(<HudFrame />)
+    expect(screen.getByRole('button', { name: /^SFX/ })).toHaveTextContent(': on')
+  })
+
   it('still toggles SFX when storage throws', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     render(<HudFrame />)

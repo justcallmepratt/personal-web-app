@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motionAllowed, setFx, useFx } from '@/lib/fx'
 import { OPEN_PALETTE_EVENT } from '@/lib/nav'
-import { playSfx, setSfx, useSfx } from '@/lib/sfx'
+import { playSfx, setSfx, useSfx, useSfxMuted } from '@/lib/sfx'
 
 /** "/projects/kafka" → "PROJECTS/KAFKA"; "/" → "HOME". */
 export function sectorLabel(pathname: string): string {
@@ -67,6 +67,7 @@ export default function HudFrame({ build }: { build?: string }) {
   const pathname = usePathname()
   const fxOn = useFx()
   const sfxOn = useSfx()
+  const sfxMuted = useSfxMuted()
   const [clock, setClock] = useState<string | null>(null) // null until mounted: no hydration mismatch
   const online = useOnline()
   const loadMs = useSyncExternalStore(subscribeLoad, pageLoadMs, () => null)
@@ -194,6 +195,7 @@ export default function HudFrame({ build }: { build?: string }) {
         <button
           type="button"
           aria-pressed={sfxOn}
+          aria-describedby={sfxMuted ? 'sfx-muted-reason' : undefined}
           data-sfx-silent
           onClick={() => {
             setSfx(!sfxOn)
@@ -202,7 +204,8 @@ export default function HudFrame({ build }: { build?: string }) {
           className="inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           SFX<span className="sr-only"> interface sounds</span>
-          <span aria-hidden="true">: {sfxOn ? 'on' : 'off'}</span>
+          <span aria-hidden="true">: {sfxOn ? (sfxMuted ? 'muted' : 'on') : 'off'}</span>
+          {sfxMuted && <span id="sfx-muted-reason" className="sr-only">muted while effects are off</span>}
         </button>
       </aside>
     </>

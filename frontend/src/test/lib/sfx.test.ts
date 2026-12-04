@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFx } from '@/lib/fx'
-import { playSfx, resetSfxEngine, SFX_STORAGE_KEY, sfxEnabled, setSfx, useSfx } from '@/lib/sfx'
+import { playSfx, resetSfxEngine, SFX_STORAGE_KEY, sfxEnabled, setSfx, useSfx, useSfxMuted } from '@/lib/sfx'
 
 const root = document.documentElement
 
@@ -88,7 +88,71 @@ describe('sfx store', () => {
   })
 })
 
+describe('sfx store across tabs', () => {
+  it('follows a storage event for the sfx key and drops the in-memory override', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    const { result } = renderHook(() => useSfx())
+    act(() => setSfx(true))
+    expect(result.current).toBe(true)
+    vi.restoreAllMocks()
+    localStorage.setItem(SFX_STORAGE_KEY, 'off')
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: SFX_STORAGE_KEY })) })
+    expect(result.current).toBe(false)
+  })
+
+  it('also reacts to a storage event with a null key (storage cleared)', () => {
+    localStorage.setItem(SFX_STORAGE_KEY, 'on')
+    const { result } = renderHook(() => useSfx())
+    expect(result.current).toBe(true)
+    localStorage.clear()
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: null })) })
+    expect(result.current).toBe(false)
+  })
+})
+
+describe('useSfxMuted', () => {
+  it('is true only while SFX is on and FX is off, and reacts to the FX switch', () => {
+    setSfx(true)
+    const { result } = renderHook(() => useSfxMuted())
+    expect(result.current).toBe(false)
+    act(() => setFx(false))
+    expect(result.current).toBe(true)
+    act(() => setFx(true))
+    expect(result.current).toBe(false)
+  })
+
+  it('is false while SFX itself is off', () => {
+    const { result } = renderHook(() => useSfxMuted())
+    act(() => setFx(false))
+    expect(result.current).toBe(false)
+  })
+
+  it('ignores reduced motion', () => {
+    setSfx(true)
+    stubReducedMotion(true)
+    const { result } = renderHook(() => useSfxMuted())
+    expect(result.current).toBe(false)
+  })
+})
+
 describe('playSfx', () => {
+  it('builds a new context when the cached one is closed', () => {
+    setSfx(true)
+    playSfx('select')
+    made[0].state = 'closed'
+    playSfx('select')
+    expect(made).toHaveLength(2)
+    expect(oscillators).toHaveLength(2)
+  })
+
+  it('resumes an interrupted context', () => {
+    setSfx(true)
+    playSfx('select')
+    made[0].state = 'interrupted'
+    playSfx('select')
+    expect(made[0].resume).toHaveBeenCalledTimes(1)
+  })
+
   it('makes no AudioContext while SFX is off', () => {
     playSfx('select')
     expect(made).toHaveLength(0)
@@ -134,11 +198,12 @@ describe('playSfx', () => {
     expect(made).toHaveLength(0)
   })
 
-  it('is silent under prefers-reduced-motion', () => {
+  it('still plays under prefers-reduced-motion while FX is on', () => {
     setSfx(true)
     stubReducedMotion(true)
     playSfx('select')
-    expect(made).toHaveLength(0)
+    expect(made).toHaveLength(1)
+    expect(oscillators).toHaveLength(1)
   })
 
   it('checks the gates at play time', () => {

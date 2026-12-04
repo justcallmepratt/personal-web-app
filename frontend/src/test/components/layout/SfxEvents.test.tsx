@@ -81,15 +81,28 @@ describe('SfxEvents', () => {
     expect(made).toHaveLength(0)
   })
 
-  it('is silent with FX off and under reduced motion', async () => {
+  it('is silent with FX off, but not under reduced motion', async () => {
     setSfx(true)
     render(<Page />)
     setFx(false)
     await userEvent.click(screen.getByRole('button', { name: 'press' }))
+    expect(made).toHaveLength(0)
     setFx(true)
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
     await userEvent.click(screen.getByRole('button', { name: 'press' }))
+    expect(made).toHaveLength(1)
+  })
+
+  it('ignores non-primary and modified clicks', async () => {
+    setSfx(true)
+    render(<Page />)
+    const btn = screen.getByRole('button', { name: 'press' })
+    for (const init of [{ button: 1 }, { button: 2 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) {
+      btn.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }))
+    }
     expect(made).toHaveLength(0)
+    btn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(made).toHaveLength(1)
   })
 
   it('lets the click through when the AudioContext throws', async () => {
