@@ -40,3 +40,6 @@ export function matchesQuery(label: string, query: string): boolean {
   const haystack = label.toLowerCase()
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => haystack.includes(word))
 }
+
+/** Fired on `window` to open the keyboard controls overlay from anywhere. */
+export const OPEN_HELP_EVENT = 'keyboard-help:open'

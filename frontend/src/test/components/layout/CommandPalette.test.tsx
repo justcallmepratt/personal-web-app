@@ -49,7 +49,7 @@ describe('CommandPalette', () => {
     render(<CommandPalette />)
     act(() => { window.dispatchEvent(new Event(OPEN_PALETTE_EVENT)) })
     expect(dialog()).toHaveAccessibleName('Command palette')
-    expect(options()).toHaveLength(navLinks.length + extraDestinations.length + 1)
+    expect(options()).toHaveLength(navLinks.length + extraDestinations.length + 2)
     expect(screen.getByRole('option', { name: /VISUAL EFFECTS: TURN OFF/ })).toBeInTheDocument()
   })
 
