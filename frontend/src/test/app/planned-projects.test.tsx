@@ -105,4 +105,14 @@ describe('/projects page', () => {
     expect(screen.queryByText(/in the works/i)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: projects[0].title })).toBeInTheDocument()
   })
+
+  it('with no projects shows the notice and no journal nav, and still lists planned items', async () => {
+    vi.stubEnv('BACKEND_URL', '')
+    vi.spyOn(api, 'getProjects').mockResolvedValueOnce([])
+    render(await ProjectsPage({ searchParams: Promise.resolve({}) }))
+    expect(screen.getByText('// No projects loaded //')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Project entries' })).not.toBeInTheDocument()
+    const section = screen.getByRole('region', { name: /in the works/i })
+    expect(within(section).getAllByRole('listitem')).toHaveLength(plannedProjects.length)
+  })
 })

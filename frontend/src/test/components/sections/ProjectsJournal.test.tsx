@@ -76,6 +76,18 @@ describe('ProjectsJournal', () => {
     expect(container.querySelectorAll('article')).toHaveLength(3)
   })
 
+  it('names every article by exactly one element through aria-labelledby', () => {
+    const { container } = render(<ProjectsJournal projects={items} selected="beta-service" />)
+    const articles = [...container.querySelectorAll('article')]
+    expect(articles).toHaveLength(3)
+    for (const article of articles) {
+      const id = article.getAttribute('aria-labelledby')
+      expect(id).toBeTruthy()
+      expect(container.querySelectorAll(`[id="${id}"]`)).toHaveLength(1)
+    }
+    expect(new Set(articles.map((a) => a.getAttribute('aria-labelledby'))).size).toBe(3)
+  })
+
   it('hides unselected detail on wide screens only and keeps it for print', () => {
     const { container } = render(<ProjectsJournal projects={items} selected="beta-service" />)
     const panels = [...container.querySelectorAll('article')]

@@ -38,4 +38,28 @@ describe('resolveEntry', () => {
     const exp = await import('@/lib/experience')
     expect(exp.resolveEntry).toBe(resolveEntry)
   })
+
+  const slugs = ['alpha', 'beta', 'gamma']
+
+  it('returns a known slug as is', () => {
+    expect(resolveEntry(slugs, 'gamma')).toBe('gamma')
+  })
+
+  it('uses the first element of an array value, as a repeated ?entry= gives', () => {
+    expect(resolveEntry(slugs, ['beta', 'gamma'])).toBe('beta')
+    expect(resolveEntry(slugs, ['nope', 'gamma'])).toBe('alpha')
+    expect(resolveEntry(slugs, [])).toBe('alpha')
+  })
+
+  it('falls back to the first slug for undefined, empty, unknown and prototype names', () => {
+    expect(resolveEntry(slugs, undefined)).toBe('alpha')
+    expect(resolveEntry(slugs, '')).toBe('alpha')
+    expect(resolveEntry(slugs, 'unknown')).toBe('alpha')
+    expect(resolveEntry(slugs, '__proto__')).toBe('alpha')
+    expect(resolveEntry(slugs, 'constructor')).toBe('alpha')
+  })
+
+  it('is an empty string when there are no slugs', () => {
+    expect(resolveEntry([], 'alpha')).toBe('')
+  })
 })
