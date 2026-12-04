@@ -106,7 +106,7 @@ describe('immersion layer motion is opt-in', () => {
   it('keeps every moving effect inside the no-preference block', () => {
     expect(motionStart).toBeGreaterThan(-1)
     expect(motionEnd).toBeGreaterThan(motionStart)
-    for (const name of ['boot-out', 'boot-line', 'boot-fill', 'route-in', 'panel-in', 'sheen', 'beam', 'btn-glitch', 'led-pulse']) {
+    for (const name of ['boot-out', 'boot-line', 'boot-fill', 'route-in', 'route-out', 'panel-in', 'sheen', 'beam', 'btn-glitch', 'led-pulse']) {
       expect(css).toContain(`@keyframes ${name}`)
       expect(outside).not.toMatch(new RegExp(`animation:\\s*${name}\\b`))
     }
@@ -135,6 +135,24 @@ describe('immersion layer motion is opt-in', () => {
   it('keeps focused controls clear of the sticky navbar and the fixed status bar', () => {
     expect(css).toMatch(/scroll-padding-top:\s*\d+px/)
     expect(css).toMatch(/scroll-padding-bottom:\s*\d+px/)
+  })
+
+  it('animates the view-transition snapshots only inside the motion block, FX on', () => {
+    const motion = css.slice(motionStart, motionEnd)
+    expect(motion).toContain('html:not([data-fx="off"])::view-transition-old(.route)')
+    expect(motion).toContain('html:not([data-fx="off"])::view-transition-new(.route)')
+    expect(motion).toMatch(/::view-transition-old\(\.route\)\s*\{[^}]*animation:\s*route-out/)
+    expect(motion).toMatch(/::view-transition-new\(\.route\)\s*\{[^}]*animation:\s*route-in/)
+    // The element's own wipe stands down only where snapshots take over.
+    expect(motion).toMatch(/@supports selector\(::view-transition-new\(\.route\)\)\s*\{\s*html:not\(\[data-fx="off"\]\) \.route-enter\s*\{[^}]*animation:\s*none/)
+  })
+
+  it('turns the browser default view-transition animations off outside the motion block', () => {
+    expect(outside).toMatch(/::view-transition-old\(\.route\),\s*::view-transition-new\(\.route\),\s*::view-transition-group\(\.route\)\s*\{\s*animation:\s*none/)
+    expect(outside).toMatch(/::view-transition-group\(root\)\s*\{\s*animation:\s*none/)
+    expect(outside).toMatch(/::view-transition-old\(root\)\s*\{\s*display:\s*none/)
+    expect(outside).toMatch(/::view-transition-new\(root\)\s*\{[^}]*animation:\s*none[^}]*mix-blend-mode:\s*normal/)
+    expect(outside).not.toMatch(/::view-transition-old\(\.route\)\s*\{[^}]*route-out/)
   })
 
   it('gates each effect on the FX switch', () => {
