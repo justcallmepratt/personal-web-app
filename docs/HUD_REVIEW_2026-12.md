@@ -1,0 +1,87 @@
+# HUD review — 2026-12-04
+
+**Scope**
+- The immersion work on `frontend/` opened as PRs #143, #144, #145, #147, #149 and #151: route view transitions, the keyboard controls overlay, per-record panels, opt-in UI sound and the journal layout on `/experience` and `/projects`.
+- Not covered: the three changes merged earlier the same day (#140 to #142).
+
+**Method**
+1. Each change was written by a coding agent with tests, then checked with `tsc`, lint, the unit suite and a production build in headless Chromium.
+2. Two reviewer agents read each diff, one for accessibility (WCAG 2.2 AA) and one for correctness and silent failures.
+3. Every finding was checked against the code before it was acted on. Findings that did not hold are listed as Notes with the reason.
+
+**Status key**: the same as in [ECC_REVIEW_2026-11.md](ECC_REVIEW_2026-11.md).
+- **Fixed:** fixed in the PR named.
+- **Ask:** needs a decision from the owner.
+- **Note:** known and acceptable, or a small follow-up.
+
+No finding was rated high.
+
+## Route view transitions (#143)
+
+| Finding | Status |
+|---|---|
+| Browser back and forward played no wipe: the fallback was switched off wherever the selector parsed, but no view transition runs on those navigations. | Fixed (#143). The wrapper always wipes in; the view transition only fades the old page out. Measured in Chromium on first load, reload, click, back and forward. |
+| The template test passed with `<ViewTransition>` removed. | Fixed (#143). It now asserts the props. |
+| A browser with view transitions but without class selectors would keep the default crossfade with FX off. | Fixed (#143) with an `@supports not selector(...)` guard. Covered by a text-level test only; no such browser was available. |
+| `/projects` has two nested wipe wrappers (the root template and `projects/template.tsx`), so it plays two wipes close together. This predates #143. | Ask. Wipe only the inner wrapper, or keep both. |
+
+## Keyboard controls overlay (#144)
+
+| Finding | Status |
+|---|---|
+| The switch's accessible name contained its state ("Single-key shortcut: on"). | Fixed (#144). Stable name; `aria-checked` carries the state. |
+| Key caps read as a run of tokens ("Ctrl K ⌘ K"). | Fixed (#144). Hidden "plus" and "or", spoken names for ⌘ and the arrows. |
+| `bg-cp-bg` is not a token. | Fixed (#144). `bg-cp-dark`. |
+| A failed `localStorage.setItem` left the switch stuck on, so the shortcut could not be turned off (WCAG 2.1.4). | Fixed (#144). The in-page choice wins once set. |
+| No cross-tab sync of the switch. | Fixed (#144). |
+| Ctrl+K opened the palette on top of the overlay. | Fixed (#144). |
+| "?" did not work on layouts that type it with AltGr; IME composition was not ignored. | Fixed (#144). |
+| Custom `role="textbox"` widgets and shadow DOM are not treated as typing targets. | Note. The site has none. |
+
+## Per-record panels (#145)
+
+| Finding | Status |
+|---|---|
+| The certificate's issuer came before its heading in the DOM. | Fixed (#145). Heading first, same visual order. |
+| The `VERIFIED` tag was a bare word to screen readers. | Fixed (#145). Hidden text adds "credential link available". |
+| `VERIFIED` claims more than the code knows: it shows whenever a credential link exists. | Note. The owner chose the word. |
+| The tag is not rendered by the fallback content, so it has only unit-test coverage. | Note. |
+| Teal text has no print override outside `/resume`. | Note. Unchanged by #145. |
+
+## Opt-in UI sound (#147)
+
+| Finding | Status |
+|---|---|
+| The switch could read "on" while nothing could play, because sound also followed reduced motion. | Fixed (#147). By the owner's decision sound follows the FX switch only, and the switch reads "SFX: muted" while FX is off. |
+| A closed or interrupted `AudioContext` was never recovered. | Fixed (#147). |
+| No cross-tab sync of the switch. | Fixed (#147). |
+| Modified clicks (new tab) played the blip. | Fixed (#147). |
+| Nobody has heard the sounds: headless Chromium only counts oscillator starts. | Ask. Listen on the preview before merging. |
+
+## Journal layout on `/experience` (#149)
+
+| Finding | Status |
+|---|---|
+| Selecting an entry was not announced to screen readers. | Fixed (#149). A polite status says "Showing ..." after a change; focus stays on the link. |
+| Arrow, Home and End were swallowed at the ends of the list, blocking page scrolling. | Fixed (#149). |
+| The selected marker was hidden with a transparent colour, which forced-colors mode overrides. | Fixed (#149). `invisible`. |
+| Every stacked entry was a region landmark. | Fixed (#149). `article`. |
+| Focus might be lost if the loading fallback replaced the page on selection. | Note. Not reproduced: in Chromium focus stayed on the link. |
+| A bookmarked `?entry=` silently falls back to the first entry when a slug changes (a rename, or a second entry with the same company and role). | Note. |
+| The page renders per request instead of statically, so the links work without JavaScript. | Note. A trade-off, stated in the PR. |
+
+## Journal layout on `/projects` (#151)
+
+| Finding | Status |
+|---|---|
+| With JavaScript off, `/projects`, `/experience` and `/skills` show only the loading skeleton. The pages render per request, so Next streams them behind the root `app/loading.tsx` boundary and the real content stays in a hidden element that a script reveals. Removing `projects/loading.tsx` alone did not change this. | Ask. The comment in both journal pages says plain links work without JavaScript, which is not true today. Either make the pages static again and select the entry on the client, or drop the root loading boundary. |
+| `/projects?entry=` URLs were reported to inherit the home page canonical. | Note. Not reproduced: `projects/layout.tsx` sets the canonical to `/projects`, and the served HTML has it. |
+| `/projects` now renders per request, so a slow or failed API call costs each visitor up to the fetch timeout instead of one revalidation. | Note. Same trade-off as `/experience`. |
+| Titles with no ASCII letters or digits all get the slug `entry-<id>`. | Note. Unique, but not readable. |
+| `resolveEntry` edge values, the empty projects page and `aria-labelledby` targets had no tests. | Fixed (#151). |
+
+## Not verified anywhere
+
+- Firefox and Safari.
+- Screen-reader output and Windows forced-colors rendering.
+- Real paper output for the journal pages; print was checked by media emulation.
