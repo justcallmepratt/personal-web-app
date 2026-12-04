@@ -139,6 +139,25 @@ describe('immersion layer motion is opt-in', () => {
   })
 })
 
+describe('chamfered frame', () => {
+  const bevel = css.slice(css.indexOf('@supports (corner-top-right-shape: bevel)'))
+
+  it('draws the cut edge in the element border colour where the corner is clipped', () => {
+    expect(css).toMatch(/\n\.hud-clip\s*\{[^}]*position:\s*relative;[^}]*clip-path:\s*polygon\(/)
+    expect(css).toMatch(/\n\.hud-clip::before\s*\{[^}]*border-color:\s*inherit;[^}]*rotate\(45deg\);[^}]*pointer-events:\s*none/)
+  })
+
+  it('bevels the corner instead where supported, so the border, glow and focus ring follow it', () => {
+    expect(bevel).toMatch(/\.hud-clip\s*\{[^}]*clip-path:\s*none;[^}]*corner-top-right-shape:\s*bevel;[^}]*overflow:\s*clip/)
+    expect(bevel).toMatch(/\.hud-clip::before\s*\{[^}]*content:\s*none/)
+    expect(css).toMatch(/@supports \(corner-top-right-shape: bevel\) \{\s*\.hud-clip:focus-visible\s*\{[^}]*outline-offset:\s*3px/)
+  })
+
+  it('leaves ::after free for the panel sheen', () => {
+    expect(css).not.toMatch(/\.hud-clip::after/)
+  })
+})
+
 describe('SkipLink', () => {
   it('links to the main content landmark', () => {
     render(<SkipLink />)

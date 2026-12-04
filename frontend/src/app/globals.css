@@ -106,8 +106,41 @@ body {
   }
 }
 
+/* ── Chamfered frame ────────────────────────────────────────────────────────
+   One 16px cut on the top-right corner. Where the browser can bevel a corner,
+   the border, the outer glow and the focus ring all follow the cut. Elsewhere
+   clip-path makes the shape (and hides the outer glow), and a 1px line in the
+   element's own border colour is drawn along the cut: 22.63px = 16px × √2. */
 .hud-clip {
+  position: relative;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.hud-clip::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 22.63px;
+  height: 0;
+  border-top: 1px solid;
+  border-color: inherit;
+  transform-origin: 100% 0;
+  transform: translateY(16px) rotate(45deg);
+  pointer-events: none;
+}
+
+@supports (corner-top-right-shape: bevel) {
+  .hud-clip {
+    clip-path: none;
+    border-top-right-radius: 16px;
+    corner-top-right-shape: bevel;
+    overflow: clip;
+  }
+
+  .hud-clip::before {
+    content: none;
+  }
 }
 
 .glitch-text {
@@ -163,6 +196,13 @@ body {
   /* clip-path cuts off anything drawn outside the box, so the ring goes inside. */
   .hud-clip:focus-visible {
     outline-offset: -5px;
+  }
+
+  /* A bevelled corner clips nothing, so the ring can sit outside again. */
+  @supports (corner-top-right-shape: bevel) {
+    .hud-clip:focus-visible {
+      outline-offset: 3px;
+    }
   }
 }
 
