@@ -602,6 +602,27 @@ html[data-hud="quiet"] .cursor-glow {
   }
 }
 
+/* ── Record panels ──────────────────────────────────────────────────────────
+   Each kind of record has its own frame (components/ui/RecordPanels.tsx).
+   Projects keep .hud-clip. Screen only, like .dossier: on paper they have no
+   rules at all. No motion and no glow on either. */
+@media screen {
+  /* Certification: a credential plate with a solid accent bar on the left. */
+  .cred-plate {
+    padding: 0.875rem 1rem;
+    background: #111318;
+    border: 1px solid var(--color-cp-border-strong);
+    border-left: 4px solid var(--color-cp-teal);
+  }
+
+  /* Research: a quiet document, set off by one thin rule on top. */
+  .doc-panel {
+    padding: 0.75rem 0.25rem 1.25rem;
+    border-top: 1px solid var(--color-cp-border-strong);
+    border-bottom: 1px solid var(--color-cp-border);
+  }
+}
+
 @media screen and (min-width: 768px) {
   .dossier {
     padding: 2rem;
