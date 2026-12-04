@@ -41,7 +41,8 @@ export default function JournalNav({ items, selected, label }: Props) {
       : e.key === 'Home' ? 0
       : e.key === 'End' ? links.length - 1
       : -1
-    if (to < 0) return
+    // Leave the key alone when focus stays put (ends of the list), so the page can scroll.
+    if (to < 0 || to === at) return
     e.preventDefault()
     links[to].focus()
   }
@@ -64,7 +65,7 @@ export default function JournalNav({ items, selected, label }: Props) {
                   on ? `${bar} bg-cp-border/60` : 'border-cp-border',
                 ].join(' ')}
               >
-                <span aria-hidden="true" className={`font-[var(--font-mono)] ${on ? 'text-cp-yellow' : 'text-transparent'}`}>
+                <span aria-hidden="true" className={`font-[var(--font-mono)] ${on ? 'text-cp-yellow' : 'invisible'}`}>
                   ▸
                 </span>
                 <span className="min-w-0 block">

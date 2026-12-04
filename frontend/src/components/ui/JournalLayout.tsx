@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import JournalStatus from './JournalStatus'
 import JournalNav, { type JournalNavItem } from './JournalNav'
 
 export interface JournalEntry extends Omit<JournalNavItem, 'href'> {
@@ -30,7 +31,8 @@ export const journalHeadingId = (param: string, id: string) => `${param}-${id}-t
 /**
  * A game-journal layout: a list of entries on the left, the selected entry's
  * detail on the right from `lg` up. Below `lg`, and in print, it is a plain
- * stack of every entry in full.
+ * stack of every entry in full (each an article labelled by its heading, so
+ * the stack adds no region landmarks).
  *
  * Every panel is in the HTML; wide screens hide the non-selected ones with
  * `display: none` (`lg:hidden`), which also removes them from the accessibility
@@ -47,18 +49,19 @@ export default function JournalLayout({
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10 print:block">
       <JournalNav items={items} selected={selected} label={navLabel} />
+      <JournalStatus selected={selected} label={entries.find((e) => e.id === selected)?.label ?? ''} />
       <div className="relative max-w-4xl mx-auto lg:max-w-none px-4 lg:px-0 print:px-0">
         {stackedBackdrop}
         <div className="space-y-10 sm:space-y-12 lg:space-y-0 print:space-y-10">
           {entries.map((e) => (
-            <section
+            <article
               key={e.id}
               aria-labelledby={journalHeadingId(param, e.id)}
               className={`relative ${e.id === selected ? '' : 'lg:hidden print:block'}`}
             >
               {e.adornment}
               {e.detail}
-            </section>
+            </article>
           ))}
         </div>
       </div>

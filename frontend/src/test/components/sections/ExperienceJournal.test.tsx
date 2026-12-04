@@ -65,12 +65,12 @@ describe('ExperienceJournal', () => {
       expect(container).toHaveTextContent(e.highlights[0])
       expect(container).toHaveTextContent(e.technologies[0])
     }
-    expect(container.querySelectorAll('section')).toHaveLength(3)
+    expect(container.querySelectorAll('article')).toHaveLength(3)
   })
 
   it('hides non-selected detail on wide screens only, and keeps it for print', () => {
     const { container } = render(<ExperienceJournal items={items} selected="globex-backend-engineer" />)
-    const panels = [...container.querySelectorAll('section')]
+    const panels = [...container.querySelectorAll('article')]
     const hidden = panels.filter((p) => p.className.includes('lg:hidden'))
     expect(hidden).toHaveLength(2)
     expect(hidden.every((p) => p.className.includes('print:block'))).toBe(true)
@@ -79,9 +79,9 @@ describe('ExperienceJournal', () => {
     expect(nav().className).toContain('print:hidden')
   })
 
-  it('shows the selected entry as a region named by its h2 title', () => {
+  it('shows the selected entry as an article named by its h2 title', () => {
     render(<ExperienceJournal items={items} selected="globex-backend-engineer" />)
-    const region = screen.getByRole('region', { name: 'Backend Engineer' })
+    const region = screen.getByRole('article', { name: 'Backend Engineer' })
     expect(within(region).getByRole('heading', { level: 2, name: 'Backend Engineer' })).toBeInTheDocument()
     expect(region).toHaveTextContent('About Globex.')
   })
@@ -111,6 +111,23 @@ describe('ExperienceJournal', () => {
       links()[0].focus()
       await user.keyboard('{ArrowUp}')
       expect(links()[0]).toHaveFocus()
+    })
+
+    it('only prevents default when focus actually moves', () => {
+      render(<ExperienceJournal items={items} />)
+      const press = (key: string) => {
+        const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        document.activeElement!.dispatchEvent(e)
+        return e.defaultPrevented
+      }
+      links()[0].focus()
+      expect(press('ArrowUp')).toBe(false)
+      expect(press('Home')).toBe(false)
+      expect(press('ArrowDown')).toBe(true)
+      links()[2].focus()
+      expect(press('ArrowDown')).toBe(false)
+      expect(press('End')).toBe(false)
+      expect(press('Home')).toBe(true)
     })
 
     it('Home and End jump to the first and last link', async () => {
