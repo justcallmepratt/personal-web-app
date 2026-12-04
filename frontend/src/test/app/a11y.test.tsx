@@ -139,6 +139,44 @@ describe('immersion layer motion is opt-in', () => {
   })
 })
 
+// WCAG 2.3.1 (three flashes or below threshold). A flash only counts over an
+// area of about 21,800 px² at 1024×768, so the rules here keep every fast
+// change small and every large change slow and single.
+describe('flashing stays under the WCAG 2.3.1 threshold', () => {
+  const declarations = Array.from(css.matchAll(/animation:\s*([a-z-]+)\s+([\d.]+)s([^;]*);/g), (m) => ({
+    name: m[1],
+    seconds: Number(m[2]),
+    rest: m[3],
+  }))
+
+  it('loops nothing faster than once a second', () => {
+    const looping = declarations.filter((d) => d.rest.includes('infinite'))
+    expect(looping.map((d) => d.name).sort()).toEqual(['beam', 'blink', 'glitch', 'glitch', 'led-pulse'])
+    for (const d of looping) expect(d.seconds).toBeGreaterThanOrEqual(1)
+  })
+
+  it('keeps the glitch to one short burst of thin slices per cycle', () => {
+    const glitch = css.slice(css.indexOf('@keyframes glitch {'), css.indexOf('@keyframes blink'))
+    // Hidden from 0% to 92%: the burst is the last 8% of the cycle.
+    expect(glitch).toMatch(/0%,\s*92%,\s*100%\s*\{\s*clip-path:\s*inset\(100% 0 0 0\)/)
+    const slices = Array.from(glitch.matchAll(/clip-path:\s*inset\((\d+)%? 0 (\d+)%? 0\)/g), (m) => 100 - Number(m[1]) - Number(m[2]))
+      .filter((visible) => visible > 0)
+    expect(slices).toHaveLength(4)
+    // Each slice shows at most a fifth of the text's height.
+    for (const visible of slices) expect(visible).toBeLessThanOrEqual(20)
+  })
+
+  it('changes a full-viewport layer only slowly or once', () => {
+    const fullScreen = (selector: string) =>
+      Array.from(css.matchAll(new RegExp(`${selector}[^{]*\\{[^}]*animation:\\s*([a-z-]+)[^;]*;`, 'g')), (m) => m[1])
+    expect(fullScreen('\\.boot-screen')).toEqual(['boot-out'])
+    expect(fullScreen('\\.crt-overlay::before')).toEqual(['beam'])
+    expect(css).not.toMatch(/\.(hud-backdrop|crt-overlay)\s*\{[^}]*animation/)
+    expect(css).toMatch(/animation:\s*boot-out\s+[\d.]+s\s+ease-in\s+[\d.]+s\s+forwards/)
+    for (const name of ['flicker', 'strobe', 'neon-pulse']) expect(css).not.toContain(`@keyframes ${name}`)
+  })
+})
+
 describe('HUD decorations on paper', () => {
   it('only switches the corner brackets and the scroll gauge on for screens', () => {
     expect(css).toMatch(/@media screen and \(min-width: 768px\) \{\s*\.hud-corner \{ display: block; \}/)
