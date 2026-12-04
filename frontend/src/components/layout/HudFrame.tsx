@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motionAllowed, setFx, useFx } from '@/lib/fx'
 import { OPEN_PALETTE_EVENT } from '@/lib/nav'
 
@@ -31,7 +31,33 @@ function utcClock(date: Date): string {
   return date.toISOString().slice(11, 19)
 }
 
-// `build` is the deployed commit (short SHA), real data used as HUD microtext.
+// The browser's own view of the connection: true until it reports offline.
+function subscribeOnline(onChange: () => void) {
+  window.addEventListener('online', onChange)
+  window.addEventListener('offline', onChange)
+  return () => {
+    window.removeEventListener('online', onChange)
+    window.removeEventListener('offline', onChange)
+  }
+}
+const useOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine !== false, () => true)
+
+/** How long this page took to become usable, from the Navigation Timing API; null when unknown. */
+export function pageLoadMs(): number | null {
+  const [nav] = (globalThis.performance?.getEntriesByType?.('navigation') ?? []) as PerformanceNavigationTiming[]
+  const ms = nav?.domContentLoadedEventEnd
+  return typeof ms === 'number' && ms > 0 ? Math.round(ms) : null
+}
+
+// The timing entry is filled in once the page has loaded.
+function subscribeLoad(onChange: () => void) {
+  window.addEventListener('load', onChange)
+  return () => window.removeEventListener('load', onChange)
+}
+
+// Every readout is real: `build` is the deployed commit (short SHA), the link
+// LED follows the browser's online state, and the load time comes from the
+// Navigation Timing API.
 // The "screen" around the page: a backdrop glow that follows the pointer,
 // corner brackets, a scroll gauge and a status bar. Everything but the FX
 // button is decorative and hidden from assistive tech. Scroll and pointer
@@ -40,6 +66,8 @@ export default function HudFrame({ build }: { build?: string }) {
   const pathname = usePathname()
   const fxOn = useFx()
   const [clock, setClock] = useState<string | null>(null) // null until mounted: no hydration mismatch
+  const online = useOnline()
+  const loadMs = useSyncExternalStore(subscribeLoad, pageLoadMs, () => null)
   const glowRef = useRef<HTMLDivElement>(null)
   const gaugeRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
@@ -127,8 +155,13 @@ export default function HudFrame({ build }: { build?: string }) {
           scroll <span ref={percentRef} className="text-cp-text">000</span>%
         </span>
         <span aria-hidden="true" className="hidden md:inline whitespace-nowrap">
-          <span className="hud-led" /> link stable
+          <span className={online ? 'hud-led' : 'hud-led hud-led-off'} /> {online ? 'link stable' : 'link lost'}
         </span>
+        {loadMs !== null && (
+          <span aria-hidden="true" className="hidden xl:inline whitespace-nowrap">
+            load <span className="text-cp-text">{loadMs}</span>ms
+          </span>
+        )}
         <span aria-hidden="true" className="hidden md:inline whitespace-nowrap ml-auto">
           {clock ?? '--:--:--'} utc
         </span>

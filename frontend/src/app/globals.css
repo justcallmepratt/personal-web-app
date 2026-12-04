@@ -336,6 +336,13 @@ body {
   box-shadow: 0 0 6px var(--color-cp-teal);
 }
 
+/* Offline: steady red, no pulse. */
+.hud-led-off {
+  background: var(--color-cp-red);
+  box-shadow: 0 0 6px var(--color-cp-red-deep);
+  animation: none !important;
+}
+
 .neon-btn:hover,
 .nav-link:hover {
   text-shadow: 0 0 8px currentColor;
