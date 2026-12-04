@@ -536,6 +536,59 @@ html[data-fx="off"] .cursor-glow {
   }
 }
 
+/* ── Resume dossier ─────────────────────────────────────────────────────────
+   Frames the resume as a file on screen. Screen only: on paper the wrapper
+   has no rules at all, so the printed page stays plain black on white. */
+@media screen {
+  .dossier {
+    position: relative;
+    padding: 1.25rem;
+    background: #111318CC;
+    border: 1px solid var(--color-cp-border-strong);
+    border-left: 3px solid var(--color-cp-teal);
+  }
+
+  .dossier::before,
+  .dossier::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    width: 18px;
+    height: 18px;
+    border: 0 solid var(--color-cp-teal);
+    pointer-events: none;
+  }
+
+  .dossier::before {
+    top: -1px;
+    border-top-width: 2px;
+    border-right-width: 2px;
+  }
+
+  .dossier::after {
+    bottom: -1px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+  }
+
+  .dossier-tab {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-cp-border);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-cp-teal);
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .dossier {
+    padding: 2rem;
+  }
+}
+
 /* ── Print ──────────────────────────────────────────────────────────────────
    Paper is white: drop the black page, the grid and every glow. The navbar,
    footer and scanline overlay hide themselves with Tailwind's `print:hidden`.

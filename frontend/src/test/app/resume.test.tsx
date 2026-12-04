@@ -235,6 +235,31 @@ describe('/resume.pdf route', () => {
   })
 })
 
+describe('dossier frame', () => {
+  const css = readFileSync(path.resolve(__dirname, '../../app/globals.css'), 'utf8')
+
+  it('wraps the resume in a decorative frame that is hidden from assistive tech and paper', async () => {
+    const { container } = render(await ResumePage())
+    const frame = container.querySelector('.dossier')
+    expect(frame?.querySelector('.resume')).not.toBeNull()
+    const tab = frame?.querySelector('.dossier-tab')
+    expect(tab).toHaveAttribute('aria-hidden', 'true')
+    expect(tab).toHaveClass('print:hidden')
+  })
+
+  it('styles the frame on screen only, so nothing reaches the printed page', () => {
+    const start = css.indexOf('/* ── Resume dossier')
+    const end = css.indexOf('@media print')
+    expect(start).toBeGreaterThan(-1)
+    expect(end).toBeGreaterThan(start)
+    expect(css.slice(0, start) + css.slice(end)).not.toContain('.dossier')
+    const rules = css.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const block of rules.split(/\n(?=@media)/).filter((b) => b.includes('.dossier'))) {
+      expect(block.trimStart()).toMatch(/^@media screen\b/)
+    }
+  })
+})
+
 describe('print stylesheet', () => {
   const css = readFileSync(path.resolve(__dirname, '../../app/globals.css'), 'utf8')
   const print = css.slice(css.indexOf('@media print'))
