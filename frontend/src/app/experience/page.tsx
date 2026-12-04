@@ -1,4 +1,4 @@
-import ExperienceTimeline from '@/components/sections/ExperienceTimeline'
+import ExperienceJournal from '@/components/sections/ExperienceJournal'
 import PageHeader from '@/components/ui/PageHeader'
 import SystemNotice from '@/components/ui/SystemNotice'
 import { api } from '@/lib/api'
@@ -10,7 +10,14 @@ export const metadata = pageMetadata({
   path: '/experience',
 })
 
-export default async function ExperiencePage() {
+// Reading searchParams makes this page render per request. The content fetch is
+// still cached (see api.ts), and it is what lets a plain link, with no JS, pick the entry.
+export default async function ExperiencePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  const { entry } = await searchParams
   const items = await api.getExperience().catch(() => [])
   return (
     <section className="max-w-6xl mx-auto px-4 py-10 md:py-16">
@@ -18,7 +25,7 @@ export default async function ExperiencePage() {
       {items.length === 0 ? (
         <SystemNotice className="text-center">{'// No log entries //'}</SystemNotice>
       ) : (
-        <ExperienceTimeline items={items} />
+        <ExperienceJournal items={items} selected={entry} />
       )}
     </section>
   )
