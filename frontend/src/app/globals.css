@@ -537,6 +537,24 @@ html[data-fx="off"] .cursor-glow {
   }
 }
 
+/* ── Contextual HUD ─────────────────────────────────────────────────────────
+   On long-read pages (HudFrame sets data-hud="quiet") the decoration steps
+   back: brackets, backdrop and scanlines dim, and the sweep beam and pointer
+   glow stop. The status bar and scroll gauge stay, because they are useful. */
+html[data-hud="quiet"] .hud-corner,
+html[data-hud="quiet"] .hud-backdrop,
+html[data-hud="quiet"] .crt-overlay {
+  opacity: 0.35;
+}
+
+html[data-hud="quiet"] .crt-overlay::before {
+  content: none;
+}
+
+html[data-hud="quiet"] .cursor-glow {
+  display: none;
+}
+
 /* ── Resume dossier ─────────────────────────────────────────────────────────
    Frames the resume as a file on screen. Screen only: on paper the wrapper
    has no rules at all, so the printed page stays plain black on white. */
