@@ -7,6 +7,7 @@ import ExperienceTimeline from '@/components/sections/ExperienceTimeline'
 import ProjectsGrid from '@/components/sections/ProjectsGrid'
 import HUDChrome from '@/components/layout/HUDChrome'
 import NeonButton from '@/components/ui/NeonButton'
+import { BOOT_DURATION_MS } from '@/lib/fxScript'
 import { accents } from '@/lib/theme'
 import type { Experience, Project } from '@/lib/types'
 
@@ -116,6 +117,13 @@ describe('immersion layer motion is opt-in', () => {
   it('hides the boot screen unless motion is allowed, FX is on and it has not played', () => {
     expect(css).toMatch(/\.boot-screen\s*\{[^}]*display:\s*none/)
     expect(css).toMatch(/html:not\(\[data-fx="off"\]\):not\(\[data-booted\]\) \.boot-screen\s*\{[^}]*display:\s*flex/)
+  })
+
+  it('times the boot screen in CSS to match BOOT_DURATION_MS', () => {
+    const match = css.match(/animation:\s*boot-out\s+([\d.]+)s\s+ease-in\s+([\d.]+)s/)
+    expect(match).not.toBeNull()
+    expect(Math.round((Number(match![1]) + Number(match![2])) * 1000)).toBe(BOOT_DURATION_MS)
+    expect(BOOT_DURATION_MS).toBe(1500)
   })
 
   it('keeps the page background on <html> so the backdrop layers behind the content show', () => {
