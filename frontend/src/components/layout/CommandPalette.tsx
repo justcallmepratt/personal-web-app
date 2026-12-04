@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { setFx, useFx } from '@/lib/fx'
 import { playSfx } from '@/lib/sfx'
-import { extraDestinations, matchesQuery, navLinks, OPEN_PALETTE_EVENT } from '@/lib/nav'
+import { extraDestinations, matchesQuery, navLinks, OPEN_HELP_EVENT, OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 interface Command {
   id: string
@@ -51,6 +51,13 @@ export default function CommandPalette() {
         hint: `fx ${fxOn ? 'on' : 'off'}`,
         run: () => setFx(!fxOn),
       },
+      {
+        id: 'keyboard',
+        label: 'KEYBOARD CONTROLS',
+        hint: 'help',
+        // After the palette has closed, so the help hands focus back to where it was.
+        run: () => window.dispatchEvent(new Event(OPEN_HELP_EVENT)),
+      },
     ]
   }, [router, fxOn])
 
@@ -83,6 +90,9 @@ export default function CommandPalette() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
       e.preventDefault()
+      // Another dialog (e.g. the keyboard help) is open: don't stack on top of it.
+      const own = dialogRef.current
+      if (Array.from(document.querySelectorAll('dialog[open]')).some((d) => d !== own)) return
       if (dialogRef.current?.open) hide()
       else show()
     }
