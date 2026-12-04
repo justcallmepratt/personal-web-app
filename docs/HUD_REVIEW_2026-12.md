@@ -1,8 +1,8 @@
 # HUD review — 2026-12-04
 
 **Scope**
-- The immersion work on `frontend/` opened as PRs #143, #144, #145, #147 and #149: route view transitions, the keyboard controls overlay, per-record panels, opt-in UI sound and the journal layout on `/experience`.
-- Not covered: #151 (journal layout on `/projects`), which no reviewer has read yet, and the three changes merged earlier the same day (#140 to #142).
+- The immersion work on `frontend/` opened as PRs #143, #144, #145, #147, #149 and #151: route view transitions, the keyboard controls overlay, per-record panels, opt-in UI sound and the journal layout on `/experience` and `/projects`.
+- Not covered: the three changes merged earlier the same day (#140 to #142).
 
 **Method**
 1. Each change was written by a coding agent with tests, then checked with `tsc`, lint, the unit suite and a production build in headless Chromium.
@@ -69,6 +69,16 @@ No finding was rated high.
 | Focus might be lost if the loading fallback replaced the page on selection. | Note. Not reproduced: in Chromium focus stayed on the link. |
 | A bookmarked `?entry=` silently falls back to the first entry when a slug changes (a rename, or a second entry with the same company and role). | Note. |
 | The page renders per request instead of statically, so the links work without JavaScript. | Note. A trade-off, stated in the PR. |
+
+## Journal layout on `/projects` (#151)
+
+| Finding | Status |
+|---|---|
+| With JavaScript off, `/projects`, `/experience` and `/skills` show only the loading skeleton. The pages render per request, so Next streams them behind the root `app/loading.tsx` boundary and the real content stays in a hidden element that a script reveals. Removing `projects/loading.tsx` alone did not change this. | Ask. The comment in both journal pages says plain links work without JavaScript, which is not true today. Either make the pages static again and select the entry on the client, or drop the root loading boundary. |
+| `/projects?entry=` URLs were reported to inherit the home page canonical. | Note. Not reproduced: `projects/layout.tsx` sets the canonical to `/projects`, and the served HTML has it. |
+| `/projects` now renders per request, so a slow or failed API call costs each visitor up to the fetch timeout instead of one revalidation. | Note. Same trade-off as `/experience`. |
+| Titles with no ASCII letters or digits all get the slug `entry-<id>`. | Note. Unique, but not readable. |
+| `resolveEntry` edge values, the empty projects page and `aria-labelledby` targets had no tests. | Fixed (#151). |
 
 ## Not verified anywhere
 
