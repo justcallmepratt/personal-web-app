@@ -10,7 +10,7 @@ Portfolio site at <https://justcallmepratt.dev>. This file is for coding agents 
 | `apps/admin/` | Owner inbox and content suggestions, served under `/admin` (Vercel microfrontends, `frontend/microfrontends.json`) | Next.js 16, pnpm |
 | `apps/kafka/` | Live Kafka demo app | Next.js 16, pnpm |
 | `backend/` | The API, on Railway | Spring Boot 4.1, Java 21, Maven |
-| `supabase/` | Postgres schema: `init.sql` for a new database, `migrations/` for the existing one. Keep the two in step | PostgreSQL |
+| `supabase/` | Postgres schema: `init.sql` for a new database, `migrations/` for the existing one. Keep the two in step, and keep `backend/src/main/resources/db/migration/V1__baseline.sql` identical to `init.sql` until Flyway replaces both ([docs/MIGRATIONS_PLAN.md](docs/MIGRATIONS_PLAN.md)) | PostgreSQL |
 | `tools/jobsync-importer/` | CLI that files content suggestions from a JobSync backup | Node 22, no dependencies |
 | `.ci-baseline/` | Vendored `ci-baseline` CLI from `justcallmepratt/engineering-baseline`: `check` and `lint-commit`. Update it by re-running that repo's `init --force`, not by hand | Node 22, no dependencies |
 

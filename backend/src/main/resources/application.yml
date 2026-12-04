@@ -25,6 +25,15 @@ spring:
       mail.smtp.connectiontimeout: 10000
       mail.smtp.timeout: 10000
       mail.smtp.writetimeout: 10000
+  # Schema migrations: db/migration/V<n>__*.sql (docs/MIGRATIONS_PLAN.md). Off until
+  # FLYWAY_ENABLED=true. On an existing database (production, built from init.sql) the
+  # first run records V1 as the baseline and runs nothing; on an empty one it runs V1.
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+    schemas: public
+    baseline-on-migrate: true
+    baseline-version: 1
   lifecycle:
     timeout-per-shutdown-phase: 30s
 

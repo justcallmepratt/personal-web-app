@@ -1,7 +1,8 @@
 # Migrations plan (practices review P6)
 
-**Status:** proposal. Nothing here is implemented, and it needs the owner's go-ahead. It
-answers P6 in [PRACTICES_REVIEW_2026-12.md](PRACTICES_REVIEW_2026-12.md).
+**Status:** PR 1 is done (Flyway added, switched off). Next is the owner's schema check
+(step 2), then PR 2. The owner chose the recommendation for all three decisions below.
+It answers P6 in [PRACTICES_REVIEW_2026-12.md](PRACTICES_REVIEW_2026-12.md).
 
 ## The problem today
 
@@ -37,26 +38,37 @@ backend/src/main/resources/db/migration/
 
 ### Rollout
 
-1. **PR 1: add Flyway, switched off.**
-   - Add the Boot 4 Flyway starter and `flyway-database-postgresql`. Spring Boot 4 splits
-     auto-configuration into modules, so check the exact artifact names against the Boot
-     4.2 docs when adding them.
-   - Add `V1__baseline.sql`, generated from `init.sql`.
-   - Set `spring.flyway.enabled=false` in `application.yml`.
-   - Switch the Postgres tests to Flyway.
-   - CI proves that V1 builds a schema Hibernate accepts and that RLS is on everywhere.
+1. **PR 1: add Flyway, switched off.** *Done.*
+   - `spring-boot-starter-flyway` and `flyway-database-postgresql` (Flyway 12.11, managed by Boot 4.2).
+   - `backend/src/main/resources/db/migration/V1__baseline.sql`: an exact copy of `init.sql`.
+     `FlywayConfigTest` fails if the two differ, until `init.sql` is retired.
+   - `application.yml`:
+     - `spring.flyway.enabled: ${FLYWAY_ENABLED:false}`
+     - `baseline-on-migrate: true`
+     - `baseline-version: 1`
+     - `schemas: public`
+   - `afterMigrate.sql` turns RLS on for `flyway_schema_history`, so Supabase's anon role
+     can't read Flyway's own table either.
+   - `PostgresFlywayTest` covers both real cases:
+     - **an empty database:** the API starts, V1 builds the schema, Hibernate's `validate`
+       passes, and RLS is on everywhere
+     - **a database built from `init.sql`, as production was:** switching Flyway on records
+       the baseline and runs nothing
 2. **Owner: check that V1 matches production.** Compare a schema-only dump of the live
    database with a database built from V1, for example with `pg_dump --schema-only
    --schema=public` against both and a diff. Any difference is fixed in V1 first.
-3. **PR 2: switch it on for production.**
-   - Set `spring.flyway.enabled=true`, `spring.flyway.baseline-on-migrate=true` and
-     `spring.flyway.baseline-version=1`.
-   - On the existing database, Flyway records V1 as already applied and runs nothing.
-     On a new database, it runs V1.
+3. **Owner: switch it on.** Set `FLYWAY_ENABLED=true` on the Railway service and redeploy.
+   On the existing database, Flyway records V1 as already applied and runs nothing.
+   Rollback is unsetting the variable.
+4. **PR 2: make Flyway the only source.**
+   - Move the three Postgres tests from `init.sql` onto Flyway. They also check that the
+     dated `supabase/migrations/` scripts are re-runnable; those checks go with the scripts.
+   - Delete `supabase/init.sql` and `supabase/migrations/`.
+   - Default `FLYWAY_ENABLED` to true.
    - From then on, a schema change is a `V<n>__*.sql` file in the PR, applied when the API
      starts. Nobody pastes SQL by hand.
-4. **Docs:** update DEPLOYMENT.md (remove the "run the migration before merging" sections),
-   AGENTS.md (Database rules) and CODEBASE_STRUCTURE.md.
+5. **Docs (with PR 2):** update DEPLOYMENT.md (remove the "run the migration before
+   merging" sections), AGENTS.md (Database rules) and CODEBASE_STRUCTURE.md.
 
 ### Every migration after this: expand, then contract
 
@@ -69,7 +81,7 @@ the new schema. So each `V<n>` must work with both versions:
 The kit's `docs/CI_CD.md` ("Database changes") and the engineering wiki's databases page
 have worked examples.
 
-## Decisions for the owner
+## Decisions (made 2026-12-04: the recommendation in each row)
 
 | Question | Options | Recommendation |
 |---|---|---|
