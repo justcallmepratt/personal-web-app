@@ -8,12 +8,17 @@
 // Existing files are never overwritten unless `force` is set. Overwriting someone's
 // working CI by surprise is the one thing this command must not do.
 
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const TOOL_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const VENDOR_DIR = '.ci-baseline'
+
+/** The kit's version: package.json beside bin/ and src/, here or in a project's .ci-baseline/. */
+export function version(toolRoot = TOOL_ROOT) {
+  return JSON.parse(readFileSync(join(toolRoot, 'package.json'), 'utf8')).version
+}
 
 function walk(dir, base = dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -32,6 +37,8 @@ export function plan(toolRoot = TOOL_ROOT) {
     from: join(toolRoot, dir, file),
     to: join(VENDOR_DIR, dir, file),
   })))
+  // package.json carries the version, so a project records which baseline it runs.
+  vendored.push({ from: join(toolRoot, 'package.json'), to: join(VENDOR_DIR, 'package.json') })
   return [...templates, ...vendored]
 }
 
