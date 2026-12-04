@@ -1341,7 +1341,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <span class="section-num">// 04</span>
     <div>
       <div class="section-title">SHAPE LANGUAGE — GEOMETRY RULES</div>
-      <div class="section-desc">No rounded corners. One 45° cut, made with clip-path. This is how the game's panels look in published screenshots; it is an observation, not a documented rule. The site uses a single chamfer: 16px off the top-right corner, on panels and buttons alike.</div>
+      <div class="section-desc">No rounded corners. One 45° cut: a bevelled corner where the browser supports <code class="inline">corner-shape</code>, clip-path elsewhere. This is how the game's panels look in published screenshots; it is an observation, not a documented rule. The site uses a single chamfer: 16px off the top-right corner, on panels and buttons alike.</div>
     </div>
   </div>
 
@@ -1399,12 +1399,20 @@ tr:hover td { background: rgba(197,0,60,0.03); }
   <!-- Clip-path CSS -->
   <div class="mt-16" style="font-size:10px;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;font-family:var(--font-mono)">// THE SITE'S ONE SHAPE (globals.css)</div>
   <pre><code><span class="cmt">/* Panels (HUDChrome) and buttons (NeonButton): 16px off the top-right corner */</span>
-<span class="kw">.hud-clip</span> { clip-path: polygon(0 0, calc(100% - <span class="val">16px</span>) 0, 100% <span class="val">16px</span>, 100% 100%, 0 100%); }
+<span class="kw">.hud-clip</span> { position: relative; clip-path: polygon(0 0, calc(100% - <span class="val">16px</span>) 0, 100% <span class="val">16px</span>, 100% 100%, 0 100%); }
 
-<span class="cmt">/* clip-path cuts off everything outside the shape, so:</span>
+<span class="cmt">/* clip-path cuts off everything outside the shape, so on this path:</span>
 <span class="cmt">   - the focus ring is drawn inside (outline-offset: -5px)</span>
-<span class="cmt">   - an outer box-shadow glow on the same element is not visible</span>
-<span class="cmt">   - the cut edge has no border line. Both are known gaps (section 06). */</span>
+<span class="cmt">   - an outer box-shadow glow is not visible</span>
+<span class="cmt">   - the cut edge gets its border from .hud-clip::before, a 1px line in the</span>
+<span class="cmt">     element's own border colour, 22.63px long (16px × √2), rotated 45° */</span>
+
+<span class="cmt">/* Where corner-shape is supported (Chromium at the time of writing) the corner</span>
+<span class="cmt">   is bevelled instead, so the border, glow and focus ring all follow the cut. */</span>
+<span class="kw">@supports</span> (corner-top-right-shape: bevel) {
+  <span class="kw">.hud-clip</span> { clip-path: none; border-top-right-radius: <span class="val">16px</span>; corner-top-right-shape: bevel; overflow: clip; }
+  <span class="kw">.hud-clip::before</span> { content: none; }
+}
 
 <span class="cmt">/* No border-radius on any UI element, including loading skeletons. */</span></code></pre>
 </div>
@@ -1537,7 +1545,7 @@ tr:hover td { background: rgba(197,0,60,0.03); }
     <span class="section-num">// 06</span>
     <div>
       <div class="section-title">NEON GLOW SYSTEM</div>
-      <div class="section-desc">Box-shadow and text-shadow recipes, kept as reference. On the site, panels and buttons carry a faint glow in their accent colour, and buttons and nav links gain <code class="inline">text-shadow: 0 0 8px currentColor</code> on hover. Known gap: both sit on .hud-clip elements, and clip-path hides an outer box-shadow, so only the hover text glow and the project card stripe are visible today. One glow per element.</div>
+      <div class="section-desc">Box-shadow and text-shadow recipes, kept as reference. On the site, panels and buttons carry a faint glow in their accent colour, and buttons and nav links gain <code class="inline">text-shadow: 0 0 8px currentColor</code> on hover. Both sit on .hud-clip elements. Where the corner is bevelled with <code class="inline">corner-shape</code> the outer glow shows and follows the cut. On the clip-path fallback it is still hidden, and only the hover text glow and the project card stripe are visible. One glow per element.</div>
     </div>
   </div>
   <div class="grid-3">
@@ -1889,7 +1897,9 @@ html[data-booted]     <span class="cmt">/* the boot screen already played in thi
       <div style="margin-top:8px;">
         <div class="rule-row"><span class="rule-key">CALM BY DEFAULT</span><span class="rule-val">Update 2.1 (Dec 2023) added accessibility options to remove HUD lens distortion, remove HUD visual effects (chromatic aberration) and reduce decorative elements. Source: cyberpunk.net/en/news/49591. <strong>Well supported.</strong></span></div>
         <div class="rule-row"><span class="rule-key">PHOTOSENSITIVITY</span><span class="rule-val">Launch braindance sequences triggered seizures; the effect was changed in a patch on 11 Dec 2020. Source: Game Informer, TechCrunch. <strong>Well supported.</strong></span></div>
-        <div class="rule-row"><span class="rule-key">RED OVERLOAD</span><span class="rule-val">Outside critiques fault the overloaded red, red text on red fills, and decorative text that reads as real information. Source: interfaceingame.com critique, Super Jump analysis. <strong>Third-party opinion, read as excerpts only.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">RED OVERLOAD</span><span class="rule-val">Outside critiques fault the overloaded red, red text on red fills, and decorative text that reads as real information. Source: interfaceingame.com critique (Aiden Le Santo, read on 2026-12-04: HUD decoration "share the same shade of red"; the map's "fuzzy red feels jarring"), Super Jump analysis (excerpts only). <strong>Third-party opinion.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">FIXED NAVIGATION</span><span class="rule-val">The same critique faults the menu's carousel tabs, which move as you use them, and advises to "stick to familiar interaction patterns with navigation buttons in set positions". Source: interfaceingame.com critique.</span></div>
+        <div class="rule-row"><span class="rule-key">CONTEXTUAL HUD</span><span class="rule-val">The critique calls the HUD overloaded and the shard screens identical ("All shards share this boring blue UI"). Its later part, read as a summary only, notes that health shows only when not full and stamina only when depleted.</span></div>
         <div class="rule-row"><span class="rule-key">TYPE HIERARCHY</span><span class="rule-val">Rajdhani for most UI, Orbitron for secondary text (section 03). <strong>Community-sourced (Fonts In Use), consistent with other reports.</strong></span></div>
         <div class="rule-row"><span class="rule-key">NOT VERIFIED</span><span class="rule-val">Official hex values and colour roles; easing and timing rules; a stated rule on when glitch is used; the marketing typefaces. The palette in section 02 is fan-compiled, not official; the timings in section 08 are the site's own.</span></div>
       </div>
@@ -1899,6 +1909,8 @@ html[data-booted]     <span class="cmt">/* the boot screen already played in thi
       <div style="margin-top:8px;">
         <div class="rule-row"><span class="rule-key">GLITCH</span><span class="rule-val">A short burst, then a long rest (copies hidden 92% of the cycle). One burst on the 404 and error screens. See section 08.</span></div>
         <div class="rule-row"><span class="rule-key">FX SWITCH</span><span class="rule-val">A status-bar button turns effects off and remembers the choice. All motion is also off under <code class="inline">prefers-reduced-motion</code>.</span></div>
+        <div class="rule-row"><span class="rule-key">QUIET PAGES</span><span class="rule-val">On long-read pages (/resume, /research) the frame steps back: brackets, backdrop and scanlines dim to 35%, and the sweep beam and pointer glow stop. The status bar and scroll gauge stay. Set by <code class="inline">html[data-hud="quiet"]</code>.</span></div>
+        <div class="rule-row"><span class="rule-key">COMMAND PALETTE</span><span class="rule-val">Ctrl+K or ⌘K, or "Jump" in the status bar, lists every page and the FX switch. Nav links keep fixed positions; the palette adds to them and replaces nothing.</span></div>
         <div class="rule-row"><span class="rule-key">RED AS TEXT</span><span class="rule-val"><code class="inline">#C5003C</code> is 3.0–3.4:1 on the site backgrounds, below WCAG AA for text. Text uses <code class="inline">#FF2E57</code>; <code class="inline">#C5003C</code> is for borders, fills and glows. Never red text on a red fill.</span></div>
         <div class="rule-row"><span class="rule-key">MUTED TEXT</span><span class="rule-val"><code class="inline">#3A4060</code> fails AA. The site uses <code class="inline">#7A82A2</code> for muted text and <code class="inline">#5F6688</code> for field borders.</span></div>
         <div class="rule-row"><span class="rule-key">GLITCH COLOURS</span><span class="rule-val">Theme tokens (<code class="inline">#FF2E57</code>, <code class="inline">#55EAD4</code>), not <code class="inline">#FF003C</code> / <code class="inline">#00D4FF</code>.</span></div>
@@ -1909,7 +1921,7 @@ html[data-booted]     <span class="cmt">/* the boot screen already played in thi
       </div>
     </div>
   </div>
-  <div class="section-desc" style="margin-top:12px;">Source access on 2026-12-04: gameuidatabase.com, the Behance breakdown (Part 1) and the interfaceingame.com critique refused automated requests, so they were not read in full for this section. Re-check these notes against them by hand.</div>
+  <div class="section-desc" style="margin-top:12px;">Source access on 2026-12-04: the interfaceingame.com critique was read (its first half in full, the rest as a summary). gameuidatabase.com and the Behance breakdown (Part 1) refused automated requests, so they were not read for this section. Re-check the notes that rest on them by hand.</div>
 </div>
 
 <!-- FOOTER -->
@@ -1924,7 +1936,7 @@ html[data-booted]     <span class="cmt">/* the boot screen already played in thi
   </div>
   <div style="font-family:var(--font-display);font-size:9px;font-weight:900;color:var(--red);letter-spacing:0.3em;text-align:right;">
     CP//2077<br>
-    <span style="color:var(--text-dim);font-size:8px;letter-spacing:0.2em;">DESIGN BIBLE v3.0</span>
+    <span style="color:var(--text-dim);font-size:8px;letter-spacing:0.2em;">DESIGN BIBLE v3.1</span>
   </div>
 </div>
 
