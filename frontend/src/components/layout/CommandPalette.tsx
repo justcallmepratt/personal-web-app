@@ -87,6 +87,9 @@ export default function CommandPalette() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
       e.preventDefault()
+      // Another dialog (e.g. the keyboard help) is open: don't stack on top of it.
+      const own = dialogRef.current
+      if (Array.from(document.querySelectorAll('dialog[open]')).some((d) => d !== own)) return
       if (dialogRef.current?.open) hide()
       else show()
     }

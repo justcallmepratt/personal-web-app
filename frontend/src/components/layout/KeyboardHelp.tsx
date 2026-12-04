@@ -13,9 +13,10 @@ interface Control {
 // Only controls that exist: the palette shortcut (CommandPalette), this help,
 // Escape (native dialogs, Navbar's mobile menu), and the browser's own Tab and
 // Enter. Arrow keys work in the palette's result list.
+const HELP_LABEL = 'This help'
 const CONTROLS: Control[] = [
   { keys: [['Ctrl', 'K'], ['⌘', 'K']], label: 'Jump to a page' },
-  { keys: [['?']], label: 'This help' },
+  { keys: [['?']], label: HELP_LABEL },
   { keys: [['Esc']], label: 'Close a dialog or the mobile menu' },
   { keys: [['Tab'], ['Shift', 'Tab']], label: 'Move between controls' },
   { keys: [['Enter']], label: 'Activate a link or button, or the selected palette result' },
@@ -30,10 +31,21 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return editable !== undefined && editable !== null && editable !== 'false'
 }
 
+// Glyphs screen readers read badly (or not at all) get a spoken name.
+const SPOKEN: Record<string, string> = { '⌘': 'Command', '↑': 'Up arrow', '↓': 'Down arrow' }
+
 function Cap({ children }: { children: string }) {
+  const spoken = SPOKEN[children]
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[2rem] px-2 py-1 border border-cp-teal bg-cp-bg text-cp-teal text-xs font-[var(--font-mono)] uppercase tracking-[0.1em]">
-      {children}
+    <kbd className="inline-flex items-center justify-center min-w-[2rem] px-2 py-1 border border-cp-teal bg-cp-dark text-cp-teal text-xs font-[var(--font-mono)] uppercase tracking-[0.1em]">
+      {spoken ? (
+        <>
+          <span aria-hidden="true">{children}</span>
+          <span className="sr-only">{spoken}</span>
+        </>
+      ) : (
+        children
+      )}
     </kbd>
   )
 }
@@ -72,7 +84,10 @@ export default function KeyboardHelp() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
+      if (e.key !== '?' || e.defaultPrevented || e.isComposing) return
+      // Windows reports AltGr as Ctrl+Alt; layouts that type "?" with it are fine.
+      const altGr = e.getModifierState('AltGraph')
+      if (e.metaKey || (!altGr && (e.ctrlKey || e.altKey))) return
       if (isTypingTarget(e.target)) return
       if (!helpShortcutEnabled()) return
       if (document.querySelector('dialog[open]')) return
@@ -110,17 +125,31 @@ export default function KeyboardHelp() {
             Close<span aria-hidden="true"> [esc]</span>
           </button>
         </div>
-        <ul className="py-1">
+        {/* role="list": Safari/VoiceOver drops list semantics when list-style is none. */}
+        <ul role="list" className="py-1">
           {CONTROLS.map((c) => (
             <li key={c.label} className="flex items-center justify-between gap-4 min-h-[44px] px-4 py-2 border-l-2 border-transparent">
-              <span className="text-xs uppercase tracking-[0.15em]">{c.label}</span>
+              <span className="text-xs uppercase tracking-[0.15em]">
+                {c.label}
+                {c.label === HELP_LABEL && !shortcutOn && ' (shortcut off)'}
+              </span>
               <span className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
                 {c.keys.map((combo, i) => (
                   <span key={combo.join('+')} className="flex items-center gap-1">
-                    {i > 0 && <span aria-hidden="true" className="text-[10px] text-cp-muted">/</span>}
+                    {i > 0 && (
+                      <>
+                        <span className="sr-only"> or </span>
+                        <span aria-hidden="true" className="text-[10px] text-cp-muted">/</span>
+                      </>
+                    )}
                     {combo.map((k, j) => (
                       <span key={k} className="flex items-center gap-1">
-                        {j > 0 && <span aria-hidden="true" className="text-cp-muted">+</span>}
+                        {j > 0 && (
+                          <>
+                            <span className="sr-only"> plus </span>
+                            <span aria-hidden="true" className="text-cp-muted">+</span>
+                          </>
+                        )}
                         <Cap>{k}</Cap>
                       </span>
                     ))}
@@ -138,9 +167,9 @@ export default function KeyboardHelp() {
             onClick={() => setHelpShortcut(!shortcutOn)}
             className="min-h-[44px] w-full flex items-center justify-between gap-4 text-xs uppercase tracking-[0.15em] text-cp-text hover:text-cp-teal focus-visible:text-cp-teal"
           >
-            <span>Single-key shortcut: {shortcutOn ? 'on' : 'off'}</span>
+            <span>Single-key shortcut</span>
             <span aria-hidden="true" className="text-[10px] normal-case tracking-[0.1em] text-cp-muted">
-              {shortcutOn ? '[?] opens this' : '[?] does nothing'}
+              {shortcutOn ? 'on · [?] opens this' : 'off · [?] does nothing'}
             </span>
           </button>
         </div>
