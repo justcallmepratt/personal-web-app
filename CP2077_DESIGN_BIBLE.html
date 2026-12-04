@@ -1919,6 +1919,44 @@ text-shadow:
   </div>
 </div>
 
+<!-- FIELD NOTES -->
+<div class="section">
+  <div class="section-head">
+    <span class="section-num">// 13</span>
+    <div>
+      <div class="section-title">FIELD NOTES — 2026-12 RESEARCH AND SITE RULES</div>
+      <div class="section-desc">Added after a research pass and an audit of the live site. Where a note here disagrees with sections 01–12, this section is what the site implements (frontend/src/app/globals.css). Each finding says how well it is supported.</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="panel panel-accent" style="padding:16px 20px;">
+      <div class="panel-label">FINDINGS</div>
+      <div style="margin-top:8px;">
+        <div class="rule-row"><span class="rule-key">CALM BY DEFAULT</span><span class="rule-val">Update 2.1 (Dec 2023) added accessibility options to remove HUD lens distortion, remove HUD visual effects (chromatic aberration) and reduce decorative elements. Source: cyberpunk.net/en/news/49591. <strong>Well supported.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">PHOTOSENSITIVITY</span><span class="rule-val">Launch braindance sequences triggered seizures; the effect was changed in a patch on 11 Dec 2020. Source: Game Informer, TechCrunch. <strong>Well supported.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">RED OVERLOAD</span><span class="rule-val">Outside critiques fault the overloaded red, red text on red fills, and decorative text that reads as real information. Source: interfaceingame.com critique, Super Jump analysis. <strong>Third-party opinion, read as excerpts only.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">TYPE HIERARCHY</span><span class="rule-val">Rajdhani for most UI, Orbitron for secondary text (section 03). <strong>Community-sourced (Fonts In Use), consistent with other reports.</strong></span></div>
+        <div class="rule-row"><span class="rule-key">NOT VERIFIED</span><span class="rule-val">Official hex values and colour roles; easing and timing rules; a stated rule on when glitch is used; the marketing typefaces. Treat the values in sections 02 and 08 as fan-compiled, not official.</span></div>
+      </div>
+    </div>
+    <div class="panel" style="padding:16px 20px;">
+      <div class="panel-label">WHAT THE SITE DOES</div>
+      <div style="margin-top:8px;">
+        <div class="rule-row"><span class="rule-key">GLITCH</span><span class="rule-val">A short burst, then a long rest (copies hidden 92% of the cycle). One burst on the 404 and error screens. This replaces the looping pattern in section 08.</span></div>
+        <div class="rule-row"><span class="rule-key">FX SWITCH</span><span class="rule-val">A status-bar button turns effects off and remembers the choice. All motion is also off under <code class="inline">prefers-reduced-motion</code>.</span></div>
+        <div class="rule-row"><span class="rule-key">RED AS TEXT</span><span class="rule-val"><code class="inline">#C5003C</code> is 3.0–3.4:1 on the site backgrounds, below WCAG AA for text. Text uses <code class="inline">#FF2E57</code>; <code class="inline">#C5003C</code> is for borders, fills and glows. Never red text on a red fill.</span></div>
+        <div class="rule-row"><span class="rule-key">MUTED TEXT</span><span class="rule-val"><code class="inline">#3A4060</code> fails AA. The site uses <code class="inline">#7A82A2</code> for muted text and <code class="inline">#5F6688</code> for field borders.</span></div>
+        <div class="rule-row"><span class="rule-key">GLITCH COLOURS</span><span class="rule-val">Theme tokens (<code class="inline">#FF2E57</code>, <code class="inline">#55EAD4</code>), not <code class="inline">#FF003C</code> / <code class="inline">#00D4FF</code>.</span></div>
+        <div class="rule-row"><span class="rule-key">RUNNING TEXT</span><span class="rule-val">Rajdhani 500 with 0.02em tracking. Labels, readouts and code stay in Share Tech Mono.</span></div>
+        <div class="rule-row"><span class="rule-key">MICROTEXT</span><span class="rule-val">Decorative readouts show real data (route, scroll position, UTC time, build SHA) and are hidden from screen readers.</span></div>
+        <div class="rule-row"><span class="rule-key">HUD CURVE</span><span class="rule-val">Not implemented. The game made its own lens distortion optional.</span></div>
+        <div class="rule-row"><span class="rule-key">NO GAME ASSETS</span><span class="rule-val">No game logo, logo lettering, icons, artwork, sounds or proprietary fonts. The site stays an unofficial fan work with the footer notice.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="section-desc" style="margin-top:12px;">Source access on 2026-12-04: gameuidatabase.com, the Behance breakdown (Part 1) and the interfaceingame.com critique refused automated requests, so they were not read in full for this section. Re-check these notes against them by hand.</div>
+</div>
+
 <!-- FOOTER -->
 <div class="divider"></div>
 <div class="footer">
@@ -1931,7 +1969,7 @@ text-shadow:
   </div>
   <div style="font-family:var(--font-display);font-size:9px;font-weight:900;color:var(--red);letter-spacing:0.3em;text-align:right;">
     CP//2077<br>
-    <span style="color:var(--text-dim);font-size:8px;letter-spacing:0.2em;">DESIGN BIBLE v2.0</span>
+    <span style="color:var(--text-dim);font-size:8px;letter-spacing:0.2em;">DESIGN BIBLE v2.1</span>
   </div>
 </div>
 
