@@ -40,6 +40,7 @@ node .ci-baseline/bin/ci-baseline.mjs check .
 - **Dependencies:** prefer LTS lines (Node, Java, Spring Boot). Non-LTS libraries wait about three months after a release.
 - **Tests:** every fix or feature comes with tests. Tests live in `src/test` in each app and `backend/src/test`.
 - **Database:** RLS must stay on for every table (`PostgresPersistenceTest` checks this). The API connects as the owner, and Supabase's anon role must get nothing.
+- **Design:** the HUD design reference is `design/CP2077_DESIGN_BIBLE.html` in `justcallmepratt/engineering-baseline`. It is project-neutral; when the two differ, the code in `frontend/src` wins for this site.
 - **Secrets:** they live only in Railway and Vercel. `.env.example` and `docker-compose.yml` must not carry real or sample credentials.
 
 ## Reviews

@@ -3,6 +3,8 @@ import { Rajdhani, Orbitron, Share_Tech_Mono } from 'next/font/google'
 import './globals.css'
 import BootScreen from '@/components/layout/BootScreen'
 import CommandPalette from '@/components/layout/CommandPalette'
+import SfxEvents from '@/components/layout/SfxEvents'
+import KeyboardHelp from '@/components/layout/KeyboardHelp'
 import HudFrame from '@/components/layout/HudFrame'
 import ScanlineOverlay from '@/components/layout/ScanlineOverlay'
 import Navbar from '@/components/layout/Navbar'
@@ -60,7 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <HudFrame build={buildId} />
+        <SfxEvents />
         <CommandPalette />
+        <KeyboardHelp />
         {/* Structured data: the site only. `<` is escaped so the JSON cannot close the script tag. */}
         <script
           type="application/ld+json"

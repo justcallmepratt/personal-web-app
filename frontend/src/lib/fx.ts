@@ -16,7 +16,7 @@ import { FX_STORAGE_KEY } from '@/lib/fxScript'
 
 export { BOOT_DURATION_MS } from '@/lib/fxScript'
 
-const FX_EVENT = 'fx-change'
+export const FX_EVENT = 'fx-change'
 
 export function fxEnabled(): boolean {
   return document.documentElement.dataset.fx !== 'off'

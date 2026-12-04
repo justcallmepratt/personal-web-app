@@ -1,4 +1,4 @@
-import HUDChrome from '@/components/layout/HUDChrome'
+import { CredentialPlate } from '@/components/ui/RecordPanels'
 import { formatIsoDate } from '@/lib/dates'
 import type { Certification } from '@/lib/types'
 
@@ -25,20 +25,24 @@ export default function CertificationsList({ items, headingLevel = 2 }: Props) {
     <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.map((c) => {
         const date = formatCertDate(c.date)
+        const hasLink = isHttpUrl(c.url)
         return (
           <li key={c.id}>
-            <HUDChrome accent="teal" title={date ?? 'Certification'} className="h-full">
+            <CredentialPlate
+              issuer={c.issuer}
+              date={date ?? 'Certification'}
+              tag={hasLink ? 'VERIFIED' : undefined}
+            >
               <div className="space-y-2">
                 <Heading className="font-[var(--font-display)] text-lg text-cp-yellow tracking-wider">
                   {c.name}
                 </Heading>
-                <p className="text-cp-teal text-sm uppercase tracking-widest">{c.issuer}</p>
                 {c.credentialId && (
                   <p className="text-xs font-[var(--font-mono)] text-cp-text/80 break-all">
                     Credential ID: {c.credentialId}
                   </p>
                 )}
-                {isHttpUrl(c.url) && (
+                {hasLink && (
                   <a
                     href={c.url}
                     target="_blank"
@@ -50,7 +54,7 @@ export default function CertificationsList({ items, headingLevel = 2 }: Props) {
                   </a>
                 )}
               </div>
-            </HUDChrome>
+            </CredentialPlate>
           </li>
         )
       })}

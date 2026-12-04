@@ -391,6 +391,10 @@ html:not([data-fx="off"]) .hud-fringe {
   to { opacity: 0; visibility: hidden; }
 }
 
+@keyframes route-out {
+  to { opacity: 0; }
+}
+
 @keyframes route-in {
   0% { opacity: 0; transform: translateY(10px); clip-path: inset(0 0 100% 0); }
   70% { opacity: 1; clip-path: inset(0 0 0 0); }
@@ -444,9 +448,19 @@ html:not([data-fx="off"]) .hud-fringe {
     animation: boot-fill 0.9s steps(9) 0.1s forwards;
   }
 
-  /* No fill mode: once the wipe ends the wrapper has no transform or clip. */
+  /* The new page's own wipe. It runs on every mount (first load, link click,
+     back and forward alike), so each of those gets exactly one. No fill mode:
+     once the wipe ends the wrapper has no transform or clip. */
   html:not([data-fx="off"]) .route-enter {
     animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* With view transitions the browser also shows a snapshot of the old page;
+     it fades out under the new page's wipe. The new snapshot is live, so it
+     already shows the wrapper's own wipe and gets no animation of its own
+     (the default crossfade is switched off below). */
+  html:not([data-fx="off"])::view-transition-old(.route) {
+    animation: route-out 0.15s ease-in both;
   }
 
   html:not([data-fx="off"]) .crt-overlay::before {
@@ -544,6 +558,42 @@ html[data-fx="off"] .cursor-glow {
   }
 }
 
+/* ── Route transition, motion off ───────────────────────────────────────────
+   The browser crossfades view-transition snapshots by default. With reduced
+   motion or FX off nothing animates: the Motion block above opts back in. */
+::view-transition-old(.route),
+::view-transition-new(.route),
+::view-transition-group(.route) {
+  animation: none;
+}
+
+/* A browser with view transitions but without class selectors (::view-
+   transition-*(.route)) drops the list above as invalid; switch the named
+   groups off by wildcard there. The wrapper's own wipe is the route animation. */
+@supports not selector(::view-transition-new(.route)) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}
+
+/* The rest of the page (navbar, status bar) is the same on both sides, so the
+   root snapshot must not crossfade either. Hiding the old one and keeping the
+   new one opaque avoids the blended frame two plus-lighter layers would give. */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* ── Contextual HUD ─────────────────────────────────────────────────────────
    On long-read pages (HudFrame sets data-hud="quiet") the decoration steps
    back: brackets, backdrop and scanlines dim, and the sweep beam and pointer
@@ -606,6 +656,27 @@ html[data-hud="quiet"] .cursor-glow {
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--color-cp-teal);
+  }
+}
+
+/* ── Record panels ──────────────────────────────────────────────────────────
+   Each kind of record has its own frame (components/ui/RecordPanels.tsx).
+   Projects keep .hud-clip. Screen only, like .dossier: on paper they have no
+   rules at all. No motion and no glow on either. */
+@media screen {
+  /* Certification: a credential plate with a solid accent bar on the left. */
+  .cred-plate {
+    padding: 0.875rem 1rem;
+    background: #111318;
+    border: 1px solid var(--color-cp-border-strong);
+    border-left: 4px solid var(--color-cp-teal);
+  }
+
+  /* Research: a quiet document, set off by one thin rule on top. */
+  .doc-panel {
+    padding: 0.75rem 0.25rem 1.25rem;
+    border-top: 1px solid var(--color-cp-border-strong);
+    border-bottom: 1px solid var(--color-cp-border);
   }
 }
 
