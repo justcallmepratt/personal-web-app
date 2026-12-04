@@ -1,0 +1,154 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import HudFrame, { scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
+
+let pathname = '/'
+vi.mock('next/navigation', () => ({ usePathname: () => pathname }))
+
+beforeEach(() => {
+  pathname = '/'
+  localStorage.clear()
+  delete document.documentElement.dataset.fx
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe('sectorLabel', () => {
+  it.each([
+    ['/', 'HOME'],
+    ['/projects', 'PROJECTS'],
+    ['/projects/kafka/', 'PROJECTS/KAFKA'],
+  ])('%s → %s', (path, label) => {
+    expect(sectorLabel(path)).toBe(label)
+  })
+})
+
+describe('scrollProgress', () => {
+  it('is 0 for a page that does not scroll', () => {
+    expect(scrollProgress(0, 600, 800)).toBe(0)
+    expect(scrollProgress(0, 800, 800)).toBe(0)
+  })
+
+  it('is the scrolled fraction, clamped to 0..1', () => {
+    expect(scrollProgress(500, 1800, 800)).toBe(0.5)
+    expect(scrollProgress(-20, 1800, 800)).toBe(0)
+    expect(scrollProgress(5000, 1800, 800)).toBe(1)
+  })
+})
+
+describe('HudFrame', () => {
+  it('shows the current route as the sector', () => {
+    pathname = '/projects/kafka'
+    render(<HudFrame />)
+    expect(screen.getByText('PROJECTS/KAFKA')).toBeInTheDocument()
+  })
+
+  it('renders a placeholder sector on the server, where a 404 has a different pathname', async () => {
+    pathname = '/_not-found'
+    const { renderToString } = await import('react-dom/server')
+    const html = renderToString(<HudFrame />)
+    expect(html).toContain('···')
+    expect(html).not.toContain('NOT-FOUND')
+  })
+
+  it('exposes only the FX switch to assistive tech', () => {
+    render(<HudFrame />)
+    const bar = screen.getByRole('complementary', { name: 'Display' })
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    for (const child of Array.from(bar.children)) {
+      if (child.tagName !== 'BUTTON') expect(child).toHaveAttribute('aria-hidden', 'true')
+    }
+    for (const el of Array.from(document.querySelectorAll('.hud-backdrop, .cursor-glow, .hud-corner, .hud-gauge'))) {
+      expect(el).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+
+  it('toggles FX off and on, and remembers the choice', async () => {
+    render(<HudFrame />)
+    const toggle = screen.getByRole('button', { name: /^FX\s*visual effects$/ })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(document.documentElement.dataset.fx).toBe('off')
+    expect(localStorage.getItem('fx')).toBe('off')
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement.dataset.fx).toBeUndefined()
+  })
+
+  it('ticks a UTC clock once mounted', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-04T10:20:30Z'))
+    render(<HudFrame />)
+    expect(screen.getByText(/10:20:30 utc/)).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(screen.getByText(/10:20:31 utc/)).toBeInTheDocument()
+  })
+
+  it('writes scroll progress to the gauge, the bar and the readout', () => {
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      cb(0)
+      return 1
+    })
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(window.innerHeight + 1000)
+    render(<HudFrame />)
+    const gauge = document.querySelector<HTMLElement>('.hud-gauge')!
+    expect(gauge.style.getPropertyValue('--scroll')).toBe('0.0000')
+
+    Object.defineProperty(window, 'scrollY', { value: 250, configurable: true })
+    fireEvent.scroll(window)
+    expect(gauge.style.getPropertyValue('--scroll')).toBe('0.2500')
+    expect(document.querySelector<HTMLElement>('.hud-progress')!.style.getPropertyValue('--scroll')).toBe('0.2500')
+    expect(screen.getByText('025')).toBeInTheDocument()
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+  })
+
+  describe('pointer glow', () => {
+    const stubMedia = (fine: boolean, reducedMotion = false) =>
+      vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
+        matches: query.includes('prefers-reduced-motion') ? reducedMotion : fine,
+      })))
+    const stubPointer = (fine: boolean) => stubMedia(fine)
+    const glow = () => document.querySelector<HTMLElement>('.cursor-glow')!
+    // jsdom's PointerEvent drops the coordinates; a MouseEvent of the same type keeps them.
+    const movePointer = (clientX: number, clientY: number) =>
+      act(() => { window.dispatchEvent(new MouseEvent('pointermove', { clientX, clientY })) })
+
+    it('follows a mouse and stops when FX is switched off', async () => {
+      stubPointer(true)
+      render(<HudFrame />)
+      movePointer(120, 80)
+      expect(glow().style.transform).toBe('translate3d(120px, 80px, 0px)')
+      expect(glow().dataset.active).toBe('true')
+
+      await userEvent.click(screen.getByRole('button', { name: /^FX/ }))
+      expect(glow().dataset.active).toBeUndefined()
+      // The click itself moved the pointer while FX was still on.
+      const parked = glow().style.transform
+      movePointer(300, 300)
+      expect(glow().style.transform).toBe(parked)
+    })
+
+    it('stays off when the OS asks for reduced motion', () => {
+      stubMedia(true, true)
+      render(<HudFrame />)
+      movePointer(120, 80)
+      expect(glow().dataset.active).toBeUndefined()
+    })
+
+    it('stays off on touch devices', () => {
+      stubPointer(false)
+      render(<HudFrame />)
+      movePointer(120, 80)
+      expect(glow().dataset.active).toBeUndefined()
+    })
+  })
+})

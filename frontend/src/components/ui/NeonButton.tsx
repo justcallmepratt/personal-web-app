@@ -14,7 +14,7 @@ type Props = AsButton | AsLink
 
 export default function NeonButton({ accent = 'red', children, className = '', ...rest }: Props) {
   const { line, text } = accents[accent]
-  const base  = `hud-clip inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-xs uppercase tracking-[0.25em] font-[var(--font-mono)] transition-all border bg-transparent hover:bg-[color:var(--bg)] cursor-pointer disabled:cursor-wait ${className}`
+  const base  = `hud-clip neon-btn inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-xs uppercase tracking-[0.25em] font-[var(--font-mono)] transition-all border bg-transparent hover:bg-[color:var(--bg)] cursor-pointer disabled:cursor-wait ${className}`
   const style = {
     color: text,
     borderColor: line,

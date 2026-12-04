@@ -54,7 +54,7 @@ export default function Navbar() {
           <Link
             href="/"
             aria-label="Pratham Sachan, home"
-            className="inline-flex items-center min-h-6 font-[var(--font-display)] text-cp-yellow text-sm tracking-[0.3em]"
+            className="hud-fringe inline-flex items-center min-h-6 font-[var(--font-display)] text-cp-yellow text-sm tracking-[0.3em]"
           >
             <span aria-hidden="true">◆&nbsp;</span>PS//SYS
           </Link>
@@ -83,7 +83,7 @@ export default function Navbar() {
                     href={l.href}
                     external={l.external}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative px-1 py-1 transition-colors ${
+                    className={`nav-link relative px-1 py-1 transition-colors ${
                       active ? 'text-cp-red' : 'text-cp-text hover:text-cp-red'
                     }`}
                   >

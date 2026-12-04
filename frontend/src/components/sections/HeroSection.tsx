@@ -19,8 +19,9 @@ export default function HeroSection({ profile }: { profile: Profile | null }) {
           init: portfolio.exe
         </p>
         {/* Scale down on smallest phones; bump up at sm+ */}
-        <h1 className="font-[var(--font-display)] text-4xl sm:text-5xl md:text-7xl tracking-tight text-cp-text leading-[1.1]">
-          <GlitchText text={profile.name} />
+        {/* aria-label: the decode effect briefly hides the real text visually */}
+        <h1 aria-label={profile.name} className="font-[var(--font-display)] text-4xl sm:text-5xl md:text-7xl tracking-tight text-cp-text leading-[1.1]">
+          <GlitchText text={profile.name} decode />
         </h1>
         <p className="font-[var(--font-mono)] text-cp-yellow text-base sm:text-lg">
           {'// '}{profile.tagline}
