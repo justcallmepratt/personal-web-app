@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HudFrame, { hudDensity, pageLoadMs, scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
 import { OPEN_PALETTE_EVENT } from '@/lib/nav'
+import { resetSfxEngine, setSfx } from '@/lib/sfx'
 
 let pathname = '/'
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }))
@@ -14,6 +15,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
+  setSfx(false)
+  resetSfxEngine()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -118,10 +122,10 @@ describe('HudFrame', () => {
     window.removeEventListener(OPEN_PALETTE_EVENT, opened)
   })
 
-  it('exposes only its two controls to assistive tech', () => {
+  it('exposes only its three controls to assistive tech', () => {
     render(<HudFrame />)
     const bar = screen.getByRole('complementary', { name: 'Display' })
-    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(screen.getAllByRole('button')).toHaveLength(3)
     for (const child of Array.from(bar.children)) {
       if (child.tagName !== 'BUTTON') expect(child).toHaveAttribute('aria-hidden', 'true')
     }
@@ -143,6 +147,51 @@ describe('HudFrame', () => {
     await userEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
     expect(document.documentElement.dataset.fx).toBeUndefined()
+  })
+
+  it('toggles SFX, announces the state, and remembers the choice', async () => {
+    render(<HudFrame />)
+    const toggle = screen.getByRole('button', { name: /^SFX\s*interface sounds$/ })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle).toHaveAttribute('data-sfx-silent')
+    expect(toggle.className).toContain('whitespace-nowrap')
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(localStorage.getItem('sfx')).toBe('on')
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(localStorage.getItem('sfx')).toBe('off')
+  })
+
+  it('still toggles SFX when storage throws', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    render(<HudFrame />)
+    const toggle = screen.getByRole('button', { name: /^SFX/ })
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    vi.restoreAllMocks()
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('plays the confirming blip only when SFX is switched on', async () => {
+    const started = vi.fn()
+    const param = { setValueAtTime() { return this }, linearRampToValueAtTime() { return this }, exponentialRampToValueAtTime() { return this } }
+    vi.stubGlobal('AudioContext', class {
+      state = 'running'; currentTime = 0; destination = {}
+      resume() { return Promise.resolve() }
+      createGain() { return { gain: param, connect: (n: unknown) => n } }
+      createOscillator() { return { type: '', frequency: param, connect: (n: unknown) => n, start: started, stop() {} } }
+    })
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
+    render(<HudFrame />)
+    const toggle = screen.getByRole('button', { name: /^SFX/ })
+    await userEvent.click(toggle)
+    expect(started).toHaveBeenCalledTimes(1)
+    await userEvent.click(toggle)
+    expect(started).toHaveBeenCalledTimes(1)
   })
 
   it('ticks a UTC clock once mounted', () => {

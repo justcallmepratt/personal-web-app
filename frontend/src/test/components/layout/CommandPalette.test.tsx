@@ -2,6 +2,7 @@ import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import CommandPalette from '@/components/layout/CommandPalette'
+import { resetSfxEngine, setSfx } from '@/lib/sfx'
 import { extraDestinations, matchesQuery, navLinks, OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 const push = vi.fn()
@@ -123,5 +124,38 @@ describe('CommandPalette', () => {
     await userEvent.click(dialog())
     expect(dialog().open).toBe(false)
     expect(dialog()).toHaveClass('print:hidden')
+  })
+})
+
+describe('CommandPalette sounds', () => {
+  it('plays open and close blips when SFX is on', async () => {
+    const started = vi.fn()
+    const param = { setValueAtTime() { return this }, linearRampToValueAtTime() { return this }, exponentialRampToValueAtTime() { return this } }
+    vi.stubGlobal('AudioContext', class {
+      state = 'running'; currentTime = 0; destination = {}
+      resume() { return Promise.resolve() }
+      createGain() { return { gain: param, connect: (n: unknown) => n } }
+      createOscillator() { return { type: '', frequency: param, connect: (n: unknown) => n, start: started, stop() {} } }
+    })
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
+    setSfx(true)
+    render(<CommandPalette />)
+    await userEvent.keyboard('{Control>}k{/Control}')
+    expect(started).toHaveBeenCalledTimes(1)
+    await userEvent.keyboard('{Escape}')
+    expect(started).toHaveBeenCalledTimes(2)
+    setSfx(false)
+    resetSfxEngine()
+    vi.unstubAllGlobals()
+  })
+
+  it('stays silent with SFX off', async () => {
+    const ctor = vi.fn()
+    vi.stubGlobal('AudioContext', ctor)
+    render(<CommandPalette />)
+    await userEvent.keyboard('{Control>}k{/Control}')
+    await userEvent.keyboard('{Escape}')
+    expect(ctor).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

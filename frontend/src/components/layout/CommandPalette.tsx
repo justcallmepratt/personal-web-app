@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { setFx, useFx } from '@/lib/fx'
+import { playSfx } from '@/lib/sfx'
 import { extraDestinations, matchesQuery, navLinks, OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 interface Command {
@@ -66,6 +67,7 @@ export default function CommandPalette() {
     if (typeof dialog.showModal === 'function') dialog.showModal()
     else dialog.setAttribute('open', '')
     inputRef.current?.focus()
+    playSfx('open')
   }, [])
 
   const hide = useCallback(() => {
@@ -74,6 +76,7 @@ export default function CommandPalette() {
     if (typeof dialog.close === 'function') dialog.close()
     else dialog.removeAttribute('open')
     returnFocusRef.current?.focus()
+    playSfx('close')
   }, [])
 
   useEffect(() => {
