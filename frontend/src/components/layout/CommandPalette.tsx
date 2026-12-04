@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { setFx, useFx } from '@/lib/fx'
-import { extraDestinations, matchesQuery, navLinks, OPEN_PALETTE_EVENT } from '@/lib/nav'
+import { extraDestinations, matchesQuery, navLinks, OPEN_HELP_EVENT, OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 interface Command {
   id: string
@@ -49,6 +49,13 @@ export default function CommandPalette() {
         label: `VISUAL EFFECTS: TURN ${fxOn ? 'OFF' : 'ON'}`,
         hint: `fx ${fxOn ? 'on' : 'off'}`,
         run: () => setFx(!fxOn),
+      },
+      {
+        id: 'keyboard',
+        label: 'KEYBOARD CONTROLS',
+        hint: 'help',
+        // After the palette has closed, so the help hands focus back to where it was.
+        run: () => window.dispatchEvent(new Event(OPEN_HELP_EVENT)),
       },
     ]
   }, [router, fxOn])
