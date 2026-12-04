@@ -21,6 +21,10 @@ global.IntersectionObserver = class MockIntersectionObserver {
 // ── ResizeObserver mock ───────────────────────────────────────────────────
 // Also missing from jsdom; used by some UI libraries.
 global.ResizeObserver = class MockResizeObserver {
+  // Takes the callback like the real one; it is never called.
+  constructor(_callback: ResizeObserverCallback) {
+    void _callback
+  }
   observe() {}
   unobserve() {}
   disconnect() {}
