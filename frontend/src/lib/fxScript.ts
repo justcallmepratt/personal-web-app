@@ -4,7 +4,7 @@
 export const FX_STORAGE_KEY = 'fx'
 export const BOOT_STORAGE_KEY = 'booted'
 /** How long the boot screen covers the page; keep in step with globals.css. */
-export const BOOT_DURATION_MS = 2050
+export const BOOT_DURATION_MS = 1500
 
 export const FX_INIT_SCRIPT =
   `(function(){try{var d=document.documentElement;` +
