@@ -1,4 +1,4 @@
-import HUDChrome from '@/components/layout/HUDChrome'
+import { DocPanel } from '@/components/ui/RecordPanels'
 import { formatIsoDate } from '@/lib/dates'
 import type { Research } from '@/lib/types'
 
@@ -18,7 +18,7 @@ export default function ResearchList({ items }: Props) {
         const date = formatIsoDate(r.date)
         return (
           <li key={r.id}>
-            <HUDChrome accent="teal" title={date ?? 'Research'} className="h-full">
+            <DocPanel label={date ?? 'Research'}>
               <article className="space-y-3">
                 <h2 className="font-[var(--font-display)] text-lg text-cp-yellow tracking-wider">
                   {r.title}
@@ -29,7 +29,7 @@ export default function ResearchList({ items }: Props) {
                 {r.coAuthors && r.coAuthors.length > 0 && (
                   <p className="text-xs text-cp-text/80">With {r.coAuthors.join(', ')}</p>
                 )}
-                <p className="text-sm text-cp-text/80">{r.summary}</p>
+                <p className="text-sm leading-7 text-cp-text">{r.summary}</p>
                 {isSafeUrl(r.url) && (
                   <a
                     href={r.url}
@@ -42,7 +42,7 @@ export default function ResearchList({ items }: Props) {
                   </a>
                 )}
               </article>
-            </HUDChrome>
+            </DocPanel>
           </li>
         )
       })}
