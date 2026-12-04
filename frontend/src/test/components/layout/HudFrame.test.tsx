@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import HudFrame, { hudDensity, scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
+import HudFrame, { hudDensity, pageLoadMs, scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
 import { OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 let pathname = '/'
@@ -54,6 +54,38 @@ describe('HudFrame', () => {
     const html = renderToString(<HudFrame />)
     expect(html).toContain('···')
     expect(html).not.toContain('NOT-FOUND')
+  })
+
+  it('shows the real connection state and switches when the browser goes offline', () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    const { container } = render(<HudFrame />)
+    expect(screen.getByText(/link stable/)).toBeInTheDocument()
+    expect(container.querySelector('.hud-led')).not.toHaveClass('hud-led-off')
+
+    onLine.mockReturnValue(false)
+    act(() => { window.dispatchEvent(new Event('offline')) })
+    expect(screen.getByText(/link lost/)).toBeInTheDocument()
+    expect(container.querySelector('.hud-led')).toHaveClass('hud-led-off')
+
+    onLine.mockReturnValue(true)
+    act(() => { window.dispatchEvent(new Event('online')) })
+    expect(screen.getByText(/link stable/)).toBeInTheDocument()
+    onLine.mockRestore()
+  })
+
+  it('shows the measured page load time, and nothing when the browser has none', () => {
+    const entries = vi.spyOn(performance, 'getEntriesByType')
+    entries.mockReturnValue([])
+    expect(pageLoadMs()).toBeNull()
+    const first = render(<HudFrame />)
+    expect(screen.queryByText(/^load/)).not.toBeInTheDocument()
+    first.unmount()
+
+    entries.mockReturnValue([{ domContentLoadedEventEnd: 412.6 } as PerformanceNavigationTiming])
+    expect(pageLoadMs()).toBe(413)
+    render(<HudFrame />)
+    expect(screen.getByText('413')).toBeInTheDocument()
+    entries.mockRestore()
   })
 
   it('steps back on long-read pages and returns on the others', () => {
