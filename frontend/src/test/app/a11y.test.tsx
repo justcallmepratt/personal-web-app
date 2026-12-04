@@ -147,6 +147,19 @@ describe('HUD decorations on paper', () => {
   })
 })
 
+describe('contextual HUD', () => {
+  it('dims the decoration and stops its motion on long-read pages, keeping the useful readouts', () => {
+    expect(css).toMatch(/html\[data-hud="quiet"\] \.crt-overlay\s*\{[^}]*opacity:\s*0\.35/)
+    expect(css).toMatch(/html\[data-hud="quiet"\] \.crt-overlay::before\s*\{[^}]*content:\s*none/)
+    expect(css).toMatch(/html\[data-hud="quiet"\] \.cursor-glow\s*\{[^}]*display:\s*none/)
+    expect(css).not.toMatch(/data-hud="quiet"\] \.(hud-status|hud-gauge)/)
+    // After the motion block, so it wins over the beam rule of equal specificity.
+    expect(css.indexOf('html[data-hud="quiet"] .crt-overlay::before')).toBeGreaterThan(
+      css.indexOf('html:not([data-fx="off"]) .crt-overlay::before'),
+    )
+  })
+})
+
 describe('chamfered frame', () => {
   const bevel = css.slice(css.indexOf('@supports (corner-top-right-shape: bevel)'))
 

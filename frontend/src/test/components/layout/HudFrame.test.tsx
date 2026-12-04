@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import HudFrame, { scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
+import HudFrame, { hudDensity, scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
 import { OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 let pathname = '/'
@@ -54,6 +54,25 @@ describe('HudFrame', () => {
     const html = renderToString(<HudFrame />)
     expect(html).toContain('···')
     expect(html).not.toContain('NOT-FOUND')
+  })
+
+  it('steps back on long-read pages and returns on the others', () => {
+    expect(hudDensity('/resume')).toBe('quiet')
+    expect(hudDensity('/research/')).toBe('quiet')
+    expect(hudDensity('/')).toBe('full')
+    expect(hudDensity('/projects/kafka')).toBe('full')
+
+    pathname = '/resume'
+    const { rerender, unmount } = render(<HudFrame />)
+    expect(document.documentElement.dataset.hud).toBe('quiet')
+    pathname = '/projects'
+    rerender(<HudFrame />)
+    expect(document.documentElement.dataset.hud).toBeUndefined()
+    pathname = '/research'
+    rerender(<HudFrame />)
+    expect(document.documentElement.dataset.hud).toBe('quiet')
+    unmount()
+    expect(document.documentElement.dataset.hud).toBeUndefined()
   })
 
   it('opens the command palette from the status bar', async () => {

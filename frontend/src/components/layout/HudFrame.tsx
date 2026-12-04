@@ -18,6 +18,15 @@ export function scrollProgress(scrollY: number, scrollHeight: number, viewportHe
   return Math.min(1, Math.max(0, scrollY / max))
 }
 
+/** Long-read pages, where the frame steps back so the text has the screen. */
+export const QUIET_ROUTES = ['/resume', '/research']
+
+/** "quiet" on long-read pages, "full" everywhere else. */
+export function hudDensity(pathname: string): 'quiet' | 'full' {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  return QUIET_ROUTES.includes(path) ? 'quiet' : 'full'
+}
+
 function utcClock(date: Date): string {
   return date.toISOString().slice(11, 19)
 }
@@ -42,6 +51,14 @@ export default function HudFrame({ build }: { build?: string }) {
     const id = window.setInterval(tick, 1000)
     return () => window.clearInterval(id)
   }, [])
+
+  // Contextual HUD: globals.css dims the decoration under html[data-hud="quiet"].
+  useEffect(() => {
+    const root = document.documentElement
+    if (hudDensity(pathname) === 'quiet') root.dataset.hud = 'quiet'
+    else delete root.dataset.hud
+    return () => { delete root.dataset.hud }
+  }, [pathname])
 
   // Scroll readouts; re-measured on navigation because the page height changes.
   useEffect(() => {
