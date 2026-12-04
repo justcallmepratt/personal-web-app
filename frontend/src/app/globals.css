@@ -384,6 +384,10 @@ html:not([data-fx="off"]) .hud-fringe {
   to { opacity: 0; visibility: hidden; }
 }
 
+@keyframes route-out {
+  to { opacity: 0; }
+}
+
 @keyframes route-in {
   0% { opacity: 0; transform: translateY(10px); clip-path: inset(0 0 100% 0); }
   70% { opacity: 1; clip-path: inset(0 0 0 0); }
@@ -440,6 +444,23 @@ html:not([data-fx="off"]) .hud-fringe {
   /* No fill mode: once the wipe ends the wrapper has no transform or clip. */
   html:not([data-fx="off"]) .route-enter {
     animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* With view transitions the browser animates snapshots of both pages, so
+     the old screen can fade out under the wipe; the element's own animation
+     then stands down. */
+  html:not([data-fx="off"])::view-transition-old(.route) {
+    animation: route-out 0.15s ease-in both;
+  }
+
+  html:not([data-fx="off"])::view-transition-new(.route) {
+    animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @supports selector(::view-transition-new(.route)) {
+    html:not([data-fx="off"]) .route-enter {
+      animation: none;
+    }
   }
 
   html:not([data-fx="off"]) .crt-overlay::before {
@@ -535,6 +556,31 @@ html[data-fx="off"] .cursor-glow {
     animation: none !important;
     opacity: 1;
   }
+}
+
+/* ── Route transition, motion off ───────────────────────────────────────────
+   The browser crossfades view-transition snapshots by default. With reduced
+   motion or FX off nothing animates: the Motion block above opts back in. */
+::view-transition-old(.route),
+::view-transition-new(.route),
+::view-transition-group(.route) {
+  animation: none;
+}
+
+/* The rest of the page (navbar, status bar) is the same on both sides, so the
+   root snapshot must not crossfade either. Hiding the old one and keeping the
+   new one opaque avoids the blended frame two plus-lighter layers would give. */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* ── Contextual HUD ─────────────────────────────────────────────────────────
