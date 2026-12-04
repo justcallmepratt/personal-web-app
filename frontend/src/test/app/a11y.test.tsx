@@ -106,7 +106,7 @@ describe('immersion layer motion is opt-in', () => {
   it('keeps every moving effect inside the no-preference block', () => {
     expect(motionStart).toBeGreaterThan(-1)
     expect(motionEnd).toBeGreaterThan(motionStart)
-    for (const name of ['boot-out', 'boot-line', 'boot-fill', 'route-in', 'panel-in', 'sheen', 'beam', 'btn-glitch', 'led-pulse']) {
+    for (const name of ['boot-out', 'boot-line', 'boot-fill', 'route-in', 'route-out', 'panel-in', 'sheen', 'beam', 'btn-glitch', 'led-pulse']) {
       expect(css).toContain(`@keyframes ${name}`)
       expect(outside).not.toMatch(new RegExp(`animation:\\s*${name}\\b`))
     }
@@ -135,6 +135,37 @@ describe('immersion layer motion is opt-in', () => {
   it('keeps focused controls clear of the sticky navbar and the fixed status bar', () => {
     expect(css).toMatch(/scroll-padding-top:\s*\d+px/)
     expect(css).toMatch(/scroll-padding-bottom:\s*\d+px/)
+  })
+
+  it('fades the old view-transition snapshot only inside the motion block, FX on', () => {
+    const motion = css.slice(motionStart, motionEnd)
+    expect(motion).toContain('html:not([data-fx="off"])::view-transition-old(.route)')
+    expect(motion).toMatch(/::view-transition-old\(\.route\)\s*\{[^}]*animation:\s*route-out/)
+    // The new snapshot is live and shows the wrapper's own wipe: giving it a
+    // wipe too would play two.
+    expect(css).not.toMatch(/::view-transition-new\(\.route\)\s*\{[^}]*animation:\s*route-in/)
+  })
+
+  it('always runs the wrapper wipe, so first load, clicks and back/forward each get one', () => {
+    const motion = css.slice(motionStart, motionEnd)
+    expect(motion).toMatch(/html:not\(\[data-fx="off"\]\) \.route-enter\s*\{[^}]*animation:\s*route-in/)
+    // No rule may switch it off (it would restart when that rule stops matching).
+    expect(css).not.toMatch(/\.route-enter\s*\{[^}]*animation:\s*none/)
+    expect(css).not.toMatch(/active-view-transition/)
+  })
+
+  it('switches the default crossfade off where the .route class selectors do not parse', () => {
+    // Without this, such a browser drops the rule list that turns the default
+    // crossfade off and would crossfade with FX off or reduced motion.
+    expect(outside).toMatch(/@supports not selector\(::view-transition-new\(\.route\)\)\s*\{\s*::view-transition-old\(\*\),\s*::view-transition-new\(\*\),\s*::view-transition-group\(\*\)\s*\{\s*animation:\s*none/)
+  })
+
+  it('turns the browser default view-transition animations off outside the motion block', () => {
+    expect(outside).toMatch(/::view-transition-old\(\.route\),\s*::view-transition-new\(\.route\),\s*::view-transition-group\(\.route\)\s*\{\s*animation:\s*none/)
+    expect(outside).toMatch(/::view-transition-group\(root\)\s*\{\s*animation:\s*none/)
+    expect(outside).toMatch(/::view-transition-old\(root\)\s*\{\s*display:\s*none/)
+    expect(outside).toMatch(/::view-transition-new\(root\)\s*\{[^}]*animation:\s*none[^}]*mix-blend-mode:\s*normal/)
+    expect(outside).not.toMatch(/::view-transition-old\(\.route\)\s*\{[^}]*route-out/)
   })
 
   it('gates each effect on the FX switch', () => {
