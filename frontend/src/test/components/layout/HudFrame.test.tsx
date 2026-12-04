@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HudFrame, { scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
+import { OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 let pathname = '/'
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }))
@@ -55,10 +56,21 @@ describe('HudFrame', () => {
     expect(html).not.toContain('NOT-FOUND')
   })
 
-  it('exposes only the FX switch to assistive tech', () => {
+  it('opens the command palette from the status bar', async () => {
+    const opened = vi.fn()
+    window.addEventListener(OPEN_PALETTE_EVENT, opened)
+    render(<HudFrame />)
+    const jump = screen.getByRole('button', { name: /^Jump\s*to a page$/ })
+    expect(jump).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+    await userEvent.click(jump)
+    expect(opened).toHaveBeenCalledTimes(1)
+    window.removeEventListener(OPEN_PALETTE_EVENT, opened)
+  })
+
+  it('exposes only its two controls to assistive tech', () => {
     render(<HudFrame />)
     const bar = screen.getByRole('complementary', { name: 'Display' })
-    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.getAllByRole('button')).toHaveLength(2)
     for (const child of Array.from(bar.children)) {
       if (child.tagName !== 'BUTTON') expect(child).toHaveAttribute('aria-hidden', 'true')
     }

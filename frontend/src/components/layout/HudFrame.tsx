@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { motionAllowed, setFx, useFx } from '@/lib/fx'
+import { OPEN_PALETTE_EVENT } from '@/lib/nav'
 
 /** "/projects/kafka" → "PROJECTS/KAFKA"; "/" → "HOME". */
 export function sectorLabel(pathname: string): string {
@@ -121,9 +122,18 @@ export default function HudFrame({ build }: { build?: string }) {
         )}
         <button
           type="button"
+          aria-keyshortcuts="Control+K Meta+K"
+          onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+          className="ml-auto md:ml-0 inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-yellow hover:text-cp-teal focus-visible:-outline-offset-2 whitespace-nowrap"
+        >
+          Jump<span className="sr-only"> to a page</span>
+          <span aria-hidden="true" className="hidden sm:inline">&nbsp;[ctrl k]</span>
+        </button>
+        <button
+          type="button"
           aria-pressed={fxOn}
           onClick={() => setFx(!fxOn)}
-          className="ml-auto md:ml-0 inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2"
+          className="inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           FX<span className="sr-only"> visual effects</span>
           <span aria-hidden="true">: {fxOn ? 'on' : 'off'}</span>

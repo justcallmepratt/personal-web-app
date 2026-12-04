@@ -3,22 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-
-// `external` marks a path served by another app of the microfrontends group
-// (see microfrontends.json): it needs a full page load, so it renders as a
-// plain <a> rather than a client-side <Link>.
-const links: { href: string; label: string; external?: boolean }[] = [
-  { href: '/',           label: 'HOME'       },
-  { href: '/experience', label: 'EXPERIENCE' },
-  { href: '/projects',   label: 'PROJECTS'   },
-  { href: '/skills',     label: 'SKILLS'     },
-  { href: '/certifications', label: 'CERTIFICATIONS' },
-  { href: '/research', label: 'RESEARCH' },
-  { href: '/resume',     label: 'RESUME'     },
-  { href: '/contact',    label: 'CONTACT'    },
-  // Owner-only: /admin sends anyone who is not signed in to its sign-in page.
-  { href: '/admin',      label: 'ADMIN', external: true },
-]
+import { navLinks as links } from '@/lib/nav'
 
 const MOBILE_MENU_ID = 'mobile-menu'
 
