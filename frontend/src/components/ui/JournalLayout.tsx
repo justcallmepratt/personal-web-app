@@ -42,15 +42,15 @@ export const journalHeadingId = (param: string, id: string) => `${param}-${id}-t
 export default function JournalLayout({
   entries, selected, basePath, param = 'entry', navLabel, stackedBackdrop,
 }: Props) {
-  const items: JournalNavItem[] = entries.map(({ id, label, kicker, meta, accent }) => ({
-    id, label, kicker, meta, accent,
+  const items: JournalNavItem[] = entries.map(({ id, label, kicker, kickerDecorative, meta, accent }) => ({
+    id, label, kicker, kickerDecorative, meta, accent,
     href: `${basePath}?${param}=${encodeURIComponent(id)}`,
   }))
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10 print:block">
       <JournalNav items={items} selected={selected} label={navLabel} />
       <JournalStatus selected={selected} label={entries.find((e) => e.id === selected)?.label ?? ''} />
-      <div className="relative max-w-4xl mx-auto lg:max-w-none px-4 lg:px-0 print:px-0">
+      <div className="relative max-w-4xl mx-auto lg:mx-0 lg:max-w-none px-4 lg:px-0 print:px-0">
         {stackedBackdrop}
         <div className="space-y-10 sm:space-y-12 lg:space-y-0 print:space-y-10">
           {entries.map((e) => (

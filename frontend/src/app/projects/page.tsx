@@ -1,13 +1,20 @@
 import Link from 'next/link'
 import PlannedProjects from '@/components/sections/PlannedProjects'
-import ProjectsGrid from '@/components/sections/ProjectsGrid'
+import ProjectsJournal from '@/components/sections/ProjectsJournal'
 import PageHeader from '@/components/ui/PageHeader'
 import SystemNotice from '@/components/ui/SystemNotice'
 import { api } from '@/lib/api'
 
 export const metadata = { title: 'Projects' }
 
-export default async function ProjectsPage() {
+// Reading searchParams makes this page render per request. The content fetch is
+// still cached (see api.ts), and it is what lets a plain link, with no JS, pick the entry.
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  const { entry } = await searchParams
   const [projects, planned] = await Promise.all([
     api.getProjects().catch(() => []),
     api.getPlannedProjects().catch(() => []),
@@ -24,7 +31,7 @@ export default async function ProjectsPage() {
       {projects.length === 0 ? (
         <SystemNotice>{'// No projects loaded //'}</SystemNotice>
       ) : (
-        <ProjectsGrid projects={projects} />
+        <ProjectsJournal projects={projects} selected={entry} />
       )}
       <PlannedProjects items={planned} />
     </section>

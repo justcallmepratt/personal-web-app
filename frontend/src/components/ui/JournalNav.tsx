@@ -9,6 +9,8 @@ export interface JournalNavItem {
   label: string
   /** Mono line above the label, e.g. a date range. */
   kicker?: string
+  /** The kicker is decoration (e.g. a file number): hide it from assistive tech. */
+  kickerDecorative?: boolean
   /** Line below the label, e.g. a company. */
   meta?: string
   /** Colour of the selected bar: `current` entries take the red accent. */
@@ -70,7 +72,10 @@ export default function JournalNav({ items, selected, label }: Props) {
                 </span>
                 <span className="min-w-0 block">
                   {it.kicker && (
-                    <span className="block text-[11px] uppercase tracking-[0.2em] font-[var(--font-mono)] text-cp-muted">
+                    <span
+                      aria-hidden={it.kickerDecorative ? 'true' : undefined}
+                      className="block text-[11px] uppercase tracking-[0.2em] font-[var(--font-mono)] text-cp-muted"
+                    >
                       {it.kicker}
                     </span>
                   )}

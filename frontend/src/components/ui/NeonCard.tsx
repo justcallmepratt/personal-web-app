@@ -7,11 +7,13 @@ interface Props {
   headingLevel?: 2 | 3
   /** 1-based position in the list; shown as a decorative file number, "GIG 01". */
   position?: number
+  /** id for the title, so a wrapping region can be labelled by it. */
+  headingId?: string
 }
 
 const linkCls = 'inline-flex items-center min-h-6'
 
-export default function NeonCard({ project, headingLevel = 2, position }: Props) {
+export default function NeonCard({ project, headingLevel = 2, position, headingId }: Props) {
   const Heading = `h${headingLevel}` as const
   return (
     <div className="relative group">
@@ -22,7 +24,7 @@ export default function NeonCard({ project, headingLevel = 2, position }: Props)
       />
       <HUDChrome accent="red" index={position ? `GIG ${String(position).padStart(2, '0')}` : undefined} title={project.featured ? 'Featured · Project' : 'Project'} className="h-full transition-all group-hover:[box-shadow:0_0_20px_#C5003C66]">
         <div className="space-y-3">
-          <Heading className="font-[var(--font-display)] text-lg text-cp-red tracking-wider">
+          <Heading id={headingId} className="font-[var(--font-display)] text-lg text-cp-red tracking-wider">
             {project.title}
           </Heading>
           <p className="text-sm text-cp-text/80">{project.description}</p>
