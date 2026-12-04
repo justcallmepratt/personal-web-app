@@ -421,11 +421,11 @@ html:not([data-fx="off"]) .hud-fringe {
    switched FX off (<html data-fx="off">, set by lib/fx.ts). */
 @media screen and (prefers-reduced-motion: no-preference) {
 
-  /* First visit in this tab: 1.7s of boot lines, then a 0.35s fade
+  /* First visit in this tab: 1.2s of boot lines, then a 0.3s fade
      (BOOT_DURATION_MS in lib/fx.ts). */
   html:not([data-fx="off"]):not([data-booted]) .boot-screen {
     display: flex;
-    animation: boot-out 0.35s ease-in 1.7s forwards;
+    animation: boot-out 0.3s ease-in 1.2s forwards;
   }
 
   .boot-line {
@@ -434,7 +434,7 @@ html:not([data-fx="off"]) .hud-fringe {
   }
 
   .boot-bar > span {
-    animation: boot-fill 1.3s steps(13) 0.1s forwards;
+    animation: boot-fill 0.9s steps(9) 0.1s forwards;
   }
 
   /* No fill mode: once the wipe ends the wrapper has no transform or clip. */

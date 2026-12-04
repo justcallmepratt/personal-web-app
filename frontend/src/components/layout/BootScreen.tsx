@@ -49,13 +49,13 @@ export default function BootScreen() {
           <p
             key={line}
             className={`boot-line whitespace-pre ${i === 0 ? 'text-cp-yellow tracking-[0.3em] uppercase pb-2' : 'text-cp-teal'}`}
-            style={{ animationDelay: `${0.1 + i * 0.3}s` }}
+            style={{ animationDelay: `${(0.1 + i * 0.2).toFixed(1)}s` }}
           >
             {line}
           </p>
         ))}
         <div className="boot-bar"><span /></div>
-        <p className="boot-line text-cp-red uppercase tracking-[0.4em] pt-2" style={{ animationDelay: '1.4s' }}>
+        <p className="boot-line text-cp-red uppercase tracking-[0.4em] pt-2" style={{ animationDelay: '1s' }}>
           access granted
         </p>
       </div>
