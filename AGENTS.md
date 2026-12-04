@@ -47,5 +47,6 @@ node .ci-baseline/bin/ci-baseline.mjs check .
 - [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) is the security review. Don't repeat its findings.
 - [docs/ECC_REVIEW_2026-11.md](docs/ECC_REVIEW_2026-11.md) is the code review. Check its open "Ask" items before you change those areas.
 - [docs/PRACTICES_REVIEW_2026-12.md](docs/PRACTICES_REVIEW_2026-12.md) checks the repo against Twelve-Factor, Martin Fowler's CI and database practices, and Torvalds-style Git history. Check its open "Ask" items before you change those areas.
+- [docs/HUD_REVIEW_2026-12.md](docs/HUD_REVIEW_2026-12.md) is the review of the HUD immersion work (view transitions, keyboard overlay, record panels, sound, journal layout). Check its open "Ask" items before you change those areas.
 - The owner uses the ECC plugin's skills and reviewer agents on this project.
 - [docs/CI_CD.md](docs/CI_CD.md), [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) and [docs/AI_ENGINEERING.md](docs/AI_ENGINEERING.md) come from the baseline kit: how changes reach production here, the distributed-systems checklist, and how agent reviews are run and verified.
