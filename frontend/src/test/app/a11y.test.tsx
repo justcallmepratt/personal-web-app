@@ -97,6 +97,48 @@ describe('globals.css motion and focus rules', () => {
   })
 })
 
+describe('immersion layer motion is opt-in', () => {
+  const motionStart = css.indexOf('@media screen and (prefers-reduced-motion: no-preference)')
+  const motionEnd = css.indexOf('/* FX switched off')
+  const outside = css.slice(0, motionStart) + css.slice(motionEnd)
+
+  it('keeps every moving effect inside the no-preference block', () => {
+    expect(motionStart).toBeGreaterThan(-1)
+    expect(motionEnd).toBeGreaterThan(motionStart)
+    for (const name of ['boot-out', 'boot-line', 'boot-fill', 'route-in', 'panel-in', 'sheen', 'beam', 'btn-glitch', 'led-pulse']) {
+      expect(css).toContain(`@keyframes ${name}`)
+      expect(outside).not.toMatch(new RegExp(`animation:\\s*${name}\\b`))
+    }
+    // Scroll-driven animations ignore the reduced-motion duration override.
+    expect(outside).not.toContain('animation-timeline')
+  })
+
+  it('hides the boot screen unless motion is allowed, FX is on and it has not played', () => {
+    expect(css).toMatch(/\.boot-screen\s*\{[^}]*display:\s*none/)
+    expect(css).toMatch(/html:not\(\[data-fx="off"\]\):not\(\[data-booted\]\) \.boot-screen\s*\{[^}]*display:\s*flex/)
+  })
+
+  it('keeps the page background on <html> so the backdrop layers behind the content show', () => {
+    expect(css).toMatch(/\nhtml\s*\{[^}]*background-color:\s*#000000/)
+    expect(css).not.toMatch(/\nbody\s*\{[^}]*background/)
+    expect(css).toMatch(/\.hud-backdrop\s*\{[^}]*z-index:\s*-1/)
+  })
+
+  it('keeps focused controls clear of the sticky navbar and the fixed status bar', () => {
+    expect(css).toMatch(/scroll-padding-top:\s*\d+px/)
+    expect(css).toMatch(/scroll-padding-bottom:\s*\d+px/)
+  })
+
+  it('gates each effect on the FX switch', () => {
+    const motion = css.slice(motionStart, motionEnd)
+    for (const selector of ['.route-enter', '.crt-overlay::before', '.hud-panel', '.neon-btn:hover', '.hud-led']) {
+      expect(motion).toContain(`html:not([data-fx="off"]) ${selector}`)
+    }
+    expect(css).toMatch(/html\[data-fx="off"\] \.glitch-text::after\s*\{[^}]*content:\s*none/)
+    expect(css).toMatch(/html\[data-fx="off"\] \.terminal-cursor::after\s*\{[^}]*animation:\s*none/)
+  })
+})
+
 describe('SkipLink', () => {
   it('links to the main content landmark', () => {
     render(<SkipLink />)

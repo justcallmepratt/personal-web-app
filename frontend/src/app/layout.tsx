@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import { Rajdhani, Orbitron, Share_Tech_Mono } from 'next/font/google'
 import './globals.css'
+import BootScreen from '@/components/layout/BootScreen'
+import HudFrame from '@/components/layout/HudFrame'
 import ScanlineOverlay from '@/components/layout/ScanlineOverlay'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import SkipLink, { MAIN_CONTENT_ID } from '@/components/layout/SkipLink'
+import { FX_INIT_SCRIPT } from '@/lib/fxScript'
 import { rootMetadata, websiteJsonLd } from '@/lib/site'
 
 const rajdhani = Rajdhani({
@@ -27,12 +30,26 @@ const shareTechMono = Share_Tech_Mono({
   display: 'swap',
 })
 
+// Short SHA of the deployed commit (set by Vercel at build time); absent locally.
+const buildId = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+
 export const metadata: Metadata = rootMetadata
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${rajdhani.variable} ${orbitron.variable} ${shareTechMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-cp-dark text-cp-text">
+    // suppressHydrationWarning: FX_INIT_SCRIPT sets data-fx / data-booted on
+    // <html> before React hydrates. It covers this element's attributes only.
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${rajdhani.variable} ${orbitron.variable} ${shareTechMono.variable} h-full antialiased`}
+    >
+      {/* Bottom padding keeps the footer clear of the fixed HUD status bar. No
+          background here: it lives on <html> (globals.css). */}
+      <body className="min-h-full flex flex-col text-cp-text pb-[calc(1.75rem+env(safe-area-inset-bottom))] print:pb-0">
+        {/* Before first paint: restore the FX switch and the boot flag (lib/fxScript.ts). A constant string, no user input. */}
+        <script dangerouslySetInnerHTML={{ __html: FX_INIT_SCRIPT }} />
+        <BootScreen />
         <SkipLink />
         <ScanlineOverlay />
         <Navbar />
@@ -41,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <HudFrame build={buildId} />
         {/* Structured data: the site only. `<` is escaped so the JSON cannot close the script tag. */}
         <script
           type="application/ld+json"

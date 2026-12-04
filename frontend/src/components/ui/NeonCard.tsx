@@ -16,7 +16,7 @@ export default function NeonCard({ project, headingLevel = 2 }: Props) {
       <span
         aria-hidden="true"
         className="absolute left-0 top-0 h-full w-[3px] bg-cp-red-deep z-10"
-        style={{ boxShadow: '0 0 10px #FF003C' }}
+        style={{ boxShadow: '0 0 10px #C5003C' }}
       />
       <HUDChrome accent="red" title={project.featured ? 'Featured · Project' : 'Project'} className="h-full transition-all group-hover:[box-shadow:0_0_20px_#C5003C66]">
         <div className="space-y-3">

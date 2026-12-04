@@ -12,7 +12,7 @@ export default function HUDChrome({ children, title, accent = 'red', className =
   const { line, text } = accents[accent]
   return (
     <div
-      className={`hud-clip relative bg-[#111318] border ${className}`}
+      className={`hud-clip hud-panel relative bg-[#111318] border ${className}`}
       style={{ borderColor: line, boxShadow: `0 0 0 1px ${line}22, 0 0 24px ${line}11` }}
     >
       {title && (

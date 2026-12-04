@@ -25,77 +25,36 @@
   --font-mono: var(--font-mono), "Share Tech Mono", monospace;
 }
 
+/* A short burst, then a long rest: in the game the interface is calm and
+   glitches mark a malfunction. The copies stay fully clipped for 92% of the
+   cycle, and each burst moves thin slices of text only (no large-area flash). */
 @keyframes glitch {
 
   0%,
+  92%,
   100% {
-    clip-path: inset(0 0 95% 0);
-    transform: translate(-2px, 0);
-  }
-
-  25% {
-    clip-path: inset(40% 0 40% 0);
-    transform: translate(2px, 0);
-  }
-
-  50% {
-    clip-path: inset(80% 0 5% 0);
-    transform: translate(-1px, 0);
-  }
-
-  75% {
-    clip-path: inset(20% 0 70% 0);
-    transform: translate(1px, 0);
-  }
-}
-
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-  }
-
-  100% {
-    transform: translateY(100vh);
-  }
-}
-
-@keyframes flicker {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  92% {
-    opacity: 1;
+    clip-path: inset(100% 0 0 0);
+    transform: none;
   }
 
   93% {
-    opacity: 0.4;
+    clip-path: inset(0 0 85% 0);
+    transform: translate(-3px, 0);
   }
 
-  94% {
-    opacity: 1;
-  }
-
-  96% {
-    opacity: 0.6;
+  95% {
+    clip-path: inset(40% 0 40% 0);
+    transform: translate(3px, 0);
   }
 
   97% {
-    opacity: 1;
-  }
-}
-
-@keyframes neon-pulse {
-
-  0%,
-  100% {
-    box-shadow: 0 0 5px #00D4FF44, 0 0 20px #00D4FF22;
+    clip-path: inset(80% 0 5% 0);
+    transform: translate(-2px, 0);
   }
 
-  50% {
-    box-shadow: 0 0 10px #00D4FF88, 0 0 40px #00D4FF44;
+  99% {
+    clip-path: inset(20% 0 65% 0);
+    transform: translate(2px, 0);
   }
 }
 
@@ -112,21 +71,39 @@
   }
 }
 
-html,
-body {
-  background: #000000;
-  color: #C8CDD8;
-  min-height: 100%;
-  font-family: var(--font-mono);
-}
-
-body {
+html {
+  background-color: #000000;
   /* Slightly brighter grid lines against true black for depth */
   background-image:
     linear-gradient(#1E223560 1px, transparent 1px),
     linear-gradient(90deg, #1E223560 1px, transparent 1px);
   background-size: 40px 40px;
   background-attachment: fixed;
+  /* Anchors and keyboard focus stop clear of the sticky navbar (57px) and the
+     fixed status bar (28px), so a focused control is never hidden under them. */
+  scroll-padding-top: 72px;
+  scroll-padding-bottom: 44px;
+}
+
+/* The body has no background of its own: the page background and grid are on
+   <html>, so the fixed backdrop and pointer glow (z-index -1) show through. */
+html,
+body {
+  color: #C8CDD8;
+  min-height: 100%;
+  font-family: var(--font-mono);
+}
+
+/* Running text is set in the UI face; labels, readouts and code keep the mono
+   face through their own utility classes, which win over this base rule. */
+@layer base {
+  main p,
+  main li,
+  main dd {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
 }
 
 .hud-clip {
@@ -156,15 +133,15 @@ body {
 }
 
 .glitch-text::before {
-  color: #FF003C;
-  animation: glitch 2.5s infinite linear alternate-reverse;
-  transform: translate(-2px, 0);
+  color: var(--color-cp-red);
+  clip-path: inset(100% 0 0 0);
+  animation: glitch 5s infinite steps(1);
 }
 
 .glitch-text::after {
-  color: #00D4FF;
-  animation: glitch 3s infinite linear alternate-reverse;
-  transform: translate(2px, 0);
+  color: var(--color-cp-teal);
+  clip-path: inset(100% 0 0 0);
+  animation: glitch 7s infinite steps(1) 1.3s;
 }
 
 .terminal-cursor::after {
@@ -172,7 +149,7 @@ body {
   content: "▍" / "";
   margin-left: 4px;
   animation: blink 1s steps(2) infinite;
-  color: #00D4FF;
+  color: var(--color-cp-teal);
 }
 
 /* ── Keyboard focus ─────────────────────────────────────────────────────────
@@ -191,7 +168,7 @@ body {
 
 /* ── Skip link ──────────────────────────────────────────────────────────────
    Off-screen until focused; z-index sits above the navbar (40) and the
-   scanline overlay (50). */
+   scanline overlay (50); only the boot screen (70) covers it. */
 .skip-link {
   position: fixed;
   top: 8px;
@@ -212,10 +189,288 @@ body {
   transform: translateY(0);
 }
 
+/* ── Immersion layer ────────────────────────────────────────────────────────
+   The page as a screen in a game: backdrop glows, a pointer light, corner
+   brackets, a scroll gauge and a status bar (components/layout/HudFrame.tsx),
+   a first-visit boot screen (BootScreen.tsx) and a wipe on every navigation
+   (app/template.tsx). Static pieces sit here; everything that moves is in the
+   motion block below, so "reduce motion" and the FX switch both turn it off. */
+.hud-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 0% 0%, #55EAD414, transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, #C5003C24, transparent 70%);
+}
+
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #55EAD426, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  will-change: transform;
+}
+
+.cursor-glow[data-active] {
+  opacity: 1;
+}
+
+/* Brackets frame the area between the navbar (57px) and the status bar (28px).
+   z-index 30: over the page, under the navbar and its mobile menu (40). */
+.hud-corner {
+  display: none;
+  position: fixed;
+  z-index: 30;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border: 0 solid #55EAD499;
+}
+
+.hud-corner-tl { top: 63px; left: 4px; border-top-width: 2px; border-left-width: 2px; }
+.hud-corner-tr { top: 63px; right: 4px; border-top-width: 2px; border-right-width: 2px; }
+.hud-corner-bl { bottom: 34px; left: 4px; border-bottom-width: 2px; border-left-width: 2px; }
+.hud-corner-br { bottom: 34px; right: 4px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.hud-gauge {
+  display: none;
+  position: fixed;
+  z-index: 30;
+  right: 5px;
+  top: 50%;
+  width: 5px;
+  height: 30vh;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, #5F6688 0 1px, transparent 1px 8px);
+}
+
+.hud-gauge > span {
+  position: absolute;
+  right: 0;
+  top: calc(var(--scroll, 0) * 100%);
+  width: 9px;
+  height: 2px;
+  background: var(--color-cp-yellow);
+  box-shadow: 0 0 6px var(--color-cp-yellow);
+}
+
+@media (min-width: 768px) {
+  .hud-corner { display: block; }
+}
+
+@media (min-width: 1024px) {
+  .hud-gauge { display: block; }
+}
+
+.hud-progress {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-cp-teal);
+  box-shadow: 0 0 6px var(--color-cp-teal);
+  transform-origin: left;
+  transform: scaleX(var(--scroll, 0));
+}
+
+.hud-led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--color-cp-teal);
+  box-shadow: 0 0 6px var(--color-cp-teal);
+}
+
+.neon-btn:hover,
+.nav-link:hover {
+  text-shadow: 0 0 8px currentColor;
+}
+
+/* Chromatic fringe, as if projected on a lens. Peripheral chrome only (the
+   status bar and the logo), never body text. Off with the FX switch. */
+html:not([data-fx="off"]) .hud-fringe {
+  text-shadow: -1px 0 #FF2E5766, 1px 0 #55EAD466;
+}
+
+/* Hidden unless the motion block below turns it on. */
+.boot-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  font-family: var(--font-mono);
+}
+
+.boot-bar {
+  height: 4px;
+  border: 1px solid var(--color-cp-border-strong);
+}
+
+.boot-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-cp-teal);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+@keyframes boot-line {
+  to { opacity: 1; }
+}
+
+@keyframes boot-fill {
+  to { transform: scaleX(1); }
+}
+
+@keyframes boot-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes route-in {
+  0% { opacity: 0; transform: translateY(10px); clip-path: inset(0 0 100% 0); }
+  70% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes panel-in {
+  from { opacity: 0.1; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes beam {
+  from { transform: translateY(-160px); }
+  to { transform: translateY(100vh); }
+}
+
+@keyframes btn-glitch {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-2px, 1px); }
+  66% { transform: translate(2px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes led-pulse {
+  50% { opacity: 0.35; }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   Runs only on screens, when the OS allows motion and the visitor has not
+   switched FX off (<html data-fx="off">, set by lib/fx.ts). */
+@media screen and (prefers-reduced-motion: no-preference) {
+
+  /* First visit in this tab: 1.7s of boot lines, then a 0.35s fade
+     (BOOT_DURATION_MS in lib/fx.ts). */
+  html:not([data-fx="off"]):not([data-booted]) .boot-screen {
+    display: flex;
+    animation: boot-out 0.35s ease-in 1.7s forwards;
+  }
+
+  .boot-line {
+    opacity: 0;
+    animation: boot-line 0.01s linear forwards;
+  }
+
+  .boot-bar > span {
+    animation: boot-fill 1.3s steps(13) 0.1s forwards;
+  }
+
+  /* No fill mode: once the wipe ends the wrapper has no transform or clip. */
+  html:not([data-fx="off"]) .route-enter {
+    animation: route-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html:not([data-fx="off"]) .crt-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 160px;
+    background: linear-gradient(transparent, #55EAD408 60%, #55EAD412 100%);
+    animation: beam 7s linear infinite;
+  }
+
+  /* One burst when an error screen appears: glitch marks a malfunction. */
+  html:not([data-fx="off"]) .glitch-once::before,
+  html:not([data-fx="off"]) .glitch-once::after {
+    animation: glitch 2.4s steps(1) -2.1s 1;
+  }
+
+  html:not([data-fx="off"]) .hud-led {
+    animation: led-pulse 2s ease-in-out infinite;
+  }
+
+  html:not([data-fx="off"]) .neon-btn:hover {
+    animation: btn-glitch 0.2s steps(3) 1;
+  }
+
+  /* A light sweeps across a panel on hover; .hud-clip clips it to the shape. */
+  html:not([data-fx="off"]) .hud-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 40%, #FFFFFF12 50%, transparent 60%);
+    transform: translateX(-100%);
+  }
+
+  html:not([data-fx="off"]) .hud-panel:hover::after {
+    animation: sheen 0.7s ease-out;
+  }
+
+  /* Panels rise into place as they scroll into view. Scroll-driven, so it
+     needs no JavaScript; browsers without view timelines show them as normal. */
+  @supports (animation-timeline: view()) {
+    html:not([data-fx="off"]) .hud-panel {
+      animation: panel-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+/* FX switched off: no glitch copies, steady cursor, no pointer glow. Short
+   transitions and loading skeletons still run. */
+html[data-fx="off"] .glitch-text::before,
+html[data-fx="off"] .glitch-text::after {
+  content: none;
+  animation: none;
+}
+
+html[data-fx="off"] .terminal-cursor::after {
+  animation: none;
+  opacity: 1;
+}
+
+html[data-fx="off"] .cursor-glow {
+  display: none;
+}
+
 /* ── Reduced motion ─────────────────────────────────────────────────────────
    Applies to the glitch headings, the blinking cursor, Tailwind's
-   animate-pulse skeletons and every transition. The scanline overlay is a
-   static texture, so it stays. Framer Motion is handled in SkillBar. */
+   animate-pulse skeletons and every transition. The scanline texture is
+   static, so it stays; the immersion layer's motion is opt-in above and never
+   starts here. Framer Motion is handled in SkillBar. */
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -261,6 +516,12 @@ body {
     background: #FFFFFF !important;
     background-image: none !important;
     color: #000000 !important;
+  }
+
+  main p,
+  main li,
+  main dd {
+    letter-spacing: normal;
   }
 
   /* Off-screen already; `visibility` rather than `display`, which the
