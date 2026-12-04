@@ -24,3 +24,11 @@ describe('loading skeletons', () => {
     expect(container.firstElementChild).toHaveClass('min-h-screen')
   })
 })
+
+describe('projects skeleton', () => {
+  it('is a list column plus one detail panel from lg up, like the journal', () => {
+    const { container } = render(<ProjectsLoading />)
+    expect(container.querySelector('.lg\\:grid-cols-\\[minmax\\(0\\,20rem\\)_minmax\\(0\\,1fr\\)\\]')).not.toBeNull()
+    expect(container.querySelectorAll('.lg\\:hidden')).toHaveLength(5)
+  })
+})

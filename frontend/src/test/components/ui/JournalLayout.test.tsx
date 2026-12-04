@@ -25,3 +25,11 @@ describe('JournalLayout', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/x?entry=a%20b%26c')
   })
 })
+
+describe('JournalLayout detail column', () => {
+  it('fills its grid column from lg up (no auto margins that shrink it to its content)', () => {
+    const { container } = render(<JournalLayout entries={entries} selected="a" basePath="/x" navLabel="X" />)
+    const column = container.querySelector('section')!.parentElement!.parentElement!
+    expect(column.className).toContain('lg:mx-0')
+  })
+})
