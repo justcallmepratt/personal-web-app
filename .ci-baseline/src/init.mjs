@@ -7,6 +7,9 @@
 //
 // Existing files are never overwritten unless `force` is set. Overwriting someone's
 // working CI by surprise is the one thing this command must not do.
+//
+// README.md is never overwritten, even with `force`: it is the project's own writing.
+// If one exists, the skeleton goes beside it as README.template.md instead.
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -14,6 +17,10 @@ import { fileURLToPath } from 'node:url'
 
 export const TOOL_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const VENDOR_DIR = '.ci-baseline'
+export const README = 'README.md'
+export const README_TEMPLATE = 'README.template.md'
+// Any README GitHub would show counts as the project's own, whatever its case or format.
+const EXISTING_README = /^readme(\.(md|markdown|rst|txt|adoc))?$/i
 
 /** The kit's version: package.json beside bin/ and src/, here or in a project's .ci-baseline/. */
 export function version(toolRoot = TOOL_ROOT) {
@@ -49,7 +56,13 @@ export function plan(toolRoot = TOOL_ROOT) {
 export function init(target, { force = false, dryRun = false, toolRoot = TOOL_ROOT } = {}) {
   if (!existsSync(target) || !statSync(target).isDirectory()) throw new Error(`not a directory: ${target}`)
   const result = { created: [], overwritten: [], skipped: [] }
-  for (const { from, to } of plan(toolRoot)) {
+  const hasReadme = readdirSync(target).some((name) => EXISTING_README.test(name))
+  for (const { from, to: planned } of plan(toolRoot)) {
+    let to = planned
+    if (to === README && hasReadme) {
+      result.skipped.push(README)
+      to = README_TEMPLATE
+    }
     const dest = join(target, to)
     const exists = existsSync(dest)
     if (exists && !force) {
