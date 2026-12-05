@@ -379,9 +379,108 @@ export function hardcodedModelIds(root, files) {
   return out
 }
 
+// ── Hosting cost ────────────────────────────────────────────────────────────────────
+//
+// Warnings only: each one is a cost that was actually paid in `personal-web-app`, but
+// whether it matters depends on the platform and the traffic.
+
+const readJson = (root, file) => {
+  try { return JSON.parse(readFileSync(join(root, file), 'utf8')) } catch { return null }
+}
+const RAILWAY_TOML = /(^|\/)railway\.toml$/
+const RAILWAY_JSON = /(^|\/)railway\.json$/
+
+/**
+ * In a repository with several Vercel projects, each vercel.json should skip its build when
+ * nothing under its root directory changed; otherwise every push builds every project.
+ */
+export function vercelIgnoreCommand(root, files) {
+  const configs = files.filter((f) => /(^|\/)vercel\.json$/.test(f))
+  if (configs.length < 2) return []
+  return configs
+    .filter((file) => { const json = readJson(root, file); return json && !json.ignoreCommand })
+    .map((file) => finding('vercel-no-ignore-command', 'warning', file,
+      'one of several Vercel projects with no ignoreCommand: every push builds it, even when nothing under it changed (in a JS workspace, the "Skip unaffected projects" setting does this instead)',
+      'hosting cost'))
+}
+
+/** A Railway service in a subdirectory should redeploy only when that subdirectory changes. */
+export function railwayWatchPatterns(root, files) {
+  const out = []
+  for (const file of files.filter((f) => f.includes('/') && (RAILWAY_TOML.test(f) || RAILWAY_JSON.test(f)))) {
+    const watched = RAILWAY_JSON.test(file)
+      ? Array.isArray(readJson(root, file)?.build?.watchPatterns)
+      : readLines(root, file).some((l) => /^\s*watchPatterns\s*=/.test(l))
+    if (!watched) {
+      out.push(finding('railway-no-watch-patterns', 'warning', file,
+        `no watchPatterns: every push to the branch redeploys this service, even when nothing under ${dirOf(file)}/ changed`,
+        'hosting cost'))
+    }
+  }
+  return out
+}
+
+const JAVA_START = /(^|[\s"'[,])java["',]*\s/
+const RAM_PERCENTAGE = /-XX:(Max|Initial|Min)RAMPercentage/
+const FIXED_HEAP = /-Xmx\d|-XX:MaxHeapSize=/
+
+/**
+ * A JVM on Railway that sizes its heap as a percentage of the container limit: that limit is
+ * the plan's maximum, not what the service needs, and memory used is billed by the minute.
+ * Only services with a Railway config are checked; under a small, explicit container limit
+ * (Kubernetes, say) a percentage is the usual advice.
+ */
+export function jvmHeapFromContainer(root, files) {
+  const out = []
+  const railwayDirs = new Set(files.filter((f) => RAILWAY_TOML.test(f) || RAILWAY_JSON.test(f)).map(dirOf))
+  for (const dir of railwayDirs) {
+    const prefix = dir ? `${dir}/` : ''
+    const candidates = files.filter((f) => f.startsWith(prefix) && !f.slice(prefix.length).includes('/')
+      && (/(^|\/)Dockerfile[^/]*$/.test(f) || RAILWAY_TOML.test(f) || RAILWAY_JSON.test(f)))
+    const texts = candidates.map((f) => [f, readFileSync(join(root, f), 'utf8').replace(/\\\r?\n/g, ' ')])
+    // A fixed heap anywhere (an ENV JAVA_TOOL_OPTIONS in the Dockerfile counts) settles it.
+    if (texts.some(([, t]) => FIXED_HEAP.test(t))) continue
+    for (const [file, text] of texts) {
+      text.split('\n').forEach((line, i) => {
+        if (line.trim().startsWith('#') || !RAM_PERCENTAGE.test(line)) return
+        if (!JAVA_START.test(line) && !/JAVA_(TOOL_)?OPTS|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS/.test(line)) return
+        out.push(finding('jvm-heap-from-container', 'warning', `${file}:${i + 1}`,
+          'the heap is a percentage of the container limit, which on Railway is the plan maximum; set a fixed -Xmx (JAVA_TOOL_OPTIONS lets the platform override it)',
+          'hosting cost'))
+      })
+    }
+  }
+  return out
+}
+
+const KAFKA_RETENTION = /\bKAFKA_(CFG_)?LOG_RETENTION_(HOURS|MINUTES|MS|BYTES)\b/
+const KAFKA_ROLL = /\bKAFKA_(CFG_)?LOG_(ROLL_(HOURS|MS)|SEGMENT_BYTES)\b/
+
+/**
+ * Kafka deletes a whole segment, and only once its newest record is past retention. The
+ * active segment rolls at log.segment.bytes (1 GiB) or log.roll.hours (168), so on a topic
+ * with a steady trickle of records it never ages out, and a 24-hour retention keeps a week.
+ */
+export function kafkaRetentionWithoutRoll(root, files) {
+  const out = []
+  for (const file of files.filter((f) => COMPOSE_FILE.test(f) || EXAMPLE_ENV_FILE.test(f))) {
+    const lines = readLines(root, file)
+    const live = (l) => !l.trim().startsWith('#')
+    if (lines.some((l) => live(l) && KAFKA_ROLL.test(l))) continue
+    const at = lines.findIndex((l) => live(l) && KAFKA_RETENTION.test(l))
+    if (at >= 0) {
+      out.push(finding('kafka-retention-without-roll', 'warning', `${file}:${at + 1}`,
+        'Kafka retention is set, but a segment is deleted only when its newest record is past it, and the active one rolls at 1 GiB or 7 days; on a quiet topic with steady traffic that keeps a week. Also set KAFKA_LOG_ROLL_HOURS (or LOG_SEGMENT_BYTES)',
+        'hosting cost'))
+    }
+  }
+  return out
+}
+
 export const RULES = [
   composeSecretDefaults, exampleEnvSecrets, secretNameVariants, envFileIgnored, envVariantIgnored, lockfiles, dockerfiles, ciPresent, workflowSecurity, dependabotCoverage, oneCommandBuild, gitattributes, readme,
   agentInstructions, claudeLocalSettings, publicSecrets, hardcodedModelIds,
+  vercelIgnoreCommand, railwayWatchPatterns, jvmHeapFromContainer, kafkaRetentionWithoutRoll,
 ]
 
 /** Runs every rule on root. */
