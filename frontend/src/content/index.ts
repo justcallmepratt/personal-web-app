@@ -111,6 +111,22 @@ export const projects: Project[] = [
     createdAt: '2026-02-08',
   },
   {
+    id: 15,
+    title: 'Vibe Engine',
+    description:
+      'Spotify playlists built with Claude agents and music-psychology research: a 55,000-song Apple Music library moved into Spotify, 12 vibe playlists, and party sets ordered on an energy arc. In progress.',
+    longDescription:
+      'The first tool, a Python script on the Spotify Web API, compares an Apple Music library with Spotify and adds only the missing songs, matching on title, artist and duration, keeping original and explicit versions, and queueing anything uncertain for review. Every run is a dry run first and can resume after a stop. Next: a local Postgres state store, a reconciler, and weekly chart agents that suggest songs for approval.',
+    tags: ['Python', 'Spotify API', 'Claude', 'AI Agents'],
+    stack: ['Python', 'spotipy', 'Spotify Web API', 'Claude', 'PostgreSQL'],
+    demoUrl: '',
+    repoUrl: 'https://github.com/justcallmepratt/vibe-engine',
+    imageUrl: '',
+    featured: true,
+    sortOrder: 4,
+    createdAt: '2026-12-05',
+  },
+  {
     id: 14,
     title: 'Real-Time Fraud Scoring',
     description:
@@ -123,7 +139,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/fraud-scoring',
     imageUrl: '',
     featured: false,
-    sortOrder: 4,
+    sortOrder: 5,
     createdAt: '2026-12-05',
   },
   {
@@ -140,7 +156,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/Athllinkmvp-DEMO',
     imageUrl: '',
     featured: false,
-    sortOrder: 5,
+    sortOrder: 6,
     createdAt: '2026-05-01',
   },
   {
@@ -156,7 +172,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/deal-watch',
     imageUrl: '',
     featured: false,
-    sortOrder: 6,
+    sortOrder: 7,
     createdAt: '2026-11-01',
   },
   {
@@ -172,7 +188,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/gmail-label-sorter',
     imageUrl: '',
     featured: false,
-    sortOrder: 7,
+    sortOrder: 8,
     createdAt: '2026-10-01',
   },
   {
@@ -188,7 +204,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/stream-deck-neo-kit',
     imageUrl: '',
     featured: false,
-    sortOrder: 8,
+    sortOrder: 9,
     createdAt: '2026-11-24',
   },
   {
@@ -204,7 +220,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 9,
+    sortOrder: 10,
     createdAt: '2023-09-01',
   },
   {
@@ -220,7 +236,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 10,
+    sortOrder: 11,
     createdAt: '2023-10-01',
   },
   {
@@ -236,7 +252,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 11,
+    sortOrder: 12,
     createdAt: '2021-10-01',
   },
   {
@@ -252,7 +268,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 12,
+    sortOrder: 13,
     createdAt: '2019-05-01',
   },
   {
@@ -268,7 +284,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 13,
+    sortOrder: 14,
     createdAt: '2017-08-01',
   },
 ]
