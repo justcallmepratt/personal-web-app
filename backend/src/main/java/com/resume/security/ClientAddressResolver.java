@@ -1,6 +1,7 @@
 package com.resume.security;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,23 +13,31 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Works out which client a request came from, for the rate limiters.
+ * Works out which client a request came from, for the rate limiters. In order:
  *
- * <p>The API sits behind Railway's proxy, which appends the address it saw to
- * {@code X-Forwarded-For}. Everything to the left of that entry is whatever the caller
- * sent, so it is never trusted: with {@code security.trusted-proxy-hops=N} the address
- * taken is the Nth entry from the right. The default, 1, is the entry the single proxy in
- * front of the API added. {@code 0} ignores the header and uses the socket address.
+ * <ol>
+ *   <li>The header named by {@code security.client-address-header} (default {@code X-Real-IP}),
+ *       when it appears once and holds exactly one valid IP literal. Railway's "Specs &amp;
+ *       Limits" page documents {@code X-Real-IP} as the header for the client's remote IP;
+ *       its edge sets it, so a caller's own copy should not survive. An empty property
+ *       disables this step.</li>
+ *   <li>{@code X-Forwarded-For}, the Nth entry from the right
+ *       ({@code security.trusted-proxy-hops}, default 1): the entry the last trusted proxy
+ *       appended. Entries further left are whatever the caller sent and are never trusted.
+ *       {@code 0} skips this step.</li>
+ *   <li>The socket address.</li>
+ * </ol>
  *
- * <p><b>Unverified:</b> how Railway populates {@code X-Forwarded-For} (append, or replace)
- * has not been checked against production. If it replaces the header, one entry is all
- * there is and the result is the same. If the API is ever reached by another path, such as
- * a CDN in front of Railway, raise the hop count to match, or every client will share the
- * CDN's address.
+ * <p><b>Unverified against production:</b> that Railway's edge really overwrites
+ * {@code X-Real-IP}, and how it fills {@code X-Forwarded-For} (public reports conflict:
+ * overwrite, append, or an extra Railway hop that would make the right-most entry shared by
+ * every client). Confirm before relying on the limits.
  *
- * <p>An entry that is not an IP address literal (or is over 45 characters) is not used:
- * the socket address is the fallback. IPv6 addresses are normalised so one client has one
- * key.
+ * <p>Requests relayed by the frontend or admin app are keyed on the Vercel egress address the
+ * API sees, not on the visitor.
+ *
+ * <p>A value that is not an IP literal (or is over 45 characters) is never used. IPv6
+ * addresses are normalised so one client has one key.
  */
 @Component
 public class ClientAddressResolver {
@@ -38,12 +47,31 @@ public class ClientAddressResolver {
     private static final Pattern IPV6_CHARS = Pattern.compile("[0-9A-Fa-f:.]+");
 
     private final int trustedProxyHops;
+    private final String clientAddressHeader;
 
-    public ClientAddressResolver(@Value("${security.trusted-proxy-hops:1}") int trustedProxyHops) {
+    @Autowired
+    public ClientAddressResolver(@Value("${security.trusted-proxy-hops:1}") int trustedProxyHops,
+                                 @Value("${security.client-address-header:X-Real-IP}") String clientAddressHeader) {
         this.trustedProxyHops = Math.max(0, trustedProxyHops);
+        this.clientAddressHeader = clientAddressHeader == null ? "" : clientAddressHeader.trim();
+    }
+
+    /** Without the dedicated header: forwarded-for logic only. */
+    public ClientAddressResolver(int trustedProxyHops) {
+        this(trustedProxyHops, "");
     }
 
     public String resolve(HttpServletRequest request) {
+        if (!clientAddressHeader.isEmpty()) {
+            Enumeration<String> values = request.getHeaders(clientAddressHeader);
+            if (values != null && values.hasMoreElements()) {
+                String only = values.nextElement();
+                if (!values.hasMoreElements()) {   // repeated headers are ignored
+                    String address = normalise(only == null ? null : only.trim());   // a list fails the IP check
+                    if (address != null) return address;
+                }
+            }
+        }
         if (trustedProxyHops > 0) {
             List<String> hops = forwardedEntries(request);
             if (hops.size() >= trustedProxyHops) {

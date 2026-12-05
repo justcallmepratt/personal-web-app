@@ -74,6 +74,27 @@ class ContactControllerTest {
     }
 
     @Test
+    void postContact_aForgedLeftmostForwardedForEntryCannotChooseTheKey_andXRealIpWins() throws Exception {
+        when(rateLimiter.isAllowed(anyString())).thenReturn(false);
+        String body = objectMapper.writeValueAsString(
+                new ContactRequest("Bob", "bob@example.com", "Hi", "Payload body text here"));
+
+        for (String forged : new String[] {"192.0.2.1", "192.0.2.2"}) {
+            mockMvc.perform(post("/api/contact")
+                            .header("X-Forwarded-For", forged + ", 198.51.100.4")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+            mockMvc.perform(post("/api/contact")
+                            .header("X-Real-IP", "203.0.113.7")
+                            .header("X-Forwarded-For", forged + ", 198.51.100.4")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+        }
+        verify(rateLimiter, org.mockito.Mockito.times(2)).isAllowed("198.51.100.4");
+        verify(rateLimiter, org.mockito.Mockito.times(2)).isAllowed("203.0.113.7");
+    }
+
+    @Test
     void postContact_withBlankName_returns400() throws Exception {
         String body = "{\"name\":\"\",\"email\":\"alice@example.com\",\"subject\":\"Hi\",\"body\":\"Payload\"}";
         mockMvc.perform(post("/api/contact")

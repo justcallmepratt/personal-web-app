@@ -54,12 +54,18 @@ request:
   max-body-bytes: ${MAX_REQUEST_BODY_BYTES:98304}
 
 security:
-  # How many reverse proxies sit in front of the API. The client address used by the rate
-  # limiters is the Nth entry from the RIGHT of X-Forwarded-For, the one the last trusted
-  # proxy appended; entries further left are whatever the caller sent and are never trusted.
-  # 1 = Railway's proxy only. 0 = ignore the header and use the socket address.
-  # UNVERIFIED: how Railway fills X-Forwarded-For has not been checked against production;
-  # confirm it before relying on this (docs/SECURITY_REVIEW.md, 2026-12-05 follow-up).
+  # Client address for the rate limiters, in order: this header when it holds exactly one valid
+  # IP (Railway documents X-Real-IP as its client-address header; its edge sets it, so a
+  # caller's copy should not survive), then X-Forwarded-For, then the socket address.
+  # Empty disables the header. Requests relayed by the frontend/admin apps show the Vercel
+  # egress address, not the visitor.
+  client-address-header: ${CLIENT_ADDRESS_HEADER:X-Real-IP}
+  # Fallback: how many reverse proxies sit in front of the API. The address taken from
+  # X-Forwarded-For is the Nth entry from the RIGHT, the one the last trusted proxy appended;
+  # entries further left are the caller's and are never trusted. 0 = skip X-Forwarded-For.
+  # UNVERIFIED against production: Railway's edge overwriting X-Real-IP, and how it fills
+  # X-Forwarded-For (reports conflict; an extra Railway hop would make the right-most entry
+  # shared by every client). See docs/SECURITY_REVIEW.md, 2026-12-05 follow-up.
   trusted-proxy-hops: ${TRUSTED_PROXY_HOPS:1}
 
 contact:

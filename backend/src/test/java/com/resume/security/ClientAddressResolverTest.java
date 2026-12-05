@@ -92,4 +92,55 @@ class ClientAddressResolverTest {
         assertThat(new ClientAddressResolver(-3).resolve(request("203.0.113.9", "198.51.100.1")))
                 .isEqualTo("203.0.113.9");
     }
+
+    private static MockHttpServletRequest withRealIp(String remote, String forwarded, String... realIp) {
+        MockHttpServletRequest req = request(remote, forwarded);
+        for (String value : realIp) req.addHeader("X-Real-IP", value);
+        return req;
+    }
+
+    private final ClientAddressResolver withHeader = new ClientAddressResolver(1, "X-Real-IP");
+
+    @Test
+    void xRealIpWinsOverAForgedForwardedFor() {
+        assertThat(withHeader.resolve(withRealIp("10.0.0.1", "192.0.2.9, 198.51.100.4", "203.0.113.7")))
+                .isEqualTo("203.0.113.7");
+    }
+
+    @Test
+    void anInvalidMultipleOrOverLongXRealIpFallsThroughToForwardedFor() {
+        for (String[] bad : new String[][] {{"not-an-ip"}, {"203.0.113.7, 198.51.100.1"}, {"1".repeat(60)},
+                {"203.0.113.7", "203.0.113.8"}, {""}}) {
+            assertThat(withHeader.resolve(withRealIp("10.0.0.1", "192.0.2.9, 198.51.100.4", bad)))
+                    .as(String.join("|", bad)).isEqualTo("198.51.100.4");
+        }
+    }
+
+    @Test
+    void withNoXRealIpTheForwardedForLogicApplies() {
+        assertThat(withHeader.resolve(request("10.0.0.1", "192.0.2.9, 198.51.100.4"))).isEqualTo("198.51.100.4");
+        assertThat(withHeader.resolve(request("10.0.0.1"))).isEqualTo("10.0.0.1");
+    }
+
+    @Test
+    void anEmptyHeaderNameDisablesXRealIp() {
+        ClientAddressResolver disabled = new ClientAddressResolver(1, "");
+
+        assertThat(disabled.resolve(withRealIp("10.0.0.1", "192.0.2.9, 198.51.100.4", "203.0.113.7")))
+                .isEqualTo("198.51.100.4");
+    }
+
+    @Test
+    void theHeaderNameIsConfigurable_andXRealIpIsNormalisedForIpv6() {
+        MockHttpServletRequest req = request("10.0.0.1", "192.0.2.9");
+        req.addHeader("CF-Connecting-IP", "2001:DB8::1");
+
+        assertThat(new ClientAddressResolver(1, "CF-Connecting-IP").resolve(req)).isEqualTo("2001:db8:0:0:0:0:0:1");
+    }
+
+    @Test
+    void xRealIpAloneIsEnoughEvenWithZeroHops() {
+        assertThat(new ClientAddressResolver(0, "X-Real-IP").resolve(withRealIp("10.0.0.1", "192.0.2.9", "203.0.113.7")))
+                .isEqualTo("203.0.113.7");
+    }
 }
