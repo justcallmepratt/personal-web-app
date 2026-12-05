@@ -464,11 +464,34 @@ tools/jobsync-importer/
    `SuggestionResponse` or the login answer changes, update `src/api.mjs` and its tests.
 6. Check before pushing: `npm test` in `tools/jobsync-importer`.
 
+## Tools — `tools/job-scout`
+
+A command-line tool the owner runs locally once a week, not deployed anywhere: it searches
+the careers sites of companies on the backend's reviewed allow-list, scores open developer
+postings against the resume, adds the best new ones to a local JobSync as New (it never
+applies or contacts anyone), then runs the importer above as a dry run. Guide:
+[tools/job-scout/README.md](../tools/job-scout/README.md).
+
+```
+tools/job-scout/
+├── bin/job-scout.mjs     → Entry point
+├── src/
+│   ├── sources.mjs, sources-config.mjs → The careers-site search APIs and which companies use them
+│   ├── score.mjs                       → Title, seniority and location filters and the 0-100 score
+│   └── jobsync.mjs                     → Reads and adds jobs in the local JobSync
+├── test/                 → node --test: scoring on synthetic postings
+├── weekly.sh, install.sh → The weekly run and its local scheduler setup
+└── README.md
+```
+
+No dependencies and no lockfile, so Dependabot has no entry for it (same as the importer).
+Check before pushing: `npm test` in `tools/job-scout`; CI runs it in the Job scout job.
+
 ## Workflows — `.github/workflows/`
 
 | File | Trigger | Does |
 |---|---|---|
-| `ci.yml` | push / PR to `main` | Backend compile, then `mvn verify` (tests including PostgreSQL via Testcontainers, JAR, JaCoCo gate); frontend, admin and kafka type check, lint, test, build; the JobSync importer's tests. No deploy. The backend, frontend and admin jobs are required to merge. |
+| `ci.yml` | push / PR to `main` | Backend compile, then `mvn verify` (tests including PostgreSQL via Testcontainers, JAR, JaCoCo gate); frontend, admin and kafka type check, lint, test, build; the JobSync importer's and job-scout's tests. No deploy. The backend, frontend and admin jobs are required to merge. |
 | `docker-build.yml` | push to `main`, manual | Builds and pushes backend and frontend images to GHCR |
 | `release.yml` | `v*.*.*` tag | JAR + versioned images + GitHub release |
 | `codeql.yml` | schedule / push | Code scanning |
