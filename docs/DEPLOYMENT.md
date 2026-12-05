@@ -296,8 +296,8 @@ scripts are written to be run again without effect.
   database it records `V1__baseline.sql` as applied and runs nothing, on an empty one it
   runs V1. Switching it on is the owner's step 3 in the plan; until then nothing records
   which scripts have run, so use the checks below.
-- All four scripts in the table below are applied: the three older ones were checked with
-  their queries on 2026-12-05, and `2026-12-05_revoke_api_roles.sql` was run that day.
+- All five scripts in the table below are applied: the other four were checked with
+  their queries on 2026-12-05 (the MinuteBoard one by a read-only count), and `2026-12-05_revoke_api_roles.sql` was run that day.
 
 | Script | What it does | Check (answer when applied) |
 |---|---|---|
@@ -305,6 +305,7 @@ scripts are written to be run again without effect.
 | `2026-11-21_market_research.sql` | Creates `market_research_runs`, `market_role_totals`, `market_skill_counts` and turns on RLS. Re-run it if an earlier version was applied: it brings that up to date (adds the per-role column and table) | `select count(*) from market_role_totals;` answers a number, not an error |
 | `2026-12-05_revoke_api_roles.sql` | Takes every privilege on `public` away from `anon` and `authenticated` (Supabase grants them all by default; RLS was the only barrier), revokes `EXECUTE` on `public` functions from `PUBLIC`, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is unaffected. Run as `postgres` | `select count(*) from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0` |
 | `2026-12-05_fintech_projects.sql` | Adds the two fintech projects to `projects` and shifts `sort_order`; refuses to run twice (one transaction) | `select title from projects where title in ('Ledger + Payments Core', 'Real-Time Fraud Scoring');` lists both |
+| `2026-12-05_minuteboard_to_planned.sql` | Data change, not a schema change: deletes the `MinuteBoard` row from `projects` (the idea moved to "In the works" in `frontend/src/content/index.ts`) and closes the gap in `sort_order`; refuses to run unless exactly one such row exists (one transaction). `supabase/init.sql` inserts no rows, so it never creates that row; on a new database run the script only if the `projects` rows you load still include `MinuteBoard` | `select count(*) from projects where title = 'MinuteBoard';` answers `0` |
 
 Nothing in the database records which scripts have run, so on any other database run the
 checks. On a **new or restored** database: load `init.sql`, then run the scripts that are newer than the dump, and run
