@@ -234,3 +234,4 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 ## 2026-12-05 follow-up
 
 - **Admin inbox `mailto:` injection:** a sender address like `a?bcc=x@evil.example` became a link that added a Bcc or prefilled body. `apps/admin/src/lib/mailto.ts` now links only strict addresses (percent-encoded) and shows anything else as plain text.
+- **Forced admin sign-out:** any page could link to `/admin/api/session/expired` and clear the owner's cookie. The route now clears it only when `Sec-Fetch-Site` is `same-origin`, `none` or absent; a cross-site request is redirected to the login page with the cookie untouched.
