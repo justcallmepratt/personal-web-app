@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -133,6 +135,26 @@ describe('HudFrame', () => {
     for (const el of Array.from(document.querySelectorAll('.hud-backdrop, .cursor-glow, .hud-corner, .hud-gauge'))) {
       expect(el).toHaveAttribute('aria-hidden', 'true')
     }
+  })
+
+  it('is a 32px strip with 12px text, and the three controls keep a 28px hit area', () => {
+    render(<HudFrame />)
+    const bar = screen.getByRole('complementary', { name: 'Display' })
+    expect(bar).toHaveClass('h-8', 'text-xs', 'print:hidden')
+    expect(bar.className).not.toMatch(/\bh-7\b|text-\[10px\]/)
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toHaveClass('min-h-7', 'px-2')
+    }
+  })
+
+  it('reserves the strip height on the body and keeps the brackets and scroll padding clear of it', () => {
+    const layout = readFileSync(path.resolve(__dirname, '../../../app/layout.tsx'), 'utf8')
+    const css = readFileSync(path.resolve(__dirname, '../../../app/globals.css'), 'utf8')
+    // 2rem strip + its 1px top border + the iOS home-indicator inset.
+    expect(layout).toContain('pb-[calc(2rem+1px+env(safe-area-inset-bottom))]')
+    expect(css).toMatch(/\.hud-corner-bl \{ bottom: 38px;/)
+    expect(css).toMatch(/\.hud-corner-br \{ bottom: 38px;/)
+    expect(css).toMatch(/scroll-padding-bottom:\s*48px/)
   })
 
   it('toggles FX off and on, and remembers the choice', async () => {
