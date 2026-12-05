@@ -48,11 +48,43 @@ jwt:
 cors:
   allowed-origins: ${CORS_ORIGIN:http://localhost:3000}
 
+request:
+  # Largest request body accepted on any request, in bytes. The default (96 KiB) admits the
+  # largest valid admin suggestion with every character escaped as a six-byte \uXXXX.
+  max-body-bytes: ${MAX_REQUEST_BODY_BYTES:98304}
+
+security:
+  # Client address for the rate limiters, in order: this header when it holds exactly one valid
+  # IP (Railway documents X-Real-IP as its client-address header; its edge sets it, so a
+  # caller's copy should not survive), then X-Forwarded-For, then the socket address.
+  # Empty disables the header. Requests relayed by the frontend/admin apps show the Vercel
+  # egress address, not the visitor.
+  client-address-header: ${CLIENT_ADDRESS_HEADER:X-Real-IP}
+  # Fallback: how many reverse proxies sit in front of the API. The address taken from
+  # X-Forwarded-For is the Nth entry from the RIGHT, the one the last trusted proxy appended;
+  # entries further left are the caller's and are never trusted. 0 = skip X-Forwarded-For.
+  # UNVERIFIED against production: Railway's edge overwriting X-Real-IP, and how it fills
+  # X-Forwarded-For (reports conflict; an extra Railway hop would make the right-most entry
+  # shared by every client). See docs/SECURITY_REVIEW.md, 2026-12-05 follow-up.
+  trusted-proxy-hops: ${TRUSTED_PROXY_HOPS:1}
+
 contact:
   notify-to: ${CONTACT_NOTIFY_TO:${MAIL_USER:}}
   rate-limit:
     max-submissions: ${CONTACT_RATE_LIMIT_MAX:3}
     window-seconds:  ${CONTACT_RATE_LIMIT_WINDOW:3600}
+    # Most client addresses remembered at once; when full, new addresses are refused.
+    max-tracked-addresses: ${CONTACT_RATE_LIMIT_MAX_ADDRESSES:10000}
+    # Most submissions accepted from all clients together within the window.
+    global-max-submissions: ${CONTACT_RATE_LIMIT_GLOBAL_MAX:30}
+  # GET /api/contact/validate-email: unauthenticated, does a DNS lookup.
+  validate-email-rate-limit:
+    max-requests: ${VALIDATE_EMAIL_RATE_LIMIT_MAX:30}
+    window-seconds: ${VALIDATE_EMAIL_RATE_LIMIT_WINDOW:60}
+    max-tracked-addresses: ${VALIDATE_EMAIL_RATE_LIMIT_MAX_ADDRESSES:10000}
+  email-validation:
+    # DNS lookups allowed at once; when all are busy a request skips the MX check (fails open).
+    max-concurrent-lookups: ${EMAIL_VALIDATION_MAX_CONCURRENT_LOOKUPS:8}
 
 admin:
   # Failed sign-ins allowed per client address, and in total, within the window.
@@ -60,6 +92,8 @@ admin:
     max-attempts: ${ADMIN_LOGIN_MAX_ATTEMPTS:5}
     max-attempts-overall: ${ADMIN_LOGIN_MAX_ATTEMPTS_OVERALL:30}
     window-seconds: ${ADMIN_LOGIN_WINDOW_SECONDS:900}
+    # Most client addresses remembered at once; when full, new addresses are refused.
+    max-tracked-clients: ${ADMIN_LOGIN_MAX_TRACKED_CLIENTS:10000}
   username: ${ADMIN_USERNAME:admin}
   password-hash: ${ADMIN_PASSWORD_HASH:}
 

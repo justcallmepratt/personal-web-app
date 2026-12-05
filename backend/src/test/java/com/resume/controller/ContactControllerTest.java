@@ -3,15 +3,18 @@ package com.resume.controller;
 import tools.jackson.databind.ObjectMapper;
 import com.resume.dto.ContactRequest;
 import com.resume.model.Message;
+import com.resume.security.ClientAddressResolver;
 import com.resume.security.JwtFilter;
 import com.resume.security.JwtUtil;
 import com.resume.service.ContactService;
+import com.resume.service.EmailValidationRateLimiter;
 import com.resume.service.EmailValidationService;
 import com.resume.service.RateLimitService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ContactController.class)
+@Import(ClientAddressResolver.class)
 @AutoConfigureMockMvc(addFilters = false)
 class ContactControllerTest {
 
@@ -33,6 +37,7 @@ class ContactControllerTest {
     @MockitoBean ContactService         contactService;
     @MockitoBean EmailValidationService emailValidator;
     @MockitoBean RateLimitService       rateLimiter;
+    @MockitoBean EmailValidationRateLimiter validationLimiter;
     @MockitoBean JwtUtil                jwtUtil;
     @MockitoBean JwtFilter              jwtFilter;
 
@@ -51,6 +56,42 @@ class ContactControllerTest {
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    void postContact_keysTheRateLimitOnTheProxyAddedAddress_notOnWhatTheCallerSent() throws Exception {
+        when(rateLimiter.isAllowed(anyString())).thenReturn(false);
+        String body = objectMapper.writeValueAsString(
+                new ContactRequest("Bob", "bob@example.com", "Hi", "Payload body text here"));
+
+        for (String forged : new String[] {"192.0.2.1", "192.0.2.2", "<script>"}) {
+            mockMvc.perform(post("/api/contact")
+                            .header("X-Forwarded-For", forged + ", 203.0.113.7")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+        }
+        verify(rateLimiter, org.mockito.Mockito.times(3)).isAllowed("203.0.113.7");
+    }
+
+    @Test
+    void postContact_aForgedLeftmostForwardedForEntryCannotChooseTheKey_andXRealIpWins() throws Exception {
+        when(rateLimiter.isAllowed(anyString())).thenReturn(false);
+        String body = objectMapper.writeValueAsString(
+                new ContactRequest("Bob", "bob@example.com", "Hi", "Payload body text here"));
+
+        for (String forged : new String[] {"192.0.2.1", "192.0.2.2"}) {
+            mockMvc.perform(post("/api/contact")
+                            .header("X-Forwarded-For", forged + ", 198.51.100.4")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+            mockMvc.perform(post("/api/contact")
+                            .header("X-Real-IP", "203.0.113.7")
+                            .header("X-Forwarded-For", forged + ", 198.51.100.4")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+        }
+        verify(rateLimiter, org.mockito.Mockito.times(2)).isAllowed("198.51.100.4");
+        verify(rateLimiter, org.mockito.Mockito.times(2)).isAllowed("203.0.113.7");
     }
 
     @Test
@@ -110,6 +151,7 @@ class ContactControllerTest {
 
     @Test
     void validateEmail_validDomain_returns200() throws Exception {
+        when(validationLimiter.isAllowed(anyString())).thenReturn(true);
         when(emailValidator.validate("user@gmail.com"))
                 .thenReturn(EmailValidationService.ValidationResult.ok());
         mockMvc.perform(get("/api/contact/validate-email").param("email", "user@gmail.com"))
@@ -118,7 +160,20 @@ class ContactControllerTest {
     }
 
     @Test
+    void validateEmail_rateLimited_returns429WithoutLookingUpTheDomain() throws Exception {
+        when(validationLimiter.isAllowed("203.0.113.7")).thenReturn(false);
+
+        mockMvc.perform(get("/api/contact/validate-email").param("email", "user@gmail.com")
+                        .header("X-Forwarded-For", "192.0.2.1, 203.0.113.7"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.success").value(false));
+
+        org.mockito.Mockito.verifyNoInteractions(emailValidator);
+    }
+
+    @Test
     void validateEmail_disposableDomain_returns422() throws Exception {
+        when(validationLimiter.isAllowed(anyString())).thenReturn(true);
         when(emailValidator.validate("u@mailinator.com"))
                 .thenReturn(EmailValidationService.ValidationResult.reject("Disposable not accepted."));
         mockMvc.perform(get("/api/contact/validate-email").param("email", "u@mailinator.com"))

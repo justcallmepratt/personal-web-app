@@ -44,10 +44,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ex.getStatusCode()).headers(ex.getHeaders()).body(new ApiResponse(false, reason));
     }
 
-    /** A malformed JSON body or a path variable of the wrong type is the caller's mistake. */
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    /** A path variable of the wrong type is the caller's mistake. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse> handleBadInput() {
         return ResponseEntity.badRequest().body(new ApiResponse(false, "Invalid request"));
+    }
+
+    /**
+     * A malformed JSON body is the caller's mistake (400). A body that went past the size
+     * limit while it was being read (see RequestSizeLimitFilter) is a 413.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        if (RequestTooLargeException.isCauseOf(ex)) {
+            return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(new ApiResponse(false, "Payload Too Large"));
+        }
+        return handleBadInput();
     }
 
     @ExceptionHandler(Exception.class)

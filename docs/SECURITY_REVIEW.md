@@ -18,15 +18,15 @@ Status key: **Fixed** means fixed in the PR that added this file, with tests. **
 | # | Severity | Finding | Status |
 |---|----------|---------|--------|
 | 1 | High | `GET /api/contact/validate-email` let anyone send DNS queries to a host and port they chose (SSRF) | Fixed |
-| 2 | Medium | Admin sign-in limiter: the per-client key is forgeable, and the shared bucket can lock out the owner | Owner + Open |
-| 3 | Medium | Contact rate limit trusts the forwarded client address, and limiter memory never shrank | Memory: Fixed; rest: Owner + Open |
+| 2 | Medium | Admin sign-in limiter: the per-client key is forgeable, and the shared bucket can lock out the owner | Key: Fixed (see #2); lockout lever: Owner + Open |
+| 3 | Medium | Contact rate limit trusts the forwarded client address, and limiter memory never shrank | Fixed in code; Railway header behaviour unverified; relay secret: Owner + Open |
 | 4 | Medium | No Content-Security-Policy on any app | Owner |
 | 5 | Medium | Swagger UI and the OpenAPI spec are public | Owner |
 | 6 | Low | A line break in the contact subject reached `setSubject` on the API's mail path | Fixed |
 | 7 | Low | The API sent no HSTS or Referrer-Policy | Fixed |
 | 8 | Low | Unknown paths and bad input returned 500, and unexpected exceptions were never logged | Fixed |
 | 9 | Low | `docker-compose.yml` fell back to a sample JWT secret and a published admin password hash | Fixed |
-| 10 | Low | Body-size limits on `/api/contact` and `/api/kafka/produce` only check `Content-Length` | Open |
+| 10 | Low | Body-size limits on `/api/contact` and `/api/kafka/produce` only check `Content-Length` | API: Fixed; Next.js routes: Open |
 | 11 | Low | JWT hardening: 24 h tokens, no revocation, a username timing difference | Open |
 | 12 | Low | CORS origin list isn't trimmed, and `allowedHeaders=*` is broader than needed | Open |
 | 13 | Info | Old secrets and stale variables | Owner |
@@ -56,7 +56,9 @@ The 3-second timeout shows the API tried to reach `192.0.2.1:53`. `192.0.2.1` is
 - Tests: `EmailValidationEdgeCaseTest` (`rejects_domains_that_are_not_plain_hostnames`, `accepts_plain_hostnames`).
 - After deploy, the second command above returns 422 at once.
 
-## 2. Admin sign-in limiter (Medium) — Owner + Open
+## 2. Admin sign-in limiter (Medium) — Key fixed; lockout lever Owner + Open
+
+**Update 2026-12-05:** `AdminController` and `ContactController` now share `ClientAddressResolver`, which takes the client address from `X-Real-IP` (`CLIENT_ADDRESS_HEADER`; Railway documents it as its client-address header and its edge sets it), falling back to the right-most `X-Forwarded-For` entry (`security.trusted-proxy-hops`, default 1), then the socket address; never the first `X-Forwarded-For` entry. A forged first entry no longer changes the key. **Still open:** the admin app does not forward the visitor's address, so all `/admin` sign-ins still share the address of the Vercel egress and the lockout lever below remains; the relay secret is the fix. See the follow-up section for what the code assumes about Railway.
 
 **What:**
 - `AdminController.clientAddress` keys the limiter on the first `X-Forwarded-For` entry, which the caller controls.
@@ -73,7 +75,9 @@ The 3-second timeout shows the API tried to reach `192.0.2.1:53`. `192.0.2.1` is
 
 With real per-client buckets, the overall cap can be raised so that it stops being a lockout lever.
 
-## 3. Contact rate limit and limiter memory (Medium)
+## 3. Contact rate limit and limiter memory (Medium) — Fixed in code; Railway behaviour unverified
+
+**Update 2026-12-05:** same resolver as #2, so the 3-per-hour limit keys on an address the caller should not be able to choose (`X-Real-IP` set by Railway's edge, per its docs and forum reports, not verified against production). Both limiter maps are now capped (10,000 keys, then new keys are refused with one WARN) and the contact form has an overall cap (30 accepted per window). **Caveat:** the `frontend` relay sends the visitor's address in `X-Forwarded-For` and Railway's proxy adds the relay's own address after it, so the API now sees the Vercel egress address, not the visitor. The per-visitor limit therefore lives only in the relay, and the API's 3-per-hour applies per egress address. See the follow-up section.
 
 **What:**
 - `ContactController.extractIp` also trusts the first `X-Forwarded-For` entry, so the 3-per-hour limit is only as strong as that header.
@@ -84,7 +88,7 @@ With real per-client buckets, the overall cap can be raised so that it stops bei
 - Both limiters now sweep expired entries once they track 1,000 addresses.
 - Tests: `RateLimitEdgeCaseTest.sweepsExpiredAddressesSoTheMapStaysBounded` and `LoginRateLimiterTest.forgetsClientsWhoseFailuresHaveExpired`.
 
-**Open:** trust the forwarded address only with the relay secret from #2.
+**Open:** trust the forwarded address only with the relay secret from #2, which would restore a per-visitor key at the API.
 
 ## 4. No Content-Security-Policy (Medium) — Owner
 
@@ -179,7 +183,9 @@ curl -s $A/actuator/env         # 500
 
 **Fix:** both now use `${VAR:?…}`, so compose refuses to start without them. README updated. This doesn't affect production, which runs on Railway.
 
-## 10. Body-size checks trust `Content-Length` (Low) — Open
+## 10. Body-size checks trust `Content-Length` (Low) — API fixed; Next.js routes open
+
+**Update 2026-12-05:** the Spring API had no limit at all (a 15 MB JSON body was parsed before validation). `RequestSizeLimitFilter` (applied to every request, not by path) now answers 413 for a declared `Content-Length` over 96 KiB and counts bytes while reading, so a chunked body is cut off too; `LoginRequest` fields have `@Size`. **Still open:** the `frontend` contact route and both `kafka/produce` routes below.
 
 **What:** `frontend/src/app/api/contact/route.ts` and both `kafka/produce` routes reject large bodies by header only. A chunked request skips that check before `request.json()`.
 
@@ -244,3 +250,11 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 - **Contact form email pattern (frontend SMTP path):** accepted `?`, `&`, `=`, `#`, `%` and double quotes. `frontend/src/lib/contact.ts` now rejects them with the existing "Invalid email format." error. The backend validator is tracked separately.
 - **Database: `anon` and `authenticated` held ALL privileges on every `public` table** (Supabase's default grants), so row level security was the only barrier, including for `messages`. Fixed in `supabase/migrations/2026-12-05_revoke_api_roles.sql` and `init.sql`: revoke on tables, sequences and routines, and no default grants for new objects. Applied to the live database on 2026-12-05: table grants went from 112 to 0 and neither role can execute a function in `public`; the default privileges of `supabase_admin` are unchanged, because `postgres` is not a member of that role. It also revokes `EXECUTE` on routines in `public` from `PUBLIC` (PostgreSQL's default grant, which `anon` and `authenticated` inherit); a function added later needs its own `REVOKE EXECUTE ... FROM PUBLIC`, and `PostgresPersistenceTest` checks it. Not covered: the `kafka_demo` schema, and default privileges of `supabase_admin` when the migration is not run as a member of that role.
 - **Database: unused `uuid-ossp` extension created by `init.sql`.** Nothing calls `uuid_generate_*`, so the `CREATE EXTENSION` was removed from `init.sql` and the Flyway baseline. Supabase's own copy in the `extensions` schema is left alone.
+- **Test profile in the JAR:** `application-test.yml` (sample JWT secret and admin hash) sat in `src/main/resources`, so it shipped in the production JAR. Moved to `src/test/resources`; `TestProfileNotPackagedTest` guards it. The `test` profile is only used by tests and by CI's `SPRING_PROFILES_ACTIVE: test` on `mvn verify`; no Dockerfile, Makefile or deploy path uses it.
+- **Forgeable limiter key (#2, #3):** both limiters used the first `X-Forwarded-For` entry, which a direct caller picks, so every request could get a fresh key. Now one shared `ClientAddressResolver` uses, in order: `X-Real-IP` (`CLIENT_ADDRESS_HEADER`) when it holds exactly one valid IP; else the right-most `X-Forwarded-For` entry (`TRUSTED_PROXY_HOPS`, default 1); else the socket address. Values must be IP literals of at most 45 characters. **Not verified:** that Railway's edge overwrites `X-Real-IP`, and how it fills `X-Forwarded-For` (reports conflict, and an extra Railway hop would make the right-most entry shared by all clients); check with a request log before relying on the limits. Requests relayed by the frontend are keyed on the Vercel egress address, not the visitor.
+- **Unbounded limiter maps:** the contact limiter tracks at most 10,000 addresses and the login limiter 10,000 clients; when full after sweeping, new keys are refused and one WARN is logged without the key.
+- **Contact flood from many addresses:** added an overall cap, `CONTACT_RATE_LIMIT_GLOBAL_MAX` (default 30 accepted per window).
+- **Login limiter race (#2):** `isBlocked` ran before bcrypt and `recordFailure` after, so a parallel burst all passed the check. `LoginRateLimiter.tryReserve` now checks and counts in one step before the password is verified; a correct password releases its slot. `AdminLoginConcurrencyTest` fires 50 parallel attempts and sees at most the cap (5) reach `matches`.
+- **`validate-email` had no limit:** an unauthenticated DNS lookup per request. Now limited to 30 a minute per client (`VALIDATE_EMAIL_RATE_LIMIT_MAX`, 429 beyond that), and at most 8 lookups run at once (`EMAIL_VALIDATION_MAX_CONCURRENT_LOOKUPS`); when all are busy the MX check is skipped and the endpoint gives its usual fail-open answer. The same bound applies to the MX check on `POST /api/contact`, which is already rate-limited. The 3 s lookup timeout is unchanged.
+- **No request-body limit on the API (#10):** a 15 MB JSON body was fully parsed before validation. `RequestSizeLimitFilter` (before Spring Security) returns 413 in the API's JSON shape for a declared length over `MAX_REQUEST_BODY_BYTES` (default 98,304 = 96 KiB) and counts bytes as they are read, which also stops chunked bodies. 96 KiB admits the largest valid suggestion (50 items of 255 characters, all written as `\uXXXX`, is about 80 KB; `RequestSizeLimitIntegrationTest` computes it). `LoginRequest` now has `@Size` limits (100 and 256).
+- **Default-open routes:** `SecurityConfig` ended in `anyRequest().permitAll()`, so any new controller was public until someone remembered a matcher. It now ends in `denyAll()` with every public route listed (public reads and HEAD, `POST /api/contact`, `POST /api/admin/auth/login`, `/actuator/health` and `/info`, `/error`, springdoc, OPTIONS). `SecurityRoutesTest` enumerates the request mappings and fails on any that is neither under `/api/admin/` nor in its allowlist. Behaviour change: an unknown path or wrong method now answers 403 to anonymous callers (it was 404 or 405, a Spring 404 body still shows behind a token); `/actuator` itself (the link index) is now 403.
