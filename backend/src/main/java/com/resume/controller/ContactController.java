@@ -4,6 +4,7 @@ import com.resume.dto.ApiResponse;
 import com.resume.dto.ContactRequest;
 import com.resume.security.ClientAddressResolver;
 import com.resume.service.ContactService;
+import com.resume.service.EmailValidationRateLimiter;
 import com.resume.service.EmailValidationService;
 import com.resume.service.RateLimitService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,24 +20,34 @@ public class ContactController {
     private final ContactService          svc;
     private final EmailValidationService  emailValidator;
     private final RateLimitService        rateLimiter;
+    private final EmailValidationRateLimiter validationLimiter;
     private final ClientAddressResolver   clients;
 
     public ContactController(ContactService svc,
                              EmailValidationService emailValidator,
                              RateLimitService rateLimiter,
+                             EmailValidationRateLimiter validationLimiter,
                              ClientAddressResolver clients) {
         this.svc            = svc;
         this.emailValidator = emailValidator;
         this.rateLimiter    = rateLimiter;
+        this.validationLimiter = validationLimiter;
         this.clients        = clients;
     }
 
     /**
      * Validate an email address before submission.
      * Called client-side on blur so the user gets immediate feedback.
+     * Unauthenticated and backed by a DNS lookup, so it is limited per client address
+     * (see EmailValidationRateLimiter) and the lookups themselves are bounded
+     * (see EmailValidationService).
      */
     @GetMapping("/validate-email")
-    public ResponseEntity<ApiResponse> validateEmail(@RequestParam String email) {
+    public ResponseEntity<ApiResponse> validateEmail(@RequestParam String email, HttpServletRequest httpReq) {
+        if (!validationLimiter.isAllowed(clients.resolve(httpReq))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(new ApiResponse(false, "Too many requests. Please slow down."));
+        }
         EmailValidationService.ValidationResult result = emailValidator.validate(email);
         if (!result.valid()) {
             return ResponseEntity.unprocessableEntity()

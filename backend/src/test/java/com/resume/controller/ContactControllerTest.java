@@ -7,6 +7,7 @@ import com.resume.security.ClientAddressResolver;
 import com.resume.security.JwtFilter;
 import com.resume.security.JwtUtil;
 import com.resume.service.ContactService;
+import com.resume.service.EmailValidationRateLimiter;
 import com.resume.service.EmailValidationService;
 import com.resume.service.RateLimitService;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,7 @@ class ContactControllerTest {
     @MockitoBean ContactService         contactService;
     @MockitoBean EmailValidationService emailValidator;
     @MockitoBean RateLimitService       rateLimiter;
+    @MockitoBean EmailValidationRateLimiter validationLimiter;
     @MockitoBean JwtUtil                jwtUtil;
     @MockitoBean JwtFilter              jwtFilter;
 
@@ -128,6 +130,7 @@ class ContactControllerTest {
 
     @Test
     void validateEmail_validDomain_returns200() throws Exception {
+        when(validationLimiter.isAllowed(anyString())).thenReturn(true);
         when(emailValidator.validate("user@gmail.com"))
                 .thenReturn(EmailValidationService.ValidationResult.ok());
         mockMvc.perform(get("/api/contact/validate-email").param("email", "user@gmail.com"))
@@ -136,7 +139,20 @@ class ContactControllerTest {
     }
 
     @Test
+    void validateEmail_rateLimited_returns429WithoutLookingUpTheDomain() throws Exception {
+        when(validationLimiter.isAllowed("203.0.113.7")).thenReturn(false);
+
+        mockMvc.perform(get("/api/contact/validate-email").param("email", "user@gmail.com")
+                        .header("X-Forwarded-For", "192.0.2.1, 203.0.113.7"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.success").value(false));
+
+        org.mockito.Mockito.verifyNoInteractions(emailValidator);
+    }
+
+    @Test
     void validateEmail_disposableDomain_returns422() throws Exception {
+        when(validationLimiter.isAllowed(anyString())).thenReturn(true);
         when(emailValidator.validate("u@mailinator.com"))
                 .thenReturn(EmailValidationService.ValidationResult.reject("Disposable not accepted."));
         mockMvc.perform(get("/api/contact/validate-email").param("email", "u@mailinator.com"))

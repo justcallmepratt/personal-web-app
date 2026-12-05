@@ -66,6 +66,14 @@ contact:
     max-tracked-addresses: ${CONTACT_RATE_LIMIT_MAX_ADDRESSES:10000}
     # Most submissions accepted from all clients together within the window.
     global-max-submissions: ${CONTACT_RATE_LIMIT_GLOBAL_MAX:30}
+  # GET /api/contact/validate-email: unauthenticated, does a DNS lookup.
+  validate-email-rate-limit:
+    max-requests: ${VALIDATE_EMAIL_RATE_LIMIT_MAX:30}
+    window-seconds: ${VALIDATE_EMAIL_RATE_LIMIT_WINDOW:60}
+    max-tracked-addresses: ${VALIDATE_EMAIL_RATE_LIMIT_MAX_ADDRESSES:10000}
+  email-validation:
+    # DNS lookups allowed at once; when all are busy a request skips the MX check (fails open).
+    max-concurrent-lookups: ${EMAIL_VALIDATION_MAX_CONCURRENT_LOOKUPS:8}
 
 admin:
   # Failed sign-ins allowed per client address, and in total, within the window.
