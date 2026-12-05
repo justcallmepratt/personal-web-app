@@ -101,7 +101,9 @@ describe('resume from the repo content', () => {
   })
 
   it('prints a demo on this site as a full address', () => {
-    const kafka = section(data, 'projects')?.entries.find((e) => e.title.startsWith('Kafka'))
+    // Kafka is not featured on the resume, so build from it alone.
+    const kafkaOnly = buildResume({ ...empty, projects: projects.filter((p) => p.title.startsWith('Kafka')) })
+    const kafka = section(kafkaOnly, 'projects')?.entries.find((e) => e.title.startsWith('Kafka'))
     expect(kafka?.links.map((l) => l.display)).toEqual([
       'github.com/justcallmepratt/Kafka-Producer-Consumer-Demo',
       'justcallmepratt.dev/projects/kafka',

@@ -78,6 +78,23 @@ export const projects: Project[] = [
     createdAt: '2026-05-02',
   },
   {
+    id: 13,
+    title: 'Ledger + Payments Core',
+    description:
+      'A double-entry ledger and payments API: exact integer money, idempotent transfers, authorise-and-capture, and a Kafka change feed. The live demo runs on a fictional company\'s books.',
+    longDescription:
+      'Follows TigerBeetle\'s accounting model on PostgreSQL: four balance counters per account, client-chosen ids as idempotency keys, two-phase and linked transfers, and append-only history enforced by the database. A transactional outbox publishes every transfer to Kafka, and a reconciliation job proves the books balance.',
+    tags: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL', 'Fintech'],
+    stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Kafka', 'Flyway'],
+    // Hosted from its own repo and Vercel project, not on this site.
+    demoUrl: 'https://ledger-core-demo.vercel.app',
+    repoUrl: 'https://github.com/justcallmepratt/ledger-demo',
+    imageUrl: '',
+    featured: true,
+    sortOrder: 2,
+    createdAt: '2026-11-26',
+  },
+  {
     id: 2,
     title: 'Kafka Producer & Consumer Demo',
     description:
@@ -90,7 +107,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/Kafka-Producer-Consumer-Demo',
     imageUrl: '',
     featured: true,
-    sortOrder: 2,
+    sortOrder: 3,
     createdAt: '2026-02-08',
   },
   {
@@ -106,8 +123,24 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: true,
-    sortOrder: 3,
+    sortOrder: 4,
     createdAt: '2023-02-01',
+  },
+  {
+    id: 14,
+    title: 'Real-Time Fraud Scoring',
+    description:
+      'Scores synthetic card transactions on Kafka with velocity, impossible-travel and amount-spike rules, written in Rust. In progress: sprint 1 has the service shell, CI and containers in place.',
+    longDescription:
+      'The windows, state stores and exactly-once processing are built in Rust rather than borrowed from Kafka Streams, with a target of scoring within 500 ms at p95 and alerts on a live analyst console. Synthetic data only.',
+    tags: ['Rust', 'Kafka', 'Fintech'],
+    stack: ['Rust', 'Kafka', 'Schema Registry', 'PostgreSQL', 'Docker'],
+    demoUrl: '',
+    repoUrl: 'https://github.com/justcallmepratt/fraud-scoring',
+    imageUrl: '',
+    featured: false,
+    sortOrder: 5,
+    createdAt: '2026-12-05',
   },
   {
     id: 9,
@@ -123,7 +156,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/Athllinkmvp-DEMO',
     imageUrl: '',
     featured: false,
-    sortOrder: 4,
+    sortOrder: 6,
     createdAt: '2026-05-01',
   },
   {
@@ -139,7 +172,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/deal-watch',
     imageUrl: '',
     featured: false,
-    sortOrder: 5,
+    sortOrder: 7,
     createdAt: '2026-11-01',
   },
   {
@@ -155,7 +188,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/gmail-label-sorter',
     imageUrl: '',
     featured: false,
-    sortOrder: 6,
+    sortOrder: 8,
     createdAt: '2026-10-01',
   },
   {
@@ -171,7 +204,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/stream-deck-neo-kit',
     imageUrl: '',
     featured: false,
-    sortOrder: 7,
+    sortOrder: 9,
     createdAt: '2026-11-24',
   },
   {
@@ -187,7 +220,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 8,
+    sortOrder: 10,
     createdAt: '2023-09-01',
   },
   {
@@ -203,7 +236,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 9,
+    sortOrder: 11,
     createdAt: '2023-10-01',
   },
   {
@@ -219,7 +252,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 10,
+    sortOrder: 12,
     createdAt: '2021-10-01',
   },
   {
@@ -235,7 +268,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 11,
+    sortOrder: 13,
     createdAt: '2019-05-01',
   },
   {
@@ -251,7 +284,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 12,
+    sortOrder: 14,
     createdAt: '2017-08-01',
   },
 ]
@@ -279,6 +312,61 @@ export const plannedProjects: PlannedProject[] = [
     id: 7,
     name: 'TV Cleanup',
     goal: 'Debloating a Google TV with the open-source CleanYourTV tool: no ads or telemetry, a plain launcher, and a one-command restore.',
+  },
+  {
+    id: 8,
+    name: 'Budgeting / Spend Aggregator',
+    goal: 'Linking sandbox bank accounts through Plaid, categorising spending, and tracking budgets and trends.',
+  },
+  {
+    id: 9,
+    name: 'ISO 20022 / FedNow Gateway',
+    goal: 'Translating instant-payment messages to and from the ISO 20022 standard, with schema validation and a status timeline.',
+  },
+  {
+    id: 10,
+    name: 'Order-Matching Engine',
+    goal: 'A low-latency limit order book and matching engine in Java, with a trading simulator and benchmarks.',
+  },
+  {
+    id: 11,
+    name: 'AI Statement Analyzer',
+    goal: 'Reading bank statements and receipts with an LLM into validated, structured transactions, with injection-safe prompts and a cost cap.',
+  },
+  {
+    id: 12,
+    name: 'Deal Analyzer',
+    goal: 'Underwriting real-estate and laundromat deals: cash flow, DSCR and a printable deal summary.',
+  },
+  {
+    id: 13,
+    name: 'Unified Finance GraphQL API',
+    goal: 'One GraphQL API in front of the ledger, fraud and budgeting services, with live subscriptions.',
+  },
+  {
+    id: 14,
+    name: 'Federated Portfolio Tracker',
+    goal: 'A portfolio tracker split into federated GraphQL subgraphs behind one router, with market data.',
+  },
+  {
+    id: 15,
+    name: 'Quant Backtesting Lab',
+    goal: 'Backtesting trading strategies in Python on free market data, with reproducible runs and a dashboard.',
+  },
+  {
+    id: 16,
+    name: 'ML Fraud Model Service',
+    goal: 'Replacing the fraud rules with a trained model served from Python, with drift checks and a model card.',
+  },
+  {
+    id: 17,
+    name: 'SEC Filings Analyzer',
+    goal: 'Comparing companies\' risk-factor sections year over year from SEC EDGAR filings, with every claim quoted from the source.',
+  },
+  {
+    id: 18,
+    name: 'AI Investment Council',
+    goal: 'Bull and bear LLM agents debating a stock before a judge, evaluated against a single-agent baseline. Research tool, not financial advice.',
   },
 ]
 

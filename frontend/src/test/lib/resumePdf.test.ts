@@ -67,7 +67,7 @@ describe('resume PDF from the site content', () => {
   it('contains the content of each section', () => {
     for (const expected of [
       'Backend Software Developer at Raymond James', 'Tampa, FL', 'Jul 2024 – Present',
-      "Bachelor's in Computer Science", 'Business Management', 'Kafka Producer & Consumer Demo',
+      "Bachelor's in Computer Science", 'Business Management', 'Ledger + Payments Core',
       'Microsoft Technology Associate', 'Mentor new post-college associates joining the team',
     ]) {
       expect(text).toContain(expected)

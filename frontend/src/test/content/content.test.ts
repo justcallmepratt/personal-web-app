@@ -30,8 +30,8 @@ describe('site content', () => {
     expect(profile.socials).toEqual({ linkedin: 'https://linkedin.com/in/prathamsachan' })
   })
 
-  // The one off-site demo: Athlink is deployed from its own repo (Athllinkmvp-DEMO).
-  const OFF_SITE_DEMOS = ['https://athllinkmvp-demo.vercel.app/']
+  // Off-site demos, each deployed from its own repo: Athlink (Athllinkmvp-DEMO) and Ledger (ledger-demo).
+  const OFF_SITE_DEMOS = ['https://athllinkmvp-demo.vercel.app/', 'https://ledger-core-demo.vercel.app']
 
   it('links projects only to the owner\'s GitHub, to pages of this site or to a listed off-site demo', () => {
     for (const p of projects) {
