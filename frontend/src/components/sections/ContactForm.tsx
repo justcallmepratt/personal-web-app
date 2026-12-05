@@ -9,7 +9,10 @@ import { publicContactEmail } from '@/lib/contactEmail'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-export default function ContactForm() {
+/** A page of the owner's own, offered when the form cannot be used (no script). */
+export type ContactFallbackLink = { label: string; href: string }
+
+export default function ContactForm({ fallbackLink }: { fallbackLink?: ContactFallbackLink }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [subject, setSubject] = useState('')
@@ -39,7 +42,31 @@ export default function ContactForm() {
   }
 
   return (
-    <HUDChrome accent="teal" title="secure_channel.tx">
+    <>
+    {/* The form sends through a script, so without one it is replaced by a note
+        (a <noscript> is parsed as markup only when scripting is off). */}
+    <noscript>
+      <HUDChrome accent="teal" title="secure_channel.tx">
+        <p className="text-cp-text/80 font-[var(--font-mono)] text-sm">
+          The contact form needs JavaScript to send a message.{' '}
+          {directEmail ? (
+            'Use the email link below instead.'
+          ) : fallbackLink ? (
+            <>
+              Message me on{' '}
+              <a href={fallbackLink.href} target="_blank" rel="noreferrer" className="text-cp-yellow underline">
+                {fallbackLink.label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>{' '}
+              instead.
+            </>
+          ) : (
+            'Turn JavaScript on and reload this page to use it.'
+          )}
+        </p>
+      </HUDChrome>
+    </noscript>
+    <HUDChrome accent="teal" title="secure_channel.tx" className="noscript:hidden">
       <form onSubmit={onSubmit} className="space-y-4" aria-busy={status === 'sending'}>
         <div className="grid md:grid-cols-2 gap-4">
           <TerminalInput label="Handle" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -81,5 +108,6 @@ export default function ContactForm() {
         </div>
       </form>
     </HUDChrome>
+    </>
   )
 }

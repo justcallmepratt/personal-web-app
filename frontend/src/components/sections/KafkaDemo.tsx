@@ -191,7 +191,17 @@ export default function KafkaDemo({ configured }: { configured: boolean }) {
         </ol>
       </HUDChrome>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      {/* Producing and consuming run in the browser, so without a script the
+          two panels are replaced by a note (<noscript> is markup only then). */}
+      {configured && (
+      <noscript>
+        <p className="text-cp-yellow font-[var(--font-mono)] text-sm">
+          {'// The live demo needs JavaScript to send and read records. The code is in the repo below. //'}
+        </p>
+      </noscript>
+      )}
+
+      <div className="noscript:hidden grid lg:grid-cols-2 gap-6">
         <HUDChrome accent="teal" title="producer.tx">
           <form onSubmit={onSubmit} className="space-y-4">
             <TerminalInput
