@@ -274,8 +274,9 @@ describe('JournalNav roving tabindex', () => {
     const nav = screen.getByRole('navigation', { name: 'Things' })
     const hint = nav.querySelector('#journal-hint-item')!
     expect(hint).toHaveTextContent('↑ ↓ browse · Enter open')
-    expect(hint).toHaveTextContent('Up and down arrows browse the entries. Enter opens one.')
-    expect(links()[0]).toHaveAccessibleDescription('Up and down arrows browse the entries. Enter opens one.')
+    expect(hint).toHaveTextContent('In focus mode, up and down arrows move between entries. Enter opens one.')
+    expect(hint.querySelector('.sr-only')!.className).toContain('normal-case')
+    expect(links()[0]).toHaveAccessibleDescription('In focus mode, up and down arrows move between entries. Enter opens one.')
     expect(links()[1]).not.toHaveAttribute('aria-describedby')
     expect(links()[1]).toHaveAccessibleDescription('')
   })
@@ -284,7 +285,7 @@ describe('JournalNav roving tabindex', () => {
     render(journal)
     const hint = screen.getByRole('navigation', { name: 'Things' }).querySelector('#journal-hint-item')!
     expect(hint.className).toContain('invisible')
-    expect(hint.className).toContain('group-focus-within:visible')
+    expect(hint.className).toContain('group-has-[:focus-visible]:visible')
   })
 
   it('stops describing the link once the arrow keys are in use', async () => {

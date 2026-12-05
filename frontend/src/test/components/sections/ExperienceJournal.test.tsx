@@ -161,7 +161,9 @@ describe('ExperienceJournal', () => {
 
     it('is one Tab stop (roving tabindex): only the selected link is tabbable', () => {
       render(<ExperienceJournal items={items} />)
-      expect(links().filter((a) => a.tabIndex === 0)).toEqual(current())
+      const stops = links().filter((a) => a.tabIndex === 0)
+      expect(stops).toHaveLength(1)
+      expect(stops).toEqual(current())
     })
   })
 

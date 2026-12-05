@@ -45,8 +45,8 @@ interface Props {
 export default function JournalNav({ items, selected, label, param = 'entry' }: Props) {
   const list = useRef<HTMLUListElement>(null)
   // The link that has focus while focus is inside the list (null outside), and
-  // whether it got there by arrow key (the hint is then already known).
-  const [inside, setInside] = useState<{ id: string; arrowed: boolean } | null>(null)
+  // whether the hint should stay unspoken (it got there by arrow key, or by mouse click).
+  const [inside, setInside] = useState<{ id: string; quiet: boolean } | null>(null)
   const stop = items.some((it) => it.id === inside?.id) ? inside!.id : selected
   const hintId = `journal-hint-${param}`
 
@@ -65,14 +65,17 @@ export default function JournalNav({ items, selected, label, param = 'entry' }: 
     if (to < 0 || to === at) return
     e.preventDefault()
     // Set before focusing: the focus handler keeps the flag.
-    setInside({ id: links[to].dataset.entry ?? '', arrowed: true })
+    setInside({ id: links[to].dataset.entry ?? '', quiet: true })
     links[to].focus()
   }
 
   function onFocus(e: FocusEvent<HTMLElement>) {
     const id = (e.target as HTMLElement).closest<HTMLElement>('a[data-entry]')?.dataset.entry
     if (id === undefined) return
-    setInside((cur) => (cur?.id === id ? cur : { id, arrowed: false }))
+    // A mouse click is not keyboard focus: no hint for it. Without :focus-visible support, assume keyboard.
+    let keyboard = true
+    try { keyboard = (e.target as HTMLElement).matches(':focus-visible') } catch { /* unsupported */ }
+    setInside((cur) => (cur?.id === id ? cur : { id, quiet: !keyboard }))
   }
 
   function onBlur(e: FocusEvent<HTMLElement>) {
@@ -98,13 +101,13 @@ export default function JournalNav({ items, selected, label, param = 'entry' }: 
       onBlur={onBlur}
       className="group hidden journal:block print:hidden"
     >
-      {/* Above the list, so it is in view whatever the list's length. Shown while focus is inside it (visibility keeps the space, so nothing shifts). Spoken once: only the Tab stop points at it, and not after arrow keys. */}
+      {/* Above the list, so it is in view when focus enters the list from the top; arrowing down a long list can scroll it away. Shown only for keyboard focus inside the list (visibility keeps the space, so nothing shifts). Spoken once: only the Tab stop points at it, and not after arrow keys or a click. */}
       <p
         id={hintId}
-        className="invisible group-focus-within:visible mb-3 px-3 text-[11px] uppercase tracking-[0.2em] font-[var(--font-mono)] text-cp-muted"
+        className="invisible group-has-[:focus-visible]:visible mb-3 px-3 text-[11px] uppercase tracking-[0.2em] font-[var(--font-mono)] text-cp-muted"
       >
         <span aria-hidden="true">↑ ↓ browse · Enter open</span>
-        <span className="sr-only">Up and down arrows browse the entries. Enter opens one.</span>
+        <span className="sr-only normal-case tracking-normal">In focus mode, up and down arrows move between entries. Enter opens one.</span>
       </p>
       <ul ref={list} className="space-y-2">
         {items.map((it) => {
@@ -118,7 +121,7 @@ export default function JournalNav({ items, selected, label, param = 'entry' }: 
                 prefetch={false}
                 data-entry={it.id}
                 tabIndex={tabStop ? 0 : -1}
-                aria-describedby={tabStop && !inside?.arrowed ? hintId : undefined}
+                aria-describedby={tabStop && !inside?.quiet ? hintId : undefined}
                 onClick={(e) => onClick(e, it.href)}
                 aria-current={on ? 'true' : undefined}
                 className={[
