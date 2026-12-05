@@ -118,19 +118,18 @@ is no `docs/architecture.md`.
 
 ## Key decisions
 
-No decision records exist in this repository (there is no `docs/decisions/`). These
-decisions are documented where they were made:
+The full list, with context, consequences and sources, is in
+[docs/decisions/](docs/decisions/README.md).
 
 - **The site survives an API outage by falling back to repo content.** Pages render from
-  `frontend/src/content/index.ts` when the API is unreachable, slow or erroring. See
-  [DEPLOYMENT.md, Where things stand](docs/DEPLOYMENT.md#where-things-stand).
+  `frontend/src/content/index.ts` when the API is unreachable, slow or erroring.
+  [ADR-0001](docs/decisions/0001-fall-back-to-repo-content-when-the-api-is-down.md)
 - **Apps share one domain through Vercel microfrontends, with `frontend` as the default
-  application.** `/admin` is served by a separate project. See
-  [DEPLOYMENT.md, Microfrontends](docs/DEPLOYMENT.md#microfrontends-kafka-and-admin).
+  application.** `/admin` is served by a separate project.
+  [ADR-0002](docs/decisions/0002-serve-apps-on-one-domain-with-vercel-microfrontends.md)
 - **Vercel and Railway build from source on every push to `main`, instead of the
-  baseline kit's build-once, promote-by-digest pipeline.** The trade-off is recorded in
-  [CI_CD.md, The pipeline here](docs/CI_CD.md#the-pipeline-here) and the practices
-  review (P9).
+  baseline kit's build-once, promote-by-digest pipeline.**
+  [ADR-0003](docs/decisions/0003-build-from-source-on-push-instead-of-promoting-an-artifact.md)
 
 ## Tech stack
 

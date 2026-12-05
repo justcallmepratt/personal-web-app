@@ -15,6 +15,7 @@ Which document answers which question, and everything still open across the revi
 | [tools/job-scout/README.md](../tools/job-scout/README.md) | The weekly job search that feeds the importer | owner |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Hosting, configuration, schema scripts and checks, GitHub setup, outstanding work | owner |
 | [CODEBASE_STRUCTURE.md](CODEBASE_STRUCTURE.md) | What is in each app, file by file | agent, owner |
+| [decisions/](decisions/README.md) | Architecture decision records: why the repository is built the way it is, with context, consequences and sources | owner, agent |
 | [MIGRATIONS_PLAN.md](MIGRATIONS_PLAN.md) | Plan to move schema changes onto Flyway (practices review P6) | owner, agent |
 | [JOBSYNC_IMPORTER.md](JOBSYNC_IMPORTER.md) | Importer guide, limits and research | owner |
 | [RESUME_GUIDE.md](RESUME_GUIDE.md) | How the generated resume should read to ATS and recruiters | owner |
@@ -37,6 +38,7 @@ Edit the owner; link to it from elsewhere instead of copying.
 - **Deployment and operations:** [DEPLOYMENT.md](DEPLOYMENT.md). The pipeline itself: [CI_CD.md](CI_CD.md).
 - **Required checks and branch protection:** [CI_CD.md](CI_CD.md#branch-protection-repository-settings).
 - **Repository layout:** [CODEBASE_STRUCTURE.md](CODEBASE_STRUCTURE.md).
+- **Decisions and their rationale:** [decisions/](decisions/README.md). Deployment facts stay in [DEPLOYMENT.md](DEPLOYMENT.md); a record links to them instead of copying.
 - **Security findings:** [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
 - **Database schema changes:** [MIGRATIONS_PLAN.md](MIGRATIONS_PLAN.md) for the process. Until Flyway is on, [DEPLOYMENT.md](DEPLOYMENT.md#schema-and-migrations) holds the scripts, their checks and the run steps.
 
