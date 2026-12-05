@@ -1,5 +1,5 @@
 # ── build stage ──────────────────────────────────────────────────────────────
-FROM maven:3.9.9-amazoncorretto-21 AS build
+FROM maven:3.9-amazoncorretto-25 AS build
 WORKDIR /app
 
 # Layer dependency downloads separately for better cache reuse
