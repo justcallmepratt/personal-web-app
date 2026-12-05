@@ -89,7 +89,7 @@ setting or action outside the repo, "code" means a change in the repo.
 | [Deployment](DEPLOYMENT.md#outstanding-work) | 3 | Item | Set `MAIL_USER`, `MAIL_PASS` and the Vercel mail variables | owner |
 | [Deployment](DEPLOYMENT.md#outstanding-work) | 4 | Item | Attach `api.justcallmepratt.dev`, update `BACKEND_URL` and `CORS_ORIGIN` | owner |
 | [Deployment](DEPLOYMENT.md#outstanding-work) | 5 | Item | Check the Supabase `projects` row for stale API text; `SeedRunner` placeholder persona | owner (row), code |
-| [Deployment](DEPLOYMENT.md#outstanding-work) | 6 | Item | Security follow-ups listed in Notion (Swagger, CSP, contact limit, two CodeQL alerts) | owner |
+| [Deployment](DEPLOYMENT.md#outstanding-work) | 6 | Item | Security follow-ups: see Security #3, #4, #5; the two CodeQL alerts to dismiss are listed only in Notion | owner |
 | [Deployment](DEPLOYMENT.md#outstanding-work) | 7 | Item | Product work: Web Analytics, weekly market research, monorepo move, optional `kafka` project | owner |
 
 Items in [HUD_REVIEW_2026-12.md](HUD_REVIEW_2026-12.md) are not tabled. "Note" rows are open follow-ups the review judged small or acceptable; they stay listed until the source says otherwise.

@@ -73,10 +73,11 @@ that describe production are checks: this repository cannot show the live state.
    `justcallmepratt.dev` may still say the API is "built and tested in CI but not deployed
    yet" (the content file in the repo is already correct); check the live site and edit
    the row if so. `SeedRunner.java` is also still stale (see above).
-6. **Security follow-ups** (Swagger behind GitHub sign-in, Content-Security-Policy,
-   contact rate limit, two CodeQL alerts to dismiss) are under "Security follow-ups" in
-   the [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8) in Notion
-   and in [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+6. **Security follow-ups** are tracked in [SECURITY_REVIEW.md](SECURITY_REVIEW.md) and the
+   open-items table in [README.md](README.md#open-items) (Swagger #5, Content-Security-Policy
+   #4, contact rate limit #3). Only the two CodeQL alerts to dismiss are not in the repo:
+   they are listed under "Security follow-ups" in the
+   [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8) in Notion.
 7. **Product work, not operations:** Vercel Web Analytics (decided, not
    added); turning on the weekly market research (built, off:
    [steps](#turn-on-market-research)); the monorepo move (later);
@@ -203,9 +204,8 @@ holds the Kafka demo services), created from this GitHub repository with root di
   (60 s), restart on failure up to 3 times. It answers 200 at
   `https://personal-web-app-api-production.up.railway.app/actuator/health`.
 - **Database:** the existing Supabase project, through the **session pooler** (port 5432),
-  not the direct `db.<ref>.supabase.co` host, which is IPv6-only on the free plan. The
-  schema comes from [`supabase/init.sql`](../supabase/init.sql) plus the dated scripts in
-  `supabase/migrations/` ([Schema and migrations](#schema-and-migrations)).
+  not the direct `db.<ref>.supabase.co` host, which is IPv6-only on the free plan. How the
+  schema gets there: [Schema and migrations](#schema-and-migrations).
 - **The database variables are references** to the same variables on the Railway service
   `kafka-demo-api`, not copies. Changing or removing them there changes this service
   too.
@@ -315,28 +315,25 @@ startup with a schema-validation error naming the table (`content_suggestions`,
 `market_research_runs`). Run the script, then redeploy the service from the Railway
 dashboard; do not rely on the health check keeping the old deployment serving.
 
-## Content suggestions: run the migration before merging
+## Content suggestions
 
-The suggest-and-approve feature (merged in #86) stores its queue in `content_suggestions`
-([script and check](#schema-and-migrations)). After it is applied, `/actuator/health`
-answers 200 and `/admin/suggestions` opens.
+The suggest-and-approve feature (merged in #86) stores its queue in `content_suggestions`;
+the script and its check are in [Schema and migrations](#schema-and-migrations), and run
+before the pull request that needs them merges. With the table in place `/actuator/health`
+answers 200 and `/admin/suggestions` opens. What a suggestion is, how accept and reject
+work, and what stays unchanged (the `frontend/src/content/index.ts` fallback): [CODEBASE_STRUCTURE.md](CODEBASE_STRUCTURE.md#content-suggestions-suggest-and-approve).
 
-- A suggestion changes nothing until it is accepted at `/admin/suggestions`. Accepting
-  writes the one field to the database; the public site shows it at its next hourly
-  re-render (so within the hour), with no deploy.
-- `frontend/src/content/index.ts`, the fallback the site uses when the API is down, is
-  **not** updated by accepting a suggestion. Update it by hand to match, or the fallback
-  drifts from the database.
 - Rolling back: reverting the code is safe with the table left in place. To undo one
   accepted change, make and accept a suggestion that puts the old value back (the
   history view shows what it was).
 
-## Market research: run the migration before merging
+## Market research
 
 The weekly market research (merged in #86) needs `content_suggestions` and its own three
-tables (above). With the tables in place the API starts with the job **off**, and the log
-says so once at startup: `Market research is disabled: MARKET_RESEARCH_ENABLED is not true`.
-Reverting the code is safe with the tables left in place.
+tables ([Schema and migrations](#schema-and-migrations)). With the tables in place the API
+starts with the job **off**. Reverting the code is safe with the tables left in place. How
+the job works (roles, schedule, what is stored, when it suggests):
+[CODEBASE_STRUCTURE.md](CODEBASE_STRUCTURE.md#market-research-weekly-suggestions-only).
 
 ### Turn on market research
 
@@ -352,7 +349,8 @@ repository, and none should ever be.
 2. **Set three variables:** `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and
    `MARKET_RESEARCH_ENABLED=true`. Railway redeploys. The startup log now says
    `Market research is enabled: schedule '0 0 6 * * MON' (UTC)`. With any of the three
-   missing the job stays off and the log says which.
+   missing the job stays off and the log says so once, for example
+   `Market research is disabled: MARKET_RESEARCH_ENABLED is not true`.
 3. **Keep the service always on.** The schedule lives inside the API process, so
    Railway's serverless / app-sleeping option must stay off for this service
    (section 2.4 of the [Research notes](https://app.notion.com/p/4225bf59b8cc813c91bdcc6d5fca7af4) in Notion).
@@ -384,28 +382,14 @@ summaries and suggestions stay.
 
 ### What it does, and the limits of the data
 
-- **Two target roles** (yours, 2026-11-21): software developer and forward deployed
-  engineer, both in financial services at the allow-listed companies. The title variants
-  that count for each are a reviewed list in the repository (below).
-- **Once a week** it asks Adzuna, company by company and role by role, for recent
-  listings at the companies on the allow-list, keeps the ones whose employer name matches
-  that company and whose title is one of a role's variants, and counts how many mention
-  each skill in the dictionary. The title decides the role, and a listing counts for one
-  role only ("Forward Deployed Software Engineer" is a forward deployed engineer). It
-  stores **counts only, per role** (role, skill, listings that mentioned it, listings of
-  that role examined, week): no listing text, id or link is stored or logged.
-- **Then it proposes.** Each role is judged on its own listings. For a skill that is
-  common in a role's listings that week and is not on the profile, in any experience
-  entry or in any project, it creates one pending suggestion to add that skill's name to
-  the profile's tech stack. The reason states the evidence, **says which role's listings
-  it came from** ("mentioned in 10 of 12 forward deployed engineer listings"; a skill
-  common in both roles names both), and asks you to accept only if you have that
-  experience. It never edits anything itself, never
-  touches experience or project text, and never words a claim about you.
-- **Safe to run twice, and failures.** One summary per week (weeks start on Monday, UTC);
-  a manual call with `?force=true` fetches again and replaces that week. Two runs never
-  overlap. A failed run stores no counts and leaves earlier summaries as they were;
-  nothing retries it until the next scheduled run or a manual call. Each case is in
+- **How it works** (target roles, the weekly run, the counts it stores, what a suggestion
+  can be and when it is made) is in
+  [CODEBASE_STRUCTURE.md](CODEBASE_STRUCTURE.md#market-research-weekly-suggestions-only).
+  The title variants and companies that count are the reviewed data files
+  [below](#the-target-roles-the-allow-list-and-the-skills-dictionary).
+- **Failures and reruns.** A manual call with `?force=true` fetches again and replaces that
+  week. A failed run stores no counts and leaves earlier summaries as they were; nothing
+  retries it until the next scheduled run or a manual call. Each case is in
   [Edge cases](#edge-cases-and-what-happens).
 - **Accepting one suggestion supersedes the others still pending** for the tech stack
   (the suggestions queue does that for any field: they were made against the old list).
@@ -631,10 +615,8 @@ a demo change is made in `frontend`.
 
 ## GitHub setup
 
-- **Branch protection on `main`:** the CI jobs `Backend — Java 21 / Maven`,
-  `Frontend — Node 22 / pnpm` and `Admin — Node 22 / pnpm` must pass before merging.
-  `Kafka — Node 22 / pnpm` also runs on every PR but is not required. No review is
-  required and admins can bypass.
+- **Branch protection on `main`:** which checks are required and the other settings are in
+  [CI_CD.md](CI_CD.md#branch-protection-repository-settings).
 - **Dependabot** (`.github/dependabot.yml`): weekly, and it waits 7 days (`cooldown`) before
   it proposes a new release; security updates ignore the cooldown. npm apps (`frontend`,
   `apps/admin`, `apps/kafka`) get one grouped PR for all minor and patch bumps; majors
@@ -648,8 +630,9 @@ a demo change is made in `frontend`.
   production-like dependency type decide. GitHub Actions, Docker and devcontainer
   updates, major bumps and production minor bumps are not merged: the workflow comments
   with the reason (and adds the `major-update` label for majors) and a person merges.
-  Because `main` deploys to production, the required checks are the only gate on an
-  auto-merged update. Kafka, Baseline and CodeQL are not required checks.
+  Because `main` deploys to production, the
+  [required checks](CI_CD.md#branch-protection-repository-settings) are the only gate on an
+  auto-merged update.
 - **Workflow supply chain:** every `uses:` in `.github/workflows/` is pinned to a full
   commit SHA with the release tag in a comment; Dependabot updates both. `release.yml`
   runs read-only except the jobs that push images or create the release.
@@ -668,12 +651,13 @@ a demo change is made in `frontend`.
 cd frontend
 pnpm install
 pnpm dev          # http://localhost:3000, content from src/content
-pnpm test && pnpm lint && pnpm exec tsc --noEmit && pnpm build
 ```
+
+The checks to run before a pull request are in [AGENTS.md](../AGENTS.md#checks).
 
 `apps/admin` (`BACKEND_URL=http://localhost:8080 pnpm dev`, port 3001, `/admin`) and
 `apps/kafka` (`KAFKA_DEMO_URL=http://localhost:<port> pnpm dev`, port 3002, `/kafka`) use
-the same commands. Full stack: `docker compose up --build` (Postgres + API + frontend
+the same `pnpm install` and `pnpm dev`. Full stack: `docker compose up --build` (Postgres + API + frontend
 reading from the API). Running the API outside Docker on an Apple Silicon Mac needs an
 arm64 JDK 21; the Corretto 21 in `backend/run-dev.sh` is x86_64 and fails with "Bad CPU
 type in executable".
