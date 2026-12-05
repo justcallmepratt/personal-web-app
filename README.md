@@ -140,7 +140,7 @@ Versions are from the manifests (`frontend/package.json`, `apps/*/package.json`,
 |---|---|---|
 | Java | 21 (LTS; Amazon Corretto in `backend/Dockerfile`) | Backend runtime |
 | Spring Boot | 4.2.0 | API framework; Spring Data JPA with Hibernate for persistence |
-| PostgreSQL on Supabase | 15 in local compose and tests | Managed database; the API connects through the session pooler |
+| PostgreSQL on Supabase | 17 in production and in the tests | Managed database; the API connects through the session pooler |
 | jjwt | 0.13.0 | Admin JWTs |
 | springdoc-openapi | 3.2.1 | Swagger UI and OpenAPI spec |
 | Next.js (App Router) | 16.4.6 | The three apps |
