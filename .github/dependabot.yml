@@ -134,6 +134,23 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # Runtimes stay on LTS lines (AGENTS.md, Dependencies). Java 21 and Node 22
+    # are LTS; Java 27 and Node 25 are not. Moving to the next LTS (Java 25,
+    # Node 24) is a deliberate manual edit of the Dockerfile, CI and docs, so
+    # Dependabot never proposes a major bump of a runtime image.
+    ignore:
+      - dependency-name: amazoncorretto
+        update-types: ["version-update:semver-major"]
+      # The Maven tag carries the JDK in its suffix (3.9.9-amazoncorretto-21).
+      # Dependabot reads the number before the suffix as the version, so a PR
+      # that jumps the JDK to 27 shows up as maven 3.9 -> 3.10 (a minor bump),
+      # and a major-only rule would not stop it. Skip minor and major bumps of
+      # the image; Maven 3.10 is a deliberate upgrade anyway. Patch bumps are
+      # still proposed: check the JDK in the suffix before merging one.
+      - dependency-name: maven
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
     groups:
       security:
         applies-to: security-updates
@@ -146,6 +163,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # Node stays on an LTS line (22 today); Node 25 is not LTS. Moving to
+    # Node 24 is a deliberate manual edit of the Dockerfile and the
+    # `node-version` entries in the CI workflows, which Dependabot does not
+    # touch. Minor and patch bumps of node:22-alpine are still proposed.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     groups:
       security:
         applies-to: security-updates
