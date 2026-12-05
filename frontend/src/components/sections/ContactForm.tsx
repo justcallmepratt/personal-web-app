@@ -39,7 +39,17 @@ export default function ContactForm() {
   }
 
   return (
-    <HUDChrome accent="teal" title="secure_channel.tx">
+    <>
+    {/* The form sends through a script, so without one it is replaced by a note
+        (a <noscript> is parsed as markup only when scripting is off). */}
+    <noscript>
+      <HUDChrome accent="teal" title="secure_channel.tx">
+        <p role="status" className="text-cp-text/80 font-[var(--font-mono)] text-sm">
+          The contact form needs JavaScript to send a message.
+        </p>
+      </HUDChrome>
+    </noscript>
+    <HUDChrome accent="teal" title="secure_channel.tx" className="noscript:hidden">
       <form onSubmit={onSubmit} className="space-y-4" aria-busy={status === 'sending'}>
         <div className="grid md:grid-cols-2 gap-4">
           <TerminalInput label="Handle" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -81,5 +91,6 @@ export default function ContactForm() {
         </div>
       </form>
     </HUDChrome>
+    </>
   )
 }
