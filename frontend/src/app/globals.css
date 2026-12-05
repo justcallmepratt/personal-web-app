@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* The journal pages (projects, experience) show one entry beside a list only
+   on a screen with room and a script to switch entries. Without scripting, and
+   on paper, every entry stays in the page as a stack. `journal:` is that
+   condition (64rem is Tailwind's lg). It is screen-only on purpose: utilities
+   from a plain min-width variant are emitted after `print:` ones, so on a wide
+   page they would win over `print:block` and `print:hidden` when printing. */
+@custom-variant journal (@media screen and (min-width: 64rem) and (scripting: enabled));
+
 @theme {
   /* Contrast on #000 / cp-panel / HUD panel #111318 (WCAG AA text needs 4.5:1).
      cp-red is the text-safe neon red: 5.78 / 5.43 / 5.11. The original deep

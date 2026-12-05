@@ -10,14 +10,10 @@ export const metadata = pageMetadata({
   path: '/experience',
 })
 
-// Reading searchParams makes this page render per request. The content fetch is
-// still cached (see api.ts), and it is what lets a plain link, with no JS, pick the entry.
-export default async function ExperiencePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}) {
-  const { entry } = await searchParams
+// Static (revalidated hourly, see api.ts): it must not read searchParams. The
+// journal picks the `?entry=` role in the browser, and every role is in the
+// HTML, so it reads in full without JavaScript.
+export default async function ExperiencePage() {
   const items = await api.getExperience().catch(() => [])
   return (
     <section className="max-w-6xl mx-auto px-4 py-10 md:py-16">
@@ -25,7 +21,7 @@ export default async function ExperiencePage({
       {items.length === 0 ? (
         <SystemNotice className="text-center">{'// No log entries //'}</SystemNotice>
       ) : (
-        <ExperienceJournal items={items} selected={entry} />
+        <ExperienceJournal items={items} />
       )}
     </section>
   )

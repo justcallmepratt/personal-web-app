@@ -1,8 +1,16 @@
 import { render, screen, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import ExperienceJournal from '@/components/sections/ExperienceJournal'
+import ExperiencePage from '@/app/experience/page'
 import type { Experience } from '@/lib/types'
+
+// The journal reads ?entry= with useSearchParams; these tests set what it sees.
+const query = vi.hoisted(() => ({ params: new URLSearchParams() }))
+vi.mock('next/navigation', () => ({ useSearchParams: () => query.params }))
+const at = (entry?: string) => { query.params = new URLSearchParams(entry === undefined ? '' : { entry }) }
+beforeEach(() => at())
 
 const job = (id: number, company: string, role: string, extra: Partial<Experience> = {}): Experience => ({
   id, company, role, location: 'Remote', startDate: '2022-01-01', endDate: '2023-01-01', current: false,
@@ -36,12 +44,12 @@ describe('ExperienceJournal', () => {
   })
 
   it('selects the entry named by ?entry=', () => {
-    render(<ExperienceJournal items={items} selected="globex-backend-engineer" />)
+    at('globex-backend-engineer'); render(<ExperienceJournal items={items} />)
     expect(current()).toEqual([links()[1]])
   })
 
   it('falls back to the first entry for an unknown value', () => {
-    render(<ExperienceJournal items={items} selected="nope" />)
+    at('nope'); render(<ExperienceJournal items={items} />)
     expect(current()).toEqual([links()[0]])
   })
 
@@ -53,13 +61,14 @@ describe('ExperienceJournal', () => {
   })
 
   it('marks exactly one link current, with aria-current="true"', () => {
-    render(<ExperienceJournal items={items} selected="initech-intern" />)
+    at('initech-intern'); render(<ExperienceJournal items={items} />)
     expect(current()).toHaveLength(1)
     expect(current()[0]).toHaveAttribute('aria-current', 'true')
   })
 
   it('keeps every entry in the output, none removed', () => {
-    const { container } = render(<ExperienceJournal items={items} selected="globex-backend-engineer" />)
+    at('globex-backend-engineer')
+    const { container } = render(<ExperienceJournal items={items} />)
     for (const e of items) {
       expect(container).toHaveTextContent(e.description)
       expect(container).toHaveTextContent(e.highlights[0])
@@ -69,18 +78,19 @@ describe('ExperienceJournal', () => {
   })
 
   it('hides non-selected detail on wide screens only, and keeps it for print', () => {
-    const { container } = render(<ExperienceJournal items={items} selected="globex-backend-engineer" />)
+    at('globex-backend-engineer')
+    const { container } = render(<ExperienceJournal items={items} />)
     const panels = [...container.querySelectorAll('article')]
-    const hidden = panels.filter((p) => p.className.includes('lg:hidden'))
+    const hidden = panels.filter((p) => p.className.includes('journal:hidden'))
     expect(hidden).toHaveLength(2)
     expect(hidden.every((p) => p.className.includes('print:block'))).toBe(true)
-    expect(panels[1].className).not.toContain('lg:hidden')
+    expect(panels[1].className).not.toContain('journal:hidden')
     expect(nav().className).toContain('hidden')
     expect(nav().className).toContain('print:hidden')
   })
 
   it('shows the selected entry as an article named by its h2 title', () => {
-    render(<ExperienceJournal items={items} selected="globex-backend-engineer" />)
+    at('globex-backend-engineer'); render(<ExperienceJournal items={items} />)
     const region = screen.getByRole('article', { name: 'Backend Engineer' })
     expect(within(region).getByRole('heading', { level: 2, name: 'Backend Engineer' })).toBeInTheDocument()
     expect(region).toHaveTextContent('About Globex.')
@@ -157,9 +167,25 @@ describe('ExperienceJournal', () => {
 
   it('keeps duplicate titles distinct', () => {
     const dupes = [job(5, 'Acme', 'Engineer'), job(6, 'Acme', 'Engineer')]
-    render(<ExperienceJournal items={dupes} selected="acme-engineer-6" />)
+    at('acme-engineer-6'); render(<ExperienceJournal items={dupes} />)
     const hrefs = links().map((a) => a.getAttribute('href'))
     expect(new Set(hrefs).size).toBe(2)
     expect(current()).toEqual([links()[1]])
+  })
+})
+
+describe('ExperienceJournal static markup (what a visitor without JavaScript gets)', () => {
+  it('has every role in full in the server-rendered HTML', () => {
+    at('initech-intern')
+    const html = renderToString(<ExperienceJournal items={items} />).replace(/<!-- -->/g, '')
+    for (const e of items) {
+      expect(html).toContain(`About ${e.company}.`)
+      expect(html).toContain(`Did ${e.company} things`)
+    }
+    expect((html.match(/<article/g) ?? []).length).toBe(3)
+  })
+
+  it('comes from a page that takes no searchParams, so the route stays static', () => {
+    expect(ExperiencePage.length).toBe(0)
   })
 })

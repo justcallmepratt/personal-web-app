@@ -1,19 +1,17 @@
-import JournalLayout, { journalHeadingId, type JournalEntry } from '@/components/ui/JournalLayout'
+import JournalLayout, { type JournalEntry } from '@/components/ui/JournalLayout'
 import NeonCard from '@/components/ui/NeonCard'
-import { journalSlugs, resolveEntry } from '@/lib/journal'
+import { journalHeadingId, journalSlugs } from '@/lib/journal'
 import type { Project } from '@/lib/types'
 
 const PARAM = 'entry'
 
 /**
  * The projects page as a journal: a list of projects with the selected
- * project's panel beside it from lg up, and every panel stacked below that and
- * on paper. `selected` is the raw `?entry=` value. The home page keeps using
- * ProjectsGrid.
+ * project's panel beside it where there is room and scripting, and every panel
+ * stacked otherwise and on paper. The selection comes from `?entry=` in the
+ * browser (see JournalLayout). The home page keeps using ProjectsGrid.
  */
-export default function ProjectsJournal({
-  projects, selected,
-}: { projects: Project[]; selected?: string | string[] }) {
+export default function ProjectsJournal({ projects }: { projects: Project[] }) {
   const slugs = journalSlugs(projects)
   const entries: JournalEntry[] = projects.map((p, i) => ({
     id: slugs[i],
@@ -29,7 +27,6 @@ export default function ProjectsJournal({
   return (
     <JournalLayout
       entries={entries}
-      selected={resolveEntry(slugs, selected)}
       basePath="/projects"
       param={PARAM}
       navLabel="Project entries"

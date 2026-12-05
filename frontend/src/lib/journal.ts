@@ -33,3 +33,6 @@ export function resolveEntry(slugs: string[], param: string | string[] | undefin
   const wanted = Array.isArray(param) ? param[0] : param
   return wanted !== undefined && slugs.includes(wanted) ? wanted : (slugs[0] ?? '')
 }
+
+/** The id a journal panel's heading must have, so the panel can be labelled by it. */
+export const journalHeadingId = (param: string, id: string) => `${param}-${id}-title`

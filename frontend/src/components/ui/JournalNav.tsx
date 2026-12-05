@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, type KeyboardEvent } from 'react'
+import { useRef, type KeyboardEvent, type MouseEvent } from 'react'
 
 export interface JournalNavItem {
   id: string
@@ -21,15 +21,21 @@ interface Props {
   items: JournalNavItem[]
   selected: string
   label: string
+  /** Query parameter that names the entry. */
+  param?: string
 }
 
 /**
- * The list half of a journal: real links, one per entry. Arrow keys, Home and
- * End move focus between them as an enhancement; the links stay in the tab
- * order and Enter still follows them. Links keep their DOM nodes across
- * navigations, so focus stays on the one that was activated.
+ * The list half of a journal: real links, one per entry. A plain click only
+ * pushes the new URL onto the history, changing only the entry parameter (the
+ * page is static, so there is nothing to fetch, and the links are not
+ * prefetched; Next syncs the push with `useSearchParams`). Modified clicks fall
+ * through to the browser. Arrow keys, Home and End move focus between the
+ * links as an enhancement; they stay in the tab order and Enter still follows
+ * them. Links keep their DOM nodes, so focus stays on the one that was activated.
+ * Shown only where the journal is two-pane (`journal:`), which needs scripting.
  */
-export default function JournalNav({ items, selected, label }: Props) {
+export default function JournalNav({ items, selected, label, param = 'entry' }: Props) {
   const list = useRef<HTMLUListElement>(null)
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
@@ -49,9 +55,19 @@ export default function JournalNav({ items, selected, label }: Props) {
     links[to].focus()
   }
 
+  function onClick(e: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    // Change only the entry parameter: other query parameters and the hash stay.
+    const target = new URL(href, window.location.href)
+    const next = new URL(window.location.href)
+    next.searchParams.set(param, target.searchParams.get(param) ?? '')
+    if (next.href !== window.location.href) window.history.pushState(null, '', next)
+  }
+
   return (
-    // Hidden below lg (everything is stacked there) and on paper.
-    <nav aria-label={label} onKeyDown={onKeyDown} className="hidden lg:block print:hidden">
+    // Hidden unless the journal is two-pane (everything is stacked otherwise) and on paper.
+    <nav aria-label={label} onKeyDown={onKeyDown} className="hidden journal:block print:hidden">
       <ul ref={list} className="space-y-2">
         {items.map((it) => {
           const on = it.id === selected
@@ -60,7 +76,8 @@ export default function JournalNav({ items, selected, label }: Props) {
             <li key={it.id}>
               <Link
                 href={it.href}
-                scroll={false}
+                prefetch={false}
+                onClick={(e) => onClick(e, it.href)}
                 aria-current={on ? 'true' : undefined}
                 className={[
                   'flex gap-2 border-l-2 px-3 py-2 hover:bg-cp-border/40',

@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import ProjectsJournal from '@/components/sections/ProjectsJournal'
 import ProjectsGrid from '@/components/sections/ProjectsGrid'
 import ProjectsPage from '@/app/projects/page'
@@ -8,6 +9,12 @@ import { api } from '@/lib/api'
 import { journalSlugs } from '@/lib/journal'
 import { plannedProjects } from '@/content'
 import type { Project } from '@/lib/types'
+
+// The journal reads ?entry= with useSearchParams; these tests set what it sees.
+const query = vi.hoisted(() => ({ params: new URLSearchParams() }))
+vi.mock('next/navigation', () => ({ useSearchParams: () => query.params }))
+const at = (entry?: string) => { query.params = new URLSearchParams(entry === undefined ? '' : { entry }) }
+beforeEach(() => at())
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
@@ -39,12 +46,12 @@ describe('ProjectsJournal', () => {
   })
 
   it('selects the project named by ?entry=', () => {
-    render(<ProjectsJournal projects={items} selected="beta-service" />)
+    at('beta-service'); render(<ProjectsJournal projects={items} />)
     expect(current()).toEqual([links()[1]])
   })
 
   it('falls back to the first project for an unknown value', () => {
-    render(<ProjectsJournal projects={items} selected="nope" />)
+    at('nope'); render(<ProjectsJournal projects={items} />)
     expect(current()).toEqual([links()[0]])
   })
 
@@ -56,19 +63,20 @@ describe('ProjectsJournal', () => {
   })
 
   it('marks exactly one link current, with aria-current="true"', () => {
-    render(<ProjectsJournal projects={items} selected="gamma-tool" />)
+    at('gamma-tool'); render(<ProjectsJournal projects={items} />)
     expect(current()).toHaveLength(1)
     expect(current()[0]).toHaveAttribute('aria-current', 'true')
   })
 
   it('keeps duplicate titles distinct', () => {
-    render(<ProjectsJournal projects={[proj(5, 'Same'), proj(6, 'Same')]} selected="same-6" />)
+    at('same-6'); render(<ProjectsJournal projects={[proj(5, 'Same'), proj(6, 'Same')]} />)
     expect(new Set(links().map((a) => a.getAttribute('href'))).size).toBe(2)
     expect(current()).toEqual([links()[1]])
   })
 
   it('keeps every project in the output, none removed', () => {
-    const { container } = render(<ProjectsJournal projects={items} selected="beta-service" />)
+    at('beta-service')
+    const { container } = render(<ProjectsJournal projects={items} />)
     for (const p of items) {
       expect(container).toHaveTextContent(p.description)
       expect(container).toHaveTextContent(p.tags[0])
@@ -77,7 +85,8 @@ describe('ProjectsJournal', () => {
   })
 
   it('names every article by exactly one element through aria-labelledby', () => {
-    const { container } = render(<ProjectsJournal projects={items} selected="beta-service" />)
+    at('beta-service')
+    const { container } = render(<ProjectsJournal projects={items} />)
     const articles = [...container.querySelectorAll('article')]
     expect(articles).toHaveLength(3)
     for (const article of articles) {
@@ -89,17 +98,19 @@ describe('ProjectsJournal', () => {
   })
 
   it('hides unselected detail on wide screens only and keeps it for print', () => {
-    const { container } = render(<ProjectsJournal projects={items} selected="beta-service" />)
+    at('beta-service')
+    const { container } = render(<ProjectsJournal projects={items} />)
     const panels = [...container.querySelectorAll('article')]
-    const hidden = panels.filter((p) => p.className.includes('lg:hidden'))
+    const hidden = panels.filter((p) => p.className.includes('journal:hidden'))
     expect(hidden).toHaveLength(2)
     expect(hidden.every((p) => p.className.includes('print:block'))).toBe(true)
-    expect(panels[1].className).not.toContain('lg:hidden')
+    expect(panels[1].className).not.toContain('journal:hidden')
     expect(nav().className).toContain('print:hidden')
   })
 
   it('shows the selected project as an article named by its h2, in the existing panel', () => {
-    const { container } = render(<ProjectsJournal projects={items} selected="alpha-app" />)
+    at('alpha-app')
+    const { container } = render(<ProjectsJournal projects={items} />)
     const region = screen.getByRole('article', { name: 'Alpha App' })
     expect(within(region).getByRole('heading', { level: 2, name: 'Alpha App' })).toBeInTheDocument()
     expect(region.querySelector('.hud-clip')).not.toBeNull()
@@ -108,7 +119,7 @@ describe('ProjectsJournal', () => {
   })
 
   it('keeps the Kafka project an ordinary entry whose panel links to /projects/kafka', () => {
-    render(<ProjectsJournal projects={items} selected="beta-service" />)
+    at('beta-service'); render(<ProjectsJournal projects={items} />)
     const region = screen.getByRole('article', { name: 'Beta Service' })
     expect(within(region).getByRole('link', { name: /DEMO/ })).toHaveAttribute('href', '/projects/kafka')
     expect(links()[1]).toHaveAttribute('href', '/projects?entry=beta-service')
@@ -144,6 +155,19 @@ describe('ProjectsJournal', () => {
   })
 })
 
+describe('ProjectsJournal static markup (what a visitor without JavaScript gets)', () => {
+  it('has every project in full in the server-rendered HTML, with the first selected', () => {
+    at('beta-service') // the server never sees this; the markup must not depend on it
+    const html = renderToString(<ProjectsJournal projects={items} />).replace(/<!-- -->/g, '')
+    for (const p of items) {
+      expect(html).toContain(`About ${p.title}.`)
+      expect(html).toContain(`>${p.title}</h2>`)
+    }
+    expect((html.match(/<article/g) ?? []).length).toBe(3)
+    expect((html.match(/aria-current="true"/g) ?? []).length).toBe(1)
+  })
+})
+
 describe('ProjectsGrid (home page) is unchanged', () => {
   it('renders no ids, no journal articles and keeps its heading level', () => {
     const { container } = render(<ProjectsGrid projects={items} headingLevel={3} />)
@@ -158,7 +182,7 @@ describe('ProjectsGrid (home page) is unchanged', () => {
 describe('/projects page', () => {
   it('keeps planned projects out of the journal nav, in their own section below', async () => {
     vi.stubEnv('BACKEND_URL', '')
-    render(await ProjectsPage({ searchParams: Promise.resolve({}) }))
+    render(await ProjectsPage())
     const names = links().map((a) => a.textContent)
     for (const p of plannedProjects) {
       expect(names.join(' ')).not.toContain(p.name)
@@ -167,14 +191,17 @@ describe('/projects page', () => {
     expect(nav().contains(screen.getByRole('region', { name: /in the works/i }))).toBe(false)
   })
 
-  it('selects the entry from searchParams and falls back when unknown', async () => {
+  it('takes no searchParams (so it stays static) and selects from the query in the browser', async () => {
     vi.stubEnv('BACKEND_URL', '')
+    expect(ProjectsPage.length).toBe(0)
     const all = await api.getProjects()
     const second = journalSlugs(all.map((p) => ({ id: p.id, title: p.title })))[1]
-    const { unmount } = render(await ProjectsPage({ searchParams: Promise.resolve({ entry: second }) }))
+    at(second)
+    const { unmount } = render(await ProjectsPage())
     expect(current()).toEqual([links()[1]])
     unmount()
-    render(await ProjectsPage({ searchParams: Promise.resolve({ entry: 'nope' }) }))
+    at('nope')
+    render(await ProjectsPage())
     expect(current()).toEqual([links()[0]])
   })
 })

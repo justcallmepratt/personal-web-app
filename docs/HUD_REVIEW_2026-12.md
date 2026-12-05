@@ -68,15 +68,23 @@ No finding was rated high.
 | Every stacked entry was a region landmark. | Fixed (#149). `article`. |
 | Focus might be lost if the loading fallback replaced the page on selection. | Note. Not reproduced: in Chromium focus stayed on the link. |
 | A bookmarked `?entry=` silently falls back to the first entry when a slug changes (a rename, or a second entry with the same company and role). | Note. |
-| The page renders per request instead of statically, so the links work without JavaScript. | Note. A trade-off, stated in the PR. |
+| The page renders per request instead of statically, so the links work without JavaScript. | Fixed. `/experience` is static again (`○` in the build). It no longer reads `searchParams`; the browser picks the `?entry=` role with `useSearchParams`, and the list links update the URL with `history.pushState`. |
 
 ## Journal layout on `/projects` (#151)
 
 | Finding | Status |
 |---|---|
-| With JavaScript off, `/projects`, `/experience` and `/skills` show only the loading skeleton. The pages render per request, so Next streams them behind the root `app/loading.tsx` boundary and the real content stays in a hidden element that a script reveals. Removing `projects/loading.tsx` alone did not change this. | Ask. The comment in both journal pages says plain links work without JavaScript, which is not true today. Either make the pages static again and select the entry on the client, or drop the root loading boundary. |
+| With JavaScript off, `/projects`, `/experience` and `/skills` show only the loading skeleton. | Fixed. Two causes. The journal pages read `searchParams`, so they were dynamic: they are static now, and the browser picks the `?entry=` entry. And every `loading.tsx` (the root one and the seven route ones) makes Next prerender its page with the skeleton in the HTML and the real content in a hidden element that a script reveals; `/skills` was already static and had only this cause, and `/`, `/credits` and the other pages had it too. All `loading.tsx` files are deleted, and `src/test/app/no-loading-boundary.test.ts` fails if one comes back. Without JavaScript a visitor now gets the real content on every page. On `/projects` and `/experience` the entry list is hidden (it needs scripting, `@media (scripting: enabled)`) and every entry is shown as a stack. Cost: a deep link `/projects?entry=x` serves HTML with the first entry selected and switches to `x` after hydration. Checked in Chromium with JavaScript off on 10 pages, and with JavaScript on for deep links, clicks, back and forward. |
 | `/projects?entry=` URLs were reported to inherit the home page canonical. | Note. Not reproduced: `projects/layout.tsx` sets the canonical to `/projects`, and the served HTML has it. |
-| `/projects` now renders per request, so a slow or failed API call costs each visitor up to the fetch timeout instead of one revalidation. | Note. Same trade-off as `/experience`. |
+| `/projects` now renders per request, so a slow or failed API call costs each visitor up to the fetch timeout instead of one revalidation. | Fixed. `/projects` is static again; the fetch is revalidated, not per visitor. |
+| With JavaScript off, the "Jump [Ctrl K]", FX and SFX buttons in the status bar render but do nothing, and at phone width the page links sit behind a "Menu" button that cannot open (the mobile menu is not in the HTML), so there is no site navigation. Seen in Chromium with JavaScript off: at 375px one header link is visible; at 1280px the desktop links are fine. | Ask. Hide the script-only controls and show the menu links when `scripting: none`. |
+| Without JavaScript the boot overlay covers every page for about 1.5 s on each load, because the script that skips it never runs. Seen: visible at load and at 300 ms, gone by 2.8 s, at both 375px and 1280px. | Ask. Gate the overlay on `scripting: enabled`. |
+| Keyboard users must Tab through the whole entry list to reach the selected entry: 12 presses on `/projects`. Seen in Chromium. It was already so before the static change. | Ask. A "skip to entry" link. |
+| After Back or Forward, focus stays on the last list link that was activated while the selection moves. The live region announces the change. | Note. |
+| Browsers without `@media (scripting)` (Chrome before 120, Firefox before 113, Safari before 17) always get the stacked journal, with the list hidden. | Note. |
+| A deep link `/projects?entry=x` serves the first entry in the HTML and shows `x` only after hydration. | Note. Part of the static design. |
+| The two-pane journal was hidden by the wrong rule when printing a page wider than 64rem (`journal:` came after `print:` in the CSS), so only the first entry and the list printed. | Fixed. `journal:` is `screen`-only; checked at 1400px with print media. |
+| Clicking an entry dropped other query parameters and the hash. | Fixed. Only the entry parameter changes. |
 | Titles with no ASCII letters or digits all get the slug `entry-<id>`. | Note. Unique, but not readable. |
 | `resolveEntry` edge values, the empty projects page and `aria-labelledby` targets had no tests. | Fixed (#151). |
 
