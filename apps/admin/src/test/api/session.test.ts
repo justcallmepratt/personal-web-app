@@ -280,10 +280,42 @@ describe('DELETE /admin/api/session', () => {
 })
 
 describe('GET /admin/api/session/expired', () => {
-  it('clears the cookie and redirects to the login page', async () => {
-    const res = await EXPIRED(new Request('https://justcallmepratt.dev/admin/api/session/expired'))
-    expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('https://justcallmepratt.dev/admin/login?reason=expired')
-    expect(res.headers.get('set-cookie')).toMatch(/admin_session=;.*Max-Age=0/i)
+  const call = (site?: string) =>
+    EXPIRED(
+      new Request('https://justcallmepratt.dev/admin/api/session/expired', {
+        headers: site === undefined ? {} : { 'Sec-Fetch-Site': site },
+      }),
+    )
+  const LOGIN = 'https://justcallmepratt.dev/admin/login?reason=expired'
+
+  it.each([undefined, 'same-origin', 'none'])(
+    'clears the cookie and redirects to the login page (Sec-Fetch-Site: %s)',
+    async (site) => {
+      const res = await call(site)
+      expect(res.status).toBe(303)
+      expect(res.headers.get('location')).toBe(LOGIN)
+      expect(res.headers.get('set-cookie')).toMatch(/admin_session=;.*Max-Age=0/i)
+      expect(res.headers.get('cache-control')).toBe('no-store')
+    },
+  )
+
+  it.each(['cross-site', 'same-site', 'unexpected'])(
+    'redirects to the login page without clearing the cookie (Sec-Fetch-Site: %s)',
+    async (site) => {
+      const res = await call(site)
+      expect(res.status).toBe(303)
+      expect(res.headers.get('location')).toBe(LOGIN)
+      expect(res.headers.get('set-cookie')).toBeNull()
+      expect(res.headers.get('cache-control')).toBe('no-store')
+    },
+  )
+
+  it('never redirects anywhere but the login page, which does not redirect back', async () => {
+    // The login page only renders a form (it never reads the cookie or
+    // redirects), so skipping the clear cannot loop.
+    for (const site of [undefined, 'same-origin', 'none', 'cross-site']) {
+      const target = new URL((await call(site)).headers.get('location')!)
+      expect(target.pathname).toBe('/admin/login')
+    }
   })
 })

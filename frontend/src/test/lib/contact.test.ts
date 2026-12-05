@@ -43,6 +43,21 @@ describe('validatePayload', () => {
     expect(r).toMatchObject({ ok: false, status: 400 })
   })
 
+  it.each(['a?bcc=x@example.test', 'a&b@example.test', 'a=b@example.test', 'a#b@example.test', 'a%41@example.test', 'a"b@example.test', 'a@exa?mple.test', 'a@example.test?subject=x'])(
+    'rejects an address with a URL-significant character or double quote: %s',
+    (email) => {
+      const r = validatePayload({ ...valid, email })
+      expect(r.ok).toBe(false)
+      if (!r.ok) expect(r).toMatchObject({ status: 400, message: 'Invalid email format.' })
+    },
+  )
+
+  it('still accepts ordinary addresses with + . _ -', () => {
+    for (const email of ['a.b+tag@example.test', 'first_last-1@sub.example.test', "o'brien@example.test"]) {
+      expect(validatePayload({ ...valid, email }).ok).toBe(true)
+    }
+  })
+
   it('rejects non-objects, bad emails and oversized bodies', () => {
     expect(validatePayload(null).ok).toBe(false)
     expect(validatePayload({ ...valid, email: 'not-an-email' }).ok).toBe(false)
