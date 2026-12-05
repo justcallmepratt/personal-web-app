@@ -6,9 +6,29 @@ permissions:
   contents: write
   pull-requests: write
 
+# What may merge without a person (main deploys to production):
+#
+#   ecosystem                         dependency type               bump
+#   npm_and_yarn, maven only          direct:development, indirect  patch, minor
+#   npm_and_yarn, maven only          direct:production             patch
+#
+# Everything else (GitHub Actions, Docker, devcontainers, any other ecosystem,
+# any major bump, a production dependency's minor bump) gets a comment that
+# says why and waits for a person.
+#
+# For a grouped PR, dependabot/fetch-metadata reports the highest update-type
+# (major > minor > patch) and the highest dependency-type (direct:production >
+# direct:development > indirect) across every dependency in the PR, so one
+# production dependency or one major bump makes the whole PR "manual".
+# Anything the action cannot classify comes back empty or "unknown" and also
+# falls through to manual review.
+#
+# package-ecosystem is read from the Dependabot branch name, so its values use
+# underscores (npm_and_yarn, github_actions), not the dependabot.yml spelling.
+
 jobs:
   auto-merge:
-    name: Auto-approve and merge patch/minor updates
+    name: Merge safe updates, flag the rest
     runs-on: ubuntu-latest
     if: github.actor == 'dependabot[bot]'
     env:
@@ -18,29 +38,59 @@ jobs:
     steps:
       - name: Fetch Dependabot metadata
         id: meta
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # ── Safe: patch and minor — merge once CI is green ───────────────────
+      - name: Decide whether this update may auto-merge
+        id: policy
+        env:
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          DEPENDENCY_TYPE: ${{ steps.meta.outputs.dependency-type }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+        run: |
+          merge=false
+          reason="ecosystem '${ECOSYSTEM:-unknown}' is not auto-merged (only npm and Maven updates are)"
+          case "$ECOSYSTEM" in
+            npm_and_yarn|npm|maven)
+              case "$DEPENDENCY_TYPE/$UPDATE_TYPE" in
+                direct:development/version-update:semver-patch | \
+                direct:development/version-update:semver-minor | \
+                indirect/version-update:semver-patch | \
+                indirect/version-update:semver-minor | \
+                direct:production/version-update:semver-patch)
+                  merge=true
+                  reason="" ;;
+                */version-update:semver-major)
+                  reason="it contains a major version bump" ;;
+                direct:production/version-update:semver-minor)
+                  reason="it bumps a production dependency by a minor version (only patch bumps merge on their own)" ;;
+                *)
+                  reason="its dependency type ('${DEPENDENCY_TYPE:-unknown}') or update type ('${UPDATE_TYPE:-unknown}') is not one that merges on its own" ;;
+              esac ;;
+          esac
+          echo "merge=$merge" >> "$GITHUB_OUTPUT"
+          echo "reason=$reason" >> "$GITHUB_OUTPUT"
+
       # No approval step: main does not require reviews, and this repository
       # does not let GitHub Actions approve pull requests.
       # --auto merges only after the required status checks on main pass.
       # It needs branch protection with required checks; without it this step
       # fails and nothing is merged.
-      - name: Squash-merge patch/minor
-        if: |
-          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
-          steps.meta.outputs.update-type == 'version-update:semver-minor'
+      - name: Squash-merge once checks pass
+        if: steps.policy.outputs.merge == 'true'
         run: gh pr merge "$PR_URL" --squash --auto --delete-branch
 
-      # ── Risky: major version — comment and label, do NOT merge ───────────
-      - name: Flag major update for manual review
-        if: steps.meta.outputs.update-type == 'version-update:semver-major'
-        continue-on-error: true  # the label may not exist yet
+      - name: Ask for manual review
+        if: steps.policy.outputs.merge != 'true'
         env:
           DEPENDENCIES: ${{ steps.meta.outputs.dependency-names }}
+          REASON: ${{ steps.policy.outputs.reason }}
         run: |
           gh pr comment "$PR_URL" \
-            --body "**Major version bump** for \`$DEPENDENCIES\`. This needs manual review before merging: check the changelog for breaking changes."
-          gh pr edit "$PR_URL" --add-label "major-update"
+            --body "**Needs manual review:** $REASON. Updated: \`$DEPENDENCIES\`. Check the changelogs, then merge by hand if it looks right."
+
+      - name: Label major updates
+        if: steps.policy.outputs.merge != 'true' && steps.meta.outputs.update-type == 'version-update:semver-major'
+        continue-on-error: true  # the label may not exist yet
+        run: gh pr edit "$PR_URL" --add-label "major-update"
