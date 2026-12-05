@@ -207,24 +207,24 @@ Service `personal-web-app-api` in the Railway project `kafka-demo` (the same pro
 holds the Kafka demo services), created from this GitHub repository with root directory
 `backend`. Railway rebuilds on every push to `main`; no CI job or deploy hook is involved.
 
-- **Build and health check** come from [`backend/railway.toml`](../backend/railway.toml)
-  today: Dockerfile build (Maven, then Amazon Corretto 21), redeploy only on changes under
-  `backend/`, health check `/actuator/health` (60 s), restart on failure up to 3 times.
-  Railway's Config as Code (`railway.toml`) is deprecated and stops being read on
-  2027-01-01. Its replacement, Infrastructure as Code, is in
-  [`.railway/railway.ts`](../.railway/railway.ts), generated with
-  `railway config migrate --service personal-web-app-api --variables=unmanaged`. It holds
-  the same settings except the restart policy, which the IaC format has no field for.
-  Variables stay unmanaged: they live on the service, never in the file. **Until the
-  cutover below, `railway.toml` is what Railway reads; keep the two in step.**
-  - **Cutover (not done yet):** `railway config migrate cutover`, then
-    `railway config plan` (needs `npm install railway` at the repository root, not
-    committed), then `railway config apply`. Afterwards set the restart policy in the
-    dashboard (on failure, 3 retries), then delete `backend/railway.toml`.
-    `railway config migrate undo` reverses the cutover.
-  - **Plan on 2026-12-05:** 0 to add, 2 to change, 0 to destroy. The builder,
-    `watchPatterns`, health check and start command move from the file into the service's
-    own settings, where they are empty today.
+- **Build and health check** are managed by Railway Infrastructure as Code, in
+  [`.railway/railway.ts`](../.railway/railway.ts): Dockerfile build (Maven, then Amazon
+  Corretto 21), redeploy only on changes under `backend/`, health check `/actuator/health`
+  (60 s). Variables stay unmanaged: they live on the service, never in the file.
+  - **To change a setting:** edit `.railway/railway.ts`, then `railway config plan` and
+    `railway config apply` from the repository root, linked to `kafka-demo` /
+    `personal-web-app-api` / `production`. Both need Railway's SDK
+    (`npm install railway`, not committed: the repository has no root `package.json`).
+    Railway doesn't read `.railway/` on deploy; a change takes effect only when applied.
+  - **Restart policy** (on failure, 3 retries) has no field in the IaC format, so it is set
+    in the dashboard (service → Settings → Deploy).
+  - **Known quirk:** `plan` keeps showing `build.builder ("DOCKERFILE" → "dockerfile")`.
+    That is a difference of letter case between Railway and the CLI, not a real change.
+  - **History:** until 2026-12-05 these settings came from `backend/railway.toml`
+    (Config as Code, which Railway stops reading on 2027-01-01). The service had no explicit
+    config-file path, so `railway config migrate cutover` had nothing to switch; the
+    settings were applied with `railway config apply` (plan: 0 to add, 2 to change,
+    0 to destroy), and the file was then deleted.
   - The service answers 200 at
   `https://personal-web-app-api-production.up.railway.app/actuator/health`.
 - **Database:** the existing Supabase project, through the **session pooler** (port 5432),

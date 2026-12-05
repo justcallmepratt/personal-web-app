@@ -233,7 +233,7 @@ API's own message passed on for a 400, 404 or 409.
 ## Backend — Spring Boot 4.2 (Java 21)
 
 The service layer: content, contact messages, admin auth and the weekly market research. Deployed on Railway from
-`backend/` (service `personal-web-app-api`, see `backend/railway.toml`, its IaC replacement `.railway/railway.ts`, and
+`backend/` (service `personal-web-app-api`, see `.railway/railway.ts` and
 [DEPLOYMENT.md](DEPLOYMENT.md#railway-the-api)); the production site calls it. Built
 and tested in CI.
 
