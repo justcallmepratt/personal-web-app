@@ -40,7 +40,10 @@ This file came from the `ci-baseline` kit. Edit it to describe this project.
 
    Later sessions read the file, so they don't re-report what was settled.
 6. **A person merges.** Agents open PRs as drafts and never approve, merge or deploy.
-   Branch protection enforces this, not trust.
+   This is a rule for agents, not something GitHub enforces: `main` requires only the
+   Backend, Frontend and Admin checks, no review, and admins can bypass. The only
+   automation that merges is `dependabot-auto-merge.yml`, limited to the Dependabot updates
+   it lists (see [DEPLOYMENT.md](DEPLOYMENT.md#github-setup)).
 
 ### Guardrails
 

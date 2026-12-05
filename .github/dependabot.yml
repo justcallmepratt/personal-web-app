@@ -1,31 +1,48 @@
 version: 2
+
+# Every ecosystem waits 7 days (cooldown) before Dependabot proposes a new
+# release, so a hijacked or yanked release is usually caught first. The
+# cooldown does not apply to Dependabot security updates: a fix for an open
+# advisory is proposed straight away.
+#
+# Grouped PRs only take minor and patch bumps. A major bump is always its own
+# PR, and dependabot-auto-merge.yml never merges those.
 updates:
   # GitHub Actions — keep action versions current
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   # Maven — backend/pom.xml
   - package-ecosystem: maven
     directory: /backend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       spring-boot:
         patterns: ["org.springframework.boot:*"]
+        update-types: ["minor", "patch"]
       jwt:
         patterns: ["io.jsonwebtoken:*"]
+        update-types: ["minor", "patch"]
 
   # npm/pnpm — frontend/package.json
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     # One PR per run for all minor and patch bumps, so lockfile changes land
     # together instead of as several PRs that each rewrite pnpm-lock.yaml.
@@ -40,6 +57,8 @@ updates:
     directory: /apps/admin
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     # One PR per run for all minor and patch bumps, so lockfile changes land
     # together instead of as several PRs that each rewrite pnpm-lock.yaml.
@@ -54,6 +73,8 @@ updates:
     directory: /apps/kafka
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     # One PR per run for all minor and patch bumps, so lockfile changes land
     # together instead of as several PRs that each rewrite pnpm-lock.yaml.
@@ -68,3 +89,29 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+
+  # Docker base images — backend/Dockerfile
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # Docker base images — frontend/Dockerfile
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # Images in docker-compose.yml (the local Postgres)
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

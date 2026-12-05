@@ -37,7 +37,7 @@ node .ci-baseline/bin/ci-baseline.mjs check .
 - **`backend/mvnw.cmd` is stored with LF line endings, and checkouts get CRLF** (`backend/.gitattributes`). If it shows as modified, check `git ls-files --eol backend/mvnw.cmd` shows `i/lf` before you commit it.
 - **Commits:** author them as Pratham Sachan with the GitHub no-reply address. Use one small PR per area, branched from `main`, and never push to `main` directly.
 - **Commit messages and PR titles:** `type(scope): imperative summary`, 72 characters or fewer (`node .ci-baseline/bin/ci-baseline.mjs lint-commit`). CI checks PR titles; run `git config core.hooksPath .githooks` to check commits locally.
-- **Dependencies:** prefer LTS lines (Node, Java, Spring Boot). Non-LTS libraries wait about three months after a release.
+- **Dependencies:** prefer LTS lines (Node, Java, Spring Boot). Non-LTS libraries wait about three months after a release. Fixes for open security advisories are exempt from that wait (owner-approved, 2026-12-05). Dependabot waits 7 days before it proposes a new release (`cooldown`); security updates skip that wait too.
 - **Tests:** every fix or feature comes with tests. Tests live in `src/test` in each app and `backend/src/test`.
 - **Database:** RLS must stay on for every table (`PostgresPersistenceTest` checks this). The API connects as the owner, and Supabase's anon role must get nothing.
 - **Design:** the HUD design reference is `design/CP2077_DESIGN_BIBLE.html` in `justcallmepratt/engineering-baseline`. It is project-neutral; when the two differ, the code in `frontend/src` wins for this site.
