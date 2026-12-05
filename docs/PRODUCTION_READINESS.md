@@ -68,5 +68,11 @@ cost, and the network is not homogeneous.
 - [ ] The container runs as a non-root user.
 - [ ] Every input from outside is validated at the edge. Every call outward has an allowlist
       where the target comes from user input (SSRF).
-- [ ] Dependencies are updated on a schedule (Dependabot), and CodeQL code scanning runs in CI. No
-      container image scan runs yet.
+- [ ] Dependencies are updated on a schedule (Dependabot, with a cooldown for version updates
+      and none for security updates), and CodeQL code scanning runs in CI. No container image
+      scan runs yet.
+- [ ] Third-party actions are pinned to full commit SHAs, workflow tokens start with
+      `permissions: {}` or `contents: read`, and lockfiles are installed with
+      `--frozen-lockfile` or `npm ci`.
+- [ ] `SECURITY.md` says how to report a vulnerability privately, without an email address
+      or phone number.

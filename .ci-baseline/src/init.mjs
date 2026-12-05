@@ -10,6 +10,10 @@
 //
 // README.md is never overwritten, even with `force`: it is the project's own writing.
 // If one exists, the skeleton goes beside it as README.template.md instead.
+//
+// SECURITY.md is handled the same way, with SECURITY.template.md. GitHub reads a security
+// policy from the root, docs/ or .github/, so a policy in any of them counts as the
+// project's own.
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -19,8 +23,11 @@ export const TOOL_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const VENDOR_DIR = '.ci-baseline'
 export const README = 'README.md'
 export const README_TEMPLATE = 'README.template.md'
+export const SECURITY = 'SECURITY.md'
+export const SECURITY_TEMPLATE = 'SECURITY.template.md'
 // Any README GitHub would show counts as the project's own, whatever its case or format.
 const EXISTING_README = /^readme(\.(md|markdown|rst|txt|adoc))?$/i
+const EXISTING_SECURITY = /^security(\.(md|markdown|rst|txt|adoc))?$/i
 
 /** The kit's version: package.json beside bin/ and src/, here or in a project's .ci-baseline/. */
 export function version(toolRoot = TOOL_ROOT) {
@@ -57,11 +64,20 @@ export function init(target, { force = false, dryRun = false, toolRoot = TOOL_RO
   if (!existsSync(target) || !statSync(target).isDirectory()) throw new Error(`not a directory: ${target}`)
   const result = { created: [], overwritten: [], skipped: [] }
   const hasReadme = readdirSync(target).some((name) => EXISTING_README.test(name))
+  const hasSecurity = ['.', 'docs', '.github'].some((dir) => {
+    const path = join(target, dir)
+    return existsSync(path) && statSync(path).isDirectory()
+      && readdirSync(path, { withFileTypes: true }).some((e) => e.isFile() && EXISTING_SECURITY.test(e.name))
+  })
   for (const { from, to: planned } of plan(toolRoot)) {
     let to = planned
     if (to === README && hasReadme) {
       result.skipped.push(README)
       to = README_TEMPLATE
+    }
+    if (to === SECURITY && hasSecurity) {
+      result.skipped.push(SECURITY)
+      to = SECURITY_TEMPLATE
     }
     const dest = join(target, to)
     const exists = existsSync(dest)
