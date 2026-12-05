@@ -7,5 +7,6 @@ const SAFE_ADDRESS = /^[A-Za-z0-9._+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za
 /** A `mailto:` href for a safe address, or null when the address should be shown as text. */
 export function mailtoHref(address: string): string | null {
   if (!SAFE_ADDRESS.test(address)) return null
-  return `mailto:${encodeURIComponent(address).replace('%40', '@')}`
+  const at = address.indexOf('@')
+  return `mailto:${encodeURIComponent(address.slice(0, at))}@${address.slice(at + 1)}`
 }

@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { mailtoHref } from '@/lib/mailto'
 
 describe('mailtoHref', () => {
-  it.each(['ada@example.com', 'a.b+tag@mail.example.co.uk', 'first_last-1@sub-domain.example.test'])(
-    'links a normal address: %s',
-    (address) => {
-      const href = mailtoHref(address)
-      expect(href).toMatch(/^mailto:/)
-      expect(href).toBe(`mailto:${encodeURIComponent(address).replace('%40', '@')}`)
-    },
-  )
+  it.each([
+    ['ada@example.com', 'mailto:ada@example.com'],
+    ['a.b+tag@mail.example.co.uk', 'mailto:a.b%2Btag@mail.example.co.uk'],
+    ['first_last-1@sub-domain.example.test', 'mailto:first_last-1@sub-domain.example.test'],
+  ])('links a normal address: %s', (address, expected) => {
+    expect(mailtoHref(address)).toBe(expected)
+  })
+
+  it('percent-encodes a plus sign in the local part', () => {
+    expect(mailtoHref('a+b@example.test')).toBe('mailto:a%2Bb@example.test')
+  })
 
   it.each([
     'a?bcc=x@evil.example',
