@@ -141,16 +141,12 @@ updates:
     ignore:
       - dependency-name: amazoncorretto
         update-types: ["version-update:semver-major"]
-      # The Maven tag carries the JDK in its suffix (3.9.9-amazoncorretto-21).
-      # Dependabot reads the number before the suffix as the version, so a PR
-      # that jumps the JDK to 27 shows up as maven 3.9 -> 3.10 (a minor bump),
-      # and a major-only rule would not stop it. Skip minor and major bumps of
-      # the image; Maven 3.10 is a deliberate upgrade anyway. Patch bumps are
-      # still proposed: check the JDK in the suffix before merging one.
+      # The build image's tag carries the JDK in its suffix
+      # (3.9.9-amazoncorretto-21). Dependabot cannot be told to keep the
+      # suffix: #186 proposed 3.9-amazoncorretto-25. So the image is
+      # updated by hand, together with the runtime image, the CI
+      # java-version and the pom, when moving Java versions.
       - dependency-name: maven
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
     groups:
       security:
         applies-to: security-updates
