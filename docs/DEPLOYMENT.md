@@ -296,7 +296,8 @@ scripts are written to be run again without effect.
   database it records `V1__baseline.sql` as applied and runs nothing, on an empty one it
   runs V1. Switching it on is the owner's step 3 in the plan; until then nothing records
   which scripts have run, so use the checks below.
-- `supabase/migrations/2026-12-05_revoke_api_roles.sql` was applied on 2026-12-05.
+- All four scripts in the table below are applied: the three older ones were checked with
+  their queries on 2026-12-05, and `2026-12-05_revoke_api_roles.sql` was run that day.
 
 | Script | What it does | Check (answer when applied) |
 |---|---|---|
@@ -305,9 +306,8 @@ scripts are written to be run again without effect.
 | `2026-12-05_revoke_api_roles.sql` | Takes every privilege on `public` away from `anon` and `authenticated` (Supabase grants them all by default; RLS was the only barrier), revokes `EXECUTE` on `public` functions from `PUBLIC`, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is unaffected. Run as `postgres` | `select count(*) from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0` |
 | `2026-12-05_fintech_projects.sql` | Adds the two fintech projects to `projects` and shifts `sort_order`; refuses to run twice (one transaction) | `select title from projects where title in ('Ledger + Payments Core', 'Real-Time Fraud Scoring');` lists both |
 
-Which of the other scripts have been applied is not recorded in the repository; run the
-checks. On a **new or restored**
-database: load `init.sql`, then run the scripts that are newer than the dump, and run
+Nothing in the database records which scripts have run, so on any other database run the
+checks. On a **new or restored** database: load `init.sql`, then run the scripts that are newer than the dump, and run
 `2026-12-05_revoke_api_roles.sql` last.
 
 If a pull request is merged before its script has run, the new deployment fails at
