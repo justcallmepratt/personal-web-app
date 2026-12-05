@@ -17,19 +17,22 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: /credits/i })).toHaveAttribute('href', '/credits')
   })
 
-  it('uses the enlarged type and spacing, with the first line still uppercase and tracked', () => {
+  it('is compact: tight padding, small type, one row from sm up, first line still uppercase and tracked', () => {
     render(<Footer year={2031} />)
     const footer = screen.getByRole('contentinfo')
-    expect(footer).toHaveClass('py-8', 'md:py-10', 'text-sm', 'uppercase', 'tracking-widest', 'text-cp-muted', 'print:hidden')
+    expect(footer).toHaveClass('py-2', 'text-xs', 'uppercase', 'tracking-wider', 'text-cp-muted', 'print:hidden')
+    expect(footer).toHaveClass('flex-col', 'sm:flex-row')
+    expect(footer).not.toHaveClass('py-8', 'md:py-10')
     const [first, second] = Array.from(footer.querySelectorAll('p'))
     expect(first).toHaveTextContent('© 2031 · Compiled in Tampa, FL')
-    expect(second).toHaveClass('text-sm', 'sm:text-base')
+    expect(second).toHaveClass('normal-case')
+    expect(second).not.toHaveClass('mt-2')
   })
 
-  it('gives the credits link a hit area of at least 40px tall', () => {
+  it('keeps the credits link a hit area of at least 24px tall (WCAG 2.2 target size)', () => {
     render(<Footer />)
     const link = screen.getByRole('link', { name: 'Credits and licences' })
-    expect(link).toHaveClass('inline-block', 'py-2')
+    expect(link).toHaveClass('inline-flex', 'min-h-6', 'items-center')
   })
 
   it('defaults to the current year', () => {
