@@ -111,22 +111,6 @@ export const projects: Project[] = [
     createdAt: '2026-02-08',
   },
   {
-    id: 3,
-    title: 'MinuteBoard',
-    description:
-      'A social platform for the UMass community to share images and videos. Built February to May 2023.',
-    longDescription:
-      'A social platform for the UMass community to share images and videos, built with Flutter, Firebase, React and OpenAI.',
-    tags: ['Flutter', 'Firebase', 'React', 'OpenAI'],
-    stack: ['Flutter', 'Firebase', 'React', 'OpenAI'],
-    demoUrl: '',
-    repoUrl: '',
-    imageUrl: '',
-    featured: true,
-    sortOrder: 4,
-    createdAt: '2023-02-01',
-  },
-  {
     id: 14,
     title: 'Real-Time Fraud Scoring',
     description:
@@ -139,7 +123,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/fraud-scoring',
     imageUrl: '',
     featured: false,
-    sortOrder: 5,
+    sortOrder: 4,
     createdAt: '2026-12-05',
   },
   {
@@ -156,7 +140,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/Athllinkmvp-DEMO',
     imageUrl: '',
     featured: false,
-    sortOrder: 6,
+    sortOrder: 5,
     createdAt: '2026-05-01',
   },
   {
@@ -172,7 +156,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/deal-watch',
     imageUrl: '',
     featured: false,
-    sortOrder: 7,
+    sortOrder: 6,
     createdAt: '2026-11-01',
   },
   {
@@ -188,7 +172,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/gmail-label-sorter',
     imageUrl: '',
     featured: false,
-    sortOrder: 8,
+    sortOrder: 7,
     createdAt: '2026-10-01',
   },
   {
@@ -204,7 +188,7 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/justcallmepratt/stream-deck-neo-kit',
     imageUrl: '',
     featured: false,
-    sortOrder: 9,
+    sortOrder: 8,
     createdAt: '2026-11-24',
   },
   {
@@ -220,7 +204,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 10,
+    sortOrder: 9,
     createdAt: '2023-09-01',
   },
   {
@@ -236,7 +220,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 11,
+    sortOrder: 10,
     createdAt: '2023-10-01',
   },
   {
@@ -252,7 +236,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 12,
+    sortOrder: 11,
     createdAt: '2021-10-01',
   },
   {
@@ -268,7 +252,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 13,
+    sortOrder: 12,
     createdAt: '2019-05-01',
   },
   {
@@ -284,7 +268,7 @@ export const projects: Project[] = [
     repoUrl: '',
     imageUrl: '',
     featured: false,
-    sortOrder: 14,
+    sortOrder: 13,
     createdAt: '2017-08-01',
   },
 ]
@@ -367,6 +351,10 @@ export const plannedProjects: PlannedProject[] = [
     id: 18,
     name: 'AI Investment Council',
     goal: 'Bull and bear LLM agents debating a stock before a judge, evaluated against a single-agent baseline. Research tool, not financial advice.',
+  },  {
+    id: 19,
+    name: 'MinuteBoard',
+    goal: 'A social platform for the UMass community to share images and videos.',
   },
 ]
 
