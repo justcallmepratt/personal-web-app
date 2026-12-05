@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import ContactPage from '@/app/contact/page'
 import HudFrame from '@/components/layout/HudFrame'
 import Navbar from '@/components/layout/Navbar'
 import ContactForm from '@/components/sections/ContactForm'
@@ -16,6 +17,8 @@ vi.mock('next/link', () => ({
     <a href={href} {...rest}>{children}</a>
   ),
 }))
+
+afterEach(() => vi.unstubAllEnvs())
 
 const css = readFileSync(path.resolve(__dirname, '../../app/globals.css'), 'utf8')
 
@@ -60,11 +63,49 @@ describe('a visitor without JavaScript', () => {
     expect(screen.getByRole('group', { name: /filter skills/i }).className).toContain('noscript:hidden')
   })
 
-  it('is told the contact form needs a script instead of seeing a form that cannot send', () => {
-    const html = renderToString(<ContactForm />)
-    expect(html).toMatch(/<noscript>[\s\S]*needs JavaScript[\s\S]*<\/noscript>/)
+  const noscriptNote = (html: string) => html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? ''
+  const LINK = { label: 'linkedin', href: 'https://example.test/in/owner' }
+
+  it('is told the contact form needs a script, in a plain paragraph (not a live region)', () => {
+    const note = noscriptNote(renderToString(<ContactForm />))
+    expect(note).toContain('needs JavaScript')
+    expect(note).not.toContain('role=')
     const { container } = render(<ContactForm />)
     expect(container.querySelector('form')?.closest('.noscript\\:hidden')).not.toBeNull()
+  })
+
+  it('is pointed at the email link on the page when an address is configured, without repeating it', () => {
+    vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', 'owner@example.test')
+    const note = noscriptNote(renderToString(<ContactForm fallbackLink={LINK} />))
+    expect(note).toContain('email link below')
+    expect(note).not.toContain('owner@example.test')
+    expect(note).not.toContain(LINK.href)
+  })
+
+  it('is offered the profile link when no address is configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', '')
+    const note = noscriptNote(renderToString(<ContactForm fallbackLink={LINK} />))
+    expect(note).toContain(`href="${LINK.href}"`)
+    expect(note).not.toContain('mailto:')
+  })
+
+  it('is told to turn JavaScript on when there is no address and no profile link', () => {
+    vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', '')
+    const note = noscriptNote(renderToString(<ContactForm />))
+    expect(note).toContain('Turn JavaScript on')
+    expect(note).not.toContain('<a ')
+  })
+
+  it('gets the site profile link on the real contact page when no address is configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', '')
+    const note = noscriptNote(renderToString(<ContactPage />))
+    expect(note).toMatch(/href="https:\/\/[^"]*linkedin\.com\//)
+  })
+
+  it('is not shown a second note when the Kafka demo is offline anyway', () => {
+    const html = renderToString(<KafkaDemo configured={false} />)
+    expect(html).toContain('Broker offline')
+    expect(html).not.toContain('<noscript>')
   })
 
   it('is told the Kafka demo needs a script instead of seeing panels that do nothing', () => {
@@ -72,6 +113,12 @@ describe('a visitor without JavaScript', () => {
     expect(html).toMatch(/<noscript>[\s\S]*needs JavaScript[\s\S]*<\/noscript>/)
     const { container } = render(<KafkaDemo configured />)
     expect(container.querySelector('form')?.closest('.noscript\\:hidden')).not.toBeNull()
+  })
+
+  it('has the header stop sticking only while the no-script list is parsed, below the desktop width', () => {
+    const rule = css.match(/@media \(max-width: 63\.999rem\) \{\s*\.site-header:has\(noscript > ul\) \{\s*position: static;\s*\}\s*\}/)
+    expect(rule).not.toBeNull()
+    expect(renderToString(<Navbar />)).toMatch(/<header class="site-header /)
   })
 
   it('never sees the boot overlay, and a browser without @media (scripting) still does', () => {

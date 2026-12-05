@@ -33,7 +33,7 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <header className="sticky noscript:max-lg:static top-0 z-40 backdrop-blur bg-cp-dark/80 border-b border-cp-border print:hidden">
+    <header className="site-header sticky top-0 z-40 backdrop-blur bg-cp-dark/80 border-b border-cp-border print:hidden">
       <nav aria-label="Primary">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
@@ -85,7 +85,7 @@ export default function Navbar() {
             by `noscript:`), so the links are in the page itself. A <noscript>
             element is parsed as markup only when scripting is off: with a script
             the browser treats it as text, so the links exist once, in the drawer
-            below. The header stops sticking then, as this list is tall. */}
+            below. globals.css stops the header sticking while this list is parsed (it is tall). */}
         <noscript>
           <ul className="lg:hidden border-t border-cp-red-deep bg-cp-panel">
             {links.map((l) => {
