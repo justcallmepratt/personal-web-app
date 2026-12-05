@@ -2,9 +2,9 @@ name: Dependabot Auto-Merge
 
 on: pull_request
 
-permissions:
-  contents: write
-  pull-requests: write
+# The token starts with no permissions; only the one job below gets write access
+# (`gh pr merge --auto` and `gh pr comment` need it).
+permissions: {}
 
 # What may merge without a person (main deploys to production):
 #
@@ -23,6 +23,15 @@ permissions:
 # Anything the action cannot classify comes back empty or "unknown" and also
 # falls through to manual review.
 #
+# Why it is written this way:
+#   - `pull_request`, not `pull_request_target`: nothing here checks out or runs
+#     the PR's code, so the PR cannot change what runs with write access.
+#   - The author is checked on the PR (`user.login`), not on who triggered the
+#     run (`github.actor`), which changes when someone else re-runs the job.
+#   - dependabot/fetch-metadata is pinned to a full commit SHA, with the version
+#     in a comment. Dependabot keeps both current.
+#   - Values from the PR reach the shell only through `env:`, never inline.
+#
 # package-ecosystem is read from the Dependabot branch name, so its values use
 # underscores (npm_and_yarn, github_actions), not the dependabot.yml spelling.
 
@@ -30,7 +39,11 @@ jobs:
   auto-merge:
     name: Merge safe updates, flag the rest
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
     env:
       PR_URL: ${{ github.event.pull_request.html_url }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
