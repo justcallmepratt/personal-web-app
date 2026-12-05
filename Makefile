@@ -14,12 +14,12 @@ HEALTH_PATH ?= /actuator/health
 
 PNPM_CHECK = pnpm install --frozen-lockfile && pnpm exec tsc --noEmit && pnpm lint && pnpm test && pnpm build
 
-.PHONY: help verify verify-baseline verify-frontend verify-admin verify-kafka verify-backend verify-importer smoke
+.PHONY: help verify verify-baseline verify-frontend verify-admin verify-kafka verify-backend verify-importer verify-scout smoke
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
-verify: verify-baseline verify-importer verify-frontend verify-admin verify-kafka verify-backend ## Every check CI runs (the backend needs Docker)
+verify: verify-baseline verify-importer verify-scout verify-frontend verify-admin verify-kafka verify-backend ## Every check CI runs (the backend needs Docker)
 
 verify-baseline: ## Config, Docker and CI hygiene (ci-baseline check)
 	node .ci-baseline/bin/ci-baseline.mjs check .
@@ -38,6 +38,9 @@ verify-backend: ## Unit, slice and PostgreSQL tests plus the coverage gate (Test
 
 verify-importer: ## The JobSync importer CLI
 	cd tools/jobsync-importer && npm test
+
+verify-scout: ## The job-scout CLI
+	cd tools/job-scout && npm test
 
 smoke: ## The deployed API answers its health check (override BASE_URL for another target)
 	curl --fail --silent --show-error --retry 5 --retry-delay 6 --retry-all-errors --max-time 10 "$(BASE_URL)$(HEALTH_PATH)"

@@ -211,6 +211,31 @@ jobs:
       - name: Smoke run
         run: node bin/jobsync-importer.mjs --help
 
+  # ── Job scout (tools/job-scout) ──────────────────────────────────────────
+  # A command-line tool with no dependencies: nothing to install, lint or build.
+  # Its tests score synthetic postings; no network, no secrets.
+  job-scout:
+    name: Job scout — Node 22
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: tools/job-scout
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Test
+        run: npm test
+
+      # The command itself starts (prints its usage; no network).
+      - name: Smoke run
+        run: node bin/job-scout.mjs --help
+
   # ── Kafka micro-frontend ─────────────────────────────────────────────────
   kafka:
     name: Kafka — Node 22 / pnpm

@@ -12,7 +12,7 @@ Portfolio site at <https://justcallmepratt.dev>. This file is for coding agents 
 | `backend/` | The API, on Railway | Spring Boot 4.2, Java 21, Maven |
 | `supabase/` | Postgres schema: `init.sql` for a new database, `migrations/` for the existing one. Keep the two in step, and keep `backend/src/main/resources/db/migration/V1__baseline.sql` identical to `init.sql` until Flyway replaces both ([docs/MIGRATIONS_PLAN.md](docs/MIGRATIONS_PLAN.md)) | PostgreSQL |
 | `tools/jobsync-importer/` | CLI that files content suggestions from a JobSync backup | Node 22, no dependencies |
-| `tools/job-scout/` | Weekly local job search: scores allow-listed companies' postings against the resume and adds the best to a local JobSync as New; never applies. Has its own tests (`npm test`), not yet run by CI | Node 22, no dependencies |
+| `tools/job-scout/` | Weekly local job search: scores allow-listed companies' postings against the resume and adds the best to a local JobSync as New; never applies. Has its own tests (`npm test`), run by CI (Job scout job, not required) | Node 22, no dependencies |
 | `.ci-baseline/` | Vendored `ci-baseline` CLI from `justcallmepratt/engineering-baseline`: `check` and `lint-commit`. Update it by copying that directory from a fresh `init` run in a scratch directory, not by running `init --force` here (it would overwrite the customised `AGENTS.md`, `docs/CI_CD.md`, `Makefile` and CI workflow) and not by hand | Node 22, no dependencies |
 
 Next.js 16 is not the Next.js in your training data. Each app has its own `AGENTS.md`. Read `node_modules/next/dist/docs/` in that app before writing Next.js code.
@@ -26,7 +26,7 @@ CI (`.github/workflows/ci.yml`) runs these. **Backend**, **Frontend** and **Admi
 pnpm install --frozen-lockfile && pnpm exec tsc --noEmit && pnpm lint && pnpm test && pnpm build
 # backend/: unit, slice and PostgreSQL (Testcontainers, needs Docker) tests, plus the coverage gate
 mvn -B verify
-# tools/jobsync-importer/
+# tools/jobsync-importer/, tools/job-scout/
 npm test
 # whole repo: config, Docker and CI hygiene (also a CI job)
 node .ci-baseline/bin/ci-baseline.mjs check .

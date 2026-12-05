@@ -8,7 +8,7 @@ This file came from the `ci-baseline` kit (`justcallmepratt/engineering-baseline
 
 ```
 pull request ─▶ CI (.github/workflows/ci.yml): Baseline (PR title, ci-baseline check)
-                 + Backend, Frontend, Admin (required) + Kafka, JobSync importer
+                 + Backend, Frontend, Admin (required) + Kafka, JobSync importer, Job scout
              ─▶ Vercel preview deployments for frontend and admin
 
 push to main ─▶ CI again
@@ -28,6 +28,7 @@ hand (P6).
 | `make verify-frontend`, `verify-admin`, `verify-kafka` | `pnpm install --frozen-lockfile`, type check, lint, tests, build |
 | `make verify-backend` | `mvn -B verify`: unit, slice and PostgreSQL tests and the coverage gate |
 | `make verify-importer` | The JobSync importer's tests |
+| `make verify-scout` | The job-scout tool's tests |
 | `make smoke` | The deployed API's health check |
 
 Commit messages are checked locally by `.githooks/commit-msg` once you run
@@ -123,7 +124,7 @@ Services deploy independently, so for a few minutes old and new versions run sid
 
 ## Branch protection (repository settings)
 
-- Require a PR, and require the checks. Here those are Backend, Frontend and Admin today; Baseline, Kafka and JobSync importer are candidates (practices review P7).
+- Require a PR, and require the checks. Here those are Backend, Frontend and Admin today; Baseline, Kafka, JobSync importer and Job scout are candidates (practices review P7).
 - Require branches to be up to date before merging.
 - Squash merge only, so the PR title becomes the commit subject.
 - Environments: `production` with required reviewers if releases need a person.

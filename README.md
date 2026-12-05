@@ -193,6 +193,7 @@ personal-web-app/
 │   ├── JOBSYNC_IMPORTER.md JobSync locally, and the importer that proposes skill suggestions
 │   └── RESUME_GUIDE.md     How the resume is written and checked for ATS parsers
 ├── tools/jobsync-importer/ Local command-line importer (Node 22, no dependencies)
+├── tools/job-scout/        Weekly local job search that feeds a local JobSync (Node 22, no dependencies)
 ├── supabase/init.sql       Database schema (local Docker dev; applied to Supabase)
 ├── .github/workflows/      ci, codeql, docker-build, release, dependabot-auto-merge, stale, summary
 ├── docker-compose.yml      Local Postgres + API + frontend
