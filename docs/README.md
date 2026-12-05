@@ -48,15 +48,16 @@ setting or action outside the repo, "code" means a change in the repo.
 
 | Source | Id | Kind | Summary | Who acts |
 |---|---|---|---|---|
-| [Security](SECURITY_REVIEW.md) | 2 | Owner + Open | Admin sign-in limiter: forgeable per-client key, shared bucket can lock out the owner | owner (`RELAY_SECRET`) + code |
-| [Security](SECURITY_REVIEW.md) | 3 | Owner + Open | Contact limit trusts the first forwarded address (memory part is fixed) | owner + code (needs #2) |
+| [Security](SECURITY_REVIEW.md) | 2 | Key: fixed; lockout lever: Owner + Open | Sign-in limiter key is fixed. Still open: `/admin` sign-ins share the Vercel egress address, so anyone can lock out the owner; fix needs `RELAY_SECRET` | owner (`RELAY_SECRET`) + code |
+| [Security](SECURITY_REVIEW.md) | 3 | Fixed in code; Railway behaviour unverified; relay secret: Owner + Open | Contact limit is keyed on the Vercel egress address, not the visitor; a per-visitor key at the API needs the relay secret from #2 | owner + code (needs #2) |
 | [Security](SECURITY_REVIEW.md) | 4 | Owner | No Content-Security-Policy on any app | owner approval, then code |
 | [Security](SECURITY_REVIEW.md) | 5 | Owner | Swagger UI and OpenAPI spec are public | owner (Railway variables) |
-| [Security](SECURITY_REVIEW.md) | 10 | Open | Body-size limits check `Content-Length` only | code |
+| [Security](SECURITY_REVIEW.md) | 10 | API: fixed; Next.js routes: Open | `frontend` contact route and both `kafka/produce` routes still check `Content-Length` only | code |
 | [Security](SECURITY_REVIEW.md) | 11 | Open | JWT hardening: 24 h tokens, no revocation, username timing | code, owner checks secret |
 | [Security](SECURITY_REVIEW.md) | 12 | Open | CORS origin list not trimmed, `allowedHeaders=*` | code |
 | [Security](SECURITY_REVIEW.md) | 13 | Owner | Rotate Railway token, remove stale Vercel variables, enable Dependabot on Athlink | owner |
 | [Security](SECURITY_REVIEW.md) | 2026-12-05 follow-up, "Owner" bullet | Owner | Make Kafka, Baseline and CodeQL required checks; default workflow token read-only | owner |
+| [Security](SECURITY_REVIEW.md) | 2026-12-05 follow-up, "Forgeable limiter key (#2, #3)" | Open (not verified) | Check with a request log that Railway sets `X-Real-IP` and how it fills `X-Forwarded-For` before relying on the limits | owner check |
 | [ECC](ECC_REVIEW_2026-11.md) | 11 | Ask | Accepting one market suggestion supersedes the others | owner decision, then code |
 | [ECC](ECC_REVIEW_2026-11.md) | 14 | Ask | Concurrent `accept()` can deadlock | owner decision, then code |
 | [ECC](ECC_REVIEW_2026-11.md) | 21 | Ask | Athlink `athlete-payment` screen never reached | owner decision |
