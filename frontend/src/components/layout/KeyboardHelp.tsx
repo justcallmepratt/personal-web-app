@@ -21,6 +21,7 @@ const CONTROLS: Control[] = [
   { keys: [['Tab'], ['Shift', 'Tab']], label: 'Move between controls' },
   { keys: [['Enter']], label: 'Activate a link or button, or the selected palette result' },
   { keys: [['↑'], ['↓']], label: 'Move through the palette results' },
+  { keys: [['↑'], ['↓']], label: 'Browse the entry list on Projects and Experience' },
 ]
 
 function isTypingTarget(target: EventTarget | null): boolean {
