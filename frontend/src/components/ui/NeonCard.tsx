@@ -27,6 +27,20 @@ export default function NeonCard({ project, headingLevel = 2, position, headingI
           <Heading id={headingId} className="font-[var(--font-display)] text-lg text-cp-red tracking-wider">
             {project.title}
           </Heading>
+          {project.imageUrl && (
+            // A plain <img>: one small pre-sized WebP per card is not worth an
+            // image-optimisation function on Vercel (same choice as EducationList).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={project.imageUrl}
+              alt={`Screenshot of the ${project.title} demo`}
+              width={1280}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-auto border border-cp-border"
+            />
+          )}
           <p className="text-sm text-cp-text/80">{project.description}</p>
           <div className="flex flex-wrap gap-2">
             {project.tags.map((t) => (

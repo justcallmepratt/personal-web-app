@@ -61,4 +61,16 @@ describe('NeonCard', () => {
     render(<NeonCard project={makeProject({ featured: true })} />)
     expect(screen.getByText(/featured/i)).toBeInTheDocument()
   })
+
+  it('shows the screenshot with alt text when imageUrl is set', () => {
+    render(<NeonCard project={makeProject({ imageUrl: '/projects/demo.webp' })} />)
+    const img = screen.getByRole('img', { name: 'Screenshot of the Neon Dashboard demo' })
+    expect(img).toHaveAttribute('src', '/projects/demo.webp')
+    expect(img).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('renders no image when imageUrl is empty', () => {
+    render(<NeonCard project={makeProject()} />)
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
 })
