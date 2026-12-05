@@ -2,8 +2,12 @@ version: 2
 
 # Every ecosystem waits 7 days (cooldown) before Dependabot proposes a new
 # release, so a hijacked or yanked release is usually caught first. The
-# cooldown does not apply to Dependabot security updates: a fix for an open
-# advisory is proposed straight away.
+# cooldown delays version updates only, never security updates: a fix for an
+# open advisory is proposed straight away, in its own `security` group.
+# npm and Maven also wait longer for bigger bumps (30 days major, 7 minor,
+# 3 patch). GitHub Actions, Docker, dev containers and Docker Compose take
+# default-days only (the kit's wiki page "Supply chain" and GitHub's
+# Dependabot options reference list which ecosystems support semver-*-days).
 #
 # Grouped PRs only take minor and patch bumps. A major bump is always its own
 # PR, and dependabot-auto-merge.yml never merges those.
@@ -19,6 +23,9 @@ updates:
       actions:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Maven — backend/pom.xml
   - package-ecosystem: maven
@@ -27,6 +34,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     open-pull-requests-limit: 5
     groups:
       spring-boot:
@@ -35,6 +45,9 @@ updates:
       jwt:
         patterns: ["io.jsonwebtoken:*"]
         update-types: ["minor", "patch"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # npm/pnpm — frontend/package.json
   - package-ecosystem: npm
@@ -43,6 +56,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     open-pull-requests-limit: 5
     # One PR per run for all minor and patch bumps, so lockfile changes land
     # together instead of as several PRs that each rewrite pnpm-lock.yaml.
@@ -51,6 +67,9 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # npm/pnpm — apps/admin/package.json
   - package-ecosystem: npm
@@ -59,6 +78,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     open-pull-requests-limit: 5
     # One PR per run for all minor and patch bumps, so lockfile changes land
     # together instead of as several PRs that each rewrite pnpm-lock.yaml.
@@ -67,6 +89,9 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # npm/pnpm — apps/kafka/package.json
   - package-ecosystem: npm
@@ -75,6 +100,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     open-pull-requests-limit: 5
     # One PR per run for all minor and patch bumps, so lockfile changes land
     # together instead of as several PRs that each rewrite pnpm-lock.yaml.
@@ -83,6 +111,9 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Dev containers
   - package-ecosystem: devcontainers
@@ -91,6 +122,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Docker base images — backend/Dockerfile
   - package-ecosystem: docker
@@ -99,6 +134,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Docker base images — frontend/Dockerfile
   - package-ecosystem: docker
@@ -107,6 +146,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Images in docker-compose.yml (the local Postgres)
   - package-ecosystem: docker-compose
@@ -115,3 +158,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
