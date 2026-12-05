@@ -2,16 +2,12 @@
 -- roles) get no privilege on anything in public. By default Supabase grants them ALL on
 -- every public table, so one mistaken policy or one table created without RLS would
 -- expose data. The API connects as the owner and is not affected.
--- Also drops the unused uuid-ossp extension (nothing calls uuid_generate_*), whose
--- functions anon could call.
 -- Run once as postgres in the Supabase SQL editor; running it again changes nothing. On a
--- database without the anon and authenticated roles only the extension drop applies.
+-- database without the anon and authenticated roles it does nothing.
 -- Not touched: USAGE on schema public (Supabase's own roles resolve names through it, and
 -- it exposes nothing without table privileges), RLS and its deny-all policies, and any
 -- other schema (kafka_demo belongs to another service).
 BEGIN;
-
-DROP EXTENSION IF EXISTS "uuid-ossp";
 
 DO $$
 DECLARE

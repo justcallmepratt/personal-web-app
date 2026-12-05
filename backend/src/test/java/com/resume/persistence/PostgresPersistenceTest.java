@@ -192,8 +192,6 @@ class PostgresPersistenceTest {
         assertThat(jdbc.queryForObject(
                 "select count(*) from information_schema.role_table_grants "
                         + "where table_schema = 'public' and grantee in ('anon', 'authenticated')", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject(
-                "select count(*) from pg_extension where extname = 'uuid-ossp'", Integer.class)).isZero();
     }
 
     @Test

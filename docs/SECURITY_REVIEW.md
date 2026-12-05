@@ -234,4 +234,4 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 ## 2026-12-05 follow-up
 
 - **Database: `anon` and `authenticated` held ALL privileges on every `public` table** (Supabase's default grants), so row level security was the only barrier, including for `messages`. Fixed in `supabase/migrations/2026-12-05_revoke_api_roles.sql` and `init.sql`: revoke on tables, sequences and routines, and no default grants for new objects. Applying it to the live database is the owner's step. Not covered: the `kafka_demo` schema, and default privileges of `supabase_admin` when the migration is not run as a member of that role.
-- **Database: unused `uuid-ossp` extension in `public`**, whose functions `anon` could call. Dropped by the same migration; removed from `init.sql` and the Flyway baseline.
+- **Database: unused `uuid-ossp` extension created by `init.sql`.** Nothing calls `uuid_generate_*`, so the `CREATE EXTENSION` was removed from `init.sql` and the Flyway baseline. Supabase's own copy in the `extensions` schema is left alone.
