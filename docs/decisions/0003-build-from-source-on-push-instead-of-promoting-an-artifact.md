@@ -50,4 +50,4 @@ Bad:
 - [CI_CD.md, The pipeline here](../CI_CD.md#the-pipeline-here)
 - [PRACTICES_REVIEW_2026-12.md](../PRACTICES_REVIEW_2026-12.md): P9 and P14
 - [DEPLOYMENT.md, Vercel](../DEPLOYMENT.md#vercel) and [Railway: the API](../DEPLOYMENT.md#railway-the-api)
-- [`backend/railway.toml`](../../backend/railway.toml)
+- `backend/railway.toml`, replaced on 2026-12-05 by [`.railway/railway.ts`](../../.railway/railway.ts)
