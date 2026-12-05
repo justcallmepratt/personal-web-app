@@ -63,11 +63,10 @@ frontend/src/
 
 Outside `src/`: `frontend/vercel.json` sets the security headers (HSTS, X-Frame-Options,
 Referrer-Policy and others), cache headers and build commands for Vercel;
-`frontend/next.config.ts` wraps the config in `withMicrofrontends` (this app is the
-default application of the Vercel microfrontends group) and
-`frontend/microfrontends.json` lists this app and `admin` (routed at `/admin` and
-`/admin/:path*`). Every key there must be an app the group contains, or Vercel fails the
-`frontend` deployment (see [DEPLOYMENT.md](DEPLOYMENT.md#microfrontends-kafka-and-admin)).
+`frontend/next.config.ts` wraps the config in `withMicrofrontends` and
+`frontend/microfrontends.json` lists this app and `admin`; how the group works and the
+rule for its keys are in
+[DEPLOYMENT.md](DEPLOYMENT.md#microfrontends-kafka-and-admin).
 `frontend/public/research/` holds the two research PDFs, served at `/research/*.pdf`.
 `next.config.ts` also serves
 the redirects in `src/lib/redirects.ts`: `/kafka` and everything under it go to
@@ -89,7 +88,7 @@ the redirects in `src/lib/redirects.ts`: `/kafka` and everything under it go to
    `lib/resume.ts` returns, which comes from the same `lib/api.ts` getters as the other
    pages. Never add a hand-made PDF to `public/`, and change resume content in the
    content source, not in either renderer.
-5. Checks before pushing: `pnpm exec tsc --noEmit && pnpm lint && pnpm test && pnpm build`.
+5. Checks before pushing: [AGENTS.md](../AGENTS.md#checks).
 
 ### Content shape
 
@@ -216,7 +215,7 @@ apps/admin/src/
    Microfrontends routes `/admin/*` here and does not support `basePath`.
 4. **No `public/` directory** (see DEPLOYMENT.md). UI primitives and theme tokens are
    copies of the ones in `frontend/` until a shared package exists.
-5. Checks before pushing: `pnpm exec tsc --noEmit && pnpm lint && pnpm test && pnpm build`.
+5. Checks before pushing: [AGENTS.md](../AGENTS.md#checks).
 
 ### Suggestions page
 
@@ -264,8 +263,8 @@ backend/src/main/java/com/resume/
 ├── dto/                          → ApiResponse, ContactRequest, LoginRequest,
 │                                   SuggestionRequest, SuggestionResponse, SuggestionTarget,
 │                                   MarketSummaryResponse
-└── security/                     → JwtFilter, JwtUtil, LoginRateLimiter (admin sign-in: 5 per client and
-                                    30 overall per 900 s by default; `ADMIN_LOGIN_*`)
+└── security/                     → JwtFilter, JwtUtil, LoginRateLimiter (admin sign-in; limits and
+                                    `ADMIN_LOGIN_*` variables in DEPLOYMENT.md)
 ```
 
 Contact messages are guarded in layers: `EmailValidationService` rejects disposable
@@ -326,7 +325,7 @@ results arrive as suggestions, never as edits. Everything is in `com.resume.mark
 | Class | Does |
 |---|---|
 | `MarketResearchSettings` | `market-research.*` settings. Reads every value as text, so a bad variable falls back to its default instead of stopping startup |
-| `AllowList` | Loads `resources/market/allow-list.json`. An entry counts only if `included` is true and it has a Fortune 500 rank, a FINRA firm with a CRD number and an alias; matches a listing's employer against the aliases as whole words |
+| `AllowList` | Loads `resources/market/allow-list.json` and matches a listing's employer against the aliases as whole words. Which entries count: [DEPLOYMENT.md](DEPLOYMENT.md#the-target-roles-the-allow-list-and-the-skills-dictionary) |
 | `TargetRoles` | Loads `resources/market/roles.json`: for each role its id, name, the title variants that count and the search sent to Adzuna. A title belongs to the role with the longest matching variant, so a listing counts for one role only |
 | `SkillDictionary` | Loads `resources/market/skills.json`; whole-word matching of names and aliases ("Java" is not "JavaScript") |
 | `AdzunaClient` (`ListingsClient`) | One request per company and role to Adzuna's search API. 5 s connect and 10 s read timeouts; 429, 5xx and network errors retried up to 3 times with a doubling wait; a refused key is not retried. Error messages never contain the request address, which carries the key |
@@ -405,15 +404,14 @@ IPv6-only on the free plan (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 ## Database — Postgres (backend only)
 
 Schema: [`supabase/init.sql`](../supabase/init.sql), applied automatically by
-`docker compose` and already applied to the Supabase project the API uses. Tables: `profile`, `projects`, `experience`, `messages`,
+`docker compose`. Tables: `profile`, `projects`, `experience`, `messages`,
 `content_suggestions` (proposed content changes; values stored as JSON text), and
 `market_research_runs` with `market_role_totals` and `market_skill_counts` (the weekly
 market summary by role: counts only). The last four have row level security on with no policies, so Supabase's public
-Data API cannot reach them. A change to
-the schema of a live database goes in `supabase/migrations/` as an idempotent file the
-owner runs once, **before** the code that needs it is merged (see
-[DEPLOYMENT.md](DEPLOYMENT.md#content-suggestions-run-the-migration-before-merging) and
-[the market-research one](DEPLOYMENT.md#market-research-run-the-migration-before-merging)). List-like
+Data API cannot reach them. How a schema change
+reaches the live database (the scripts in `supabase/migrations/`, their checks, the run
+steps, and the plan to move to Flyway): [DEPLOYMENT.md](DEPLOYMENT.md#schema-and-migrations)
+and [MIGRATIONS_PLAN.md](MIGRATIONS_PLAN.md). List-like
 fields (`tech_stack`, `skills`, `tags`, `stack`, `highlights`, `technologies`,
 `socials`) are `JSONB`; `tags`, `stack`, `technologies` and `skills` have GIN indexes.
 The `DEFAULT '[]'` on those columns does not apply to rows written through JPA
@@ -454,16 +452,14 @@ tools/jobsync-importer/
 3. **A company's status is never guessed, and there is one company list.** The tool
    reads the backend's reviewed list, `backend/src/main/resources/market/allow-list.json`,
    by the same rule as `AllowList.java` (`parseAllowlist` and `matchCompany` in
-   `src/analyse.mjs`): an entry counts only when it is `included` with a Fortune 500 rank,
-   a FINRA firm with a CRD number and an alias; aliases match as whole words and the
-   company name is not an alias. A change to the backend's rule must be made in both
-   places; a test loads the real file to catch drift. The local, empty file is used only
-   when the backend file is absent.
+   `src/analyse.mjs`); the rule is in
+   [JOBSYNC_IMPORTER.md](JOBSYNC_IMPORTER.md#the-company-allow-list). A change to the
+   backend's rule must be made in both places; a test loads the real file to catch drift.
 4. **No stored secrets or state.** Credentials come from the environment or a prompt at
    run time; one sign-in request per run, never retried.
 5. It uses the API's request and response shapes as they are. If `SuggestionRequest`,
    `SuggestionResponse` or the login answer changes, update `src/api.mjs` and its tests.
-6. Check before pushing: `npm test` in `tools/jobsync-importer`.
+6. Checks before pushing: [AGENTS.md](../AGENTS.md#checks).
 
 ## Tools — `tools/job-scout`
 
@@ -486,13 +482,13 @@ tools/job-scout/
 ```
 
 No dependencies and no lockfile, so Dependabot has no entry for it (same as the importer).
-Check before pushing: `npm test` in `tools/job-scout`; CI runs it in the Job scout job.
+Checks: `npm test` in `tools/job-scout`, run by CI's Job scout job (see [AGENTS.md](../AGENTS.md#checks)).
 
 ## Workflows — `.github/workflows/`
 
 | File | Trigger | Does |
 |---|---|---|
-| `ci.yml` | push / PR to `main` | Backend compile, then `mvn verify` (tests including PostgreSQL via Testcontainers, JAR, JaCoCo gate); frontend, admin and kafka type check, lint, test, build; the JobSync importer's and job-scout's tests. No deploy. The backend, frontend and admin jobs are required to merge. |
+| `ci.yml` | push / PR to `main` | The checks in [AGENTS.md](../AGENTS.md#checks), one job per area, plus Baseline. No deploy. Which jobs are required to merge: [CI_CD.md](CI_CD.md#branch-protection-repository-settings) |
 | `docker-build.yml` | push to `main`, manual | Builds and pushes backend and frontend images to GHCR |
 | `release.yml` | `v*.*.*` tag | JAR + versioned images + GitHub release |
 | `codeql.yml` | schedule / push | Code scanning |

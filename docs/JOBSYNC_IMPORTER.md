@@ -40,11 +40,11 @@ broker-dealer. The tool does not know which companies those are and never guesse
   research also uses. Run from this repository,
   the tool reads that file by default; nothing is copied. To add, drop or correct a
   company, edit that file, and both tools follow.
-- The tool applies the backend's rule (`AllowList.java`) to it. An entry is used only when
-  `"included"` is `true` and it has a `fortune500.rank` from 1 to 500, at least one `finra`
-  firm with a name and a `crd` number, and at least one alias. An entry marked
-  `"included": false` is left out and counted; an entry marked included but missing any of
-  that is ignored and reported, so an incomplete edit can only shrink the list.
+- The tool applies the backend's rule (`AllowList.java`) to it; the rule is in
+  [DEPLOYMENT.md](DEPLOYMENT.md#the-target-roles-the-allow-list-and-the-skills-dictionary).
+  An entry marked `"included": false` is left out and counted; an entry marked included
+  but missing a rank, a FINRA firm with a `crd` number or an alias is ignored and
+  reported, so an incomplete edit can only shrink the list.
 - A company matches when one of its **aliases** appears as whole words in the company name
   on the JobSync job, ignoring case and punctuation: the alias `citi` matches "Citi" and
   "Citi Group", and never "Citizens Bank". The company's own `name` is not an alias (a name

@@ -9,7 +9,7 @@ It answers P6 in [PRACTICES_REVIEW_2026-12.md](PRACTICES_REVIEW_2026-12.md).
 - Schema changes live in two places: `supabase/init.sql` (a new database) and
   `supabase/migrations/*.sql` (the existing one). AGENTS.md says to keep them in step by hand.
 - Migrations are pasted into the Supabase SQL editor before the PR merges
-  ([DEPLOYMENT.md](DEPLOYMENT.md), "run the migration before merging").
+  ([DEPLOYMENT.md](DEPLOYMENT.md#schema-and-migrations)).
 - Nothing records which migrations have run. If one is missed, Railway deploys the new
   API, Hibernate's `ddl-auto: validate` fails, and the API does not start.
 
@@ -54,12 +54,17 @@ backend/src/main/resources/db/migration/
        passes, and RLS is on everywhere
      - **a database built from `init.sql`, as production was:** switching Flyway on records
        the baseline and runs nothing
-2. **Owner: check that V1 matches production.** Compare a schema-only dump of the live
+2. **Owner: check that V1 matches production.** Flyway has never run in production: there
+   is no `flyway_schema_history` table, and the scripts then in `supabase/migrations/`
+   were applied by hand (state checked 2026-12-05, recorded in
+   [DEPLOYMENT.md](DEPLOYMENT.md#schema-and-migrations)). So the live schema is whatever
+   those scripts and `init.sql` produced, and V1 is only a copy of `init.sql`; this step
+   is the first comparison of the two. Compare a schema-only dump of the live
    database with a database built from V1, for example with `pg_dump --schema-only
    --schema=public` against both and a diff. Any difference is fixed in V1 first.
 3. **Owner: switch it on.** Set `FLYWAY_ENABLED=true` on the Railway service and redeploy.
-   On the existing database, Flyway records V1 as already applied and runs nothing.
-   Rollback is unsetting the variable.
+   The live database has no history table, so Flyway baselines it: it records V1 as
+   already applied and runs nothing. Rollback is unsetting the variable.
 4. **PR 2: make Flyway the only source.**
    - Move the three Postgres tests from `init.sql` onto Flyway. They also check that the
      dated `supabase/migrations/` scripts are re-runnable; those checks go with the scripts.
@@ -67,8 +72,8 @@ backend/src/main/resources/db/migration/
    - Default `FLYWAY_ENABLED` to true.
    - From then on, a schema change is a `V<n>__*.sql` file in the PR, applied when the API
      starts. Nobody pastes SQL by hand.
-5. **Docs (with PR 2):** update DEPLOYMENT.md (remove the "run the migration before
-   merging" sections), AGENTS.md (Database rules) and CODEBASE_STRUCTURE.md.
+5. **Docs (with PR 2):** update DEPLOYMENT.md (its "Schema and migrations" section: the
+   scripts, checks and run steps go), AGENTS.md (Database rules) and CODEBASE_STRUCTURE.md.
 
 ### Every migration after this: expand, then contract
 

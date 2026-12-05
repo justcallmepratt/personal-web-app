@@ -7,11 +7,10 @@ differs from older ones, so check `node_modules/next/dist/docs/` before using an
 ```bash
 pnpm install
 pnpm dev              # http://localhost:3000
-pnpm test             # Vitest (pnpm test:coverage for the coverage thresholds)
-pnpm lint
-pnpm exec tsc --noEmit
-pnpm build
+pnpm test:coverage    # Vitest with the coverage thresholds
 ```
+
+The checks to run before a pull request are in [../AGENTS.md](../AGENTS.md#checks).
 
 ## Content
 
@@ -30,7 +29,9 @@ endpoint and always reads the repo content.
 
 The contact form posts to this app's own `POST /api/contact` (`src/app/api/contact/route.ts`),
 which relays to the API when `BACKEND_URL` is set and otherwise sends mail over SMTP
-(`MAIL_*`, `CONTACT_NOTIFY_TO`). Variables are documented in the root `.env.example`.
+(`MAIL_*`, `CONTACT_NOTIFY_TO`); the order of attempts is in
+[Contact delivery](../docs/DEPLOYMENT.md#contact-delivery). Variables are documented in the
+root `.env.example`.
 
 ## More
 
