@@ -52,17 +52,17 @@ How the site is built, deployed and configured, and what is still outstanding. S
 One list, in order. Nothing done is on it; what is done is in the Roadmap page in Notion
 ([Planning docs](../README.md#planning-docs)), which is no longer kept current.
 
-**First, before merging the content-suggestions pull request:** run
-`supabase/migrations/2026-11-21_content_suggestions.sql` on the Supabase database
-([steps and order](#content-suggestions-run-the-migration-before-merging)). The API will
+**First, check that the content-suggestions migration has been run** (its pull request,
+#86, is merged): `supabase/migrations/2026-11-21_content_suggestions.sql` on the Supabase
+database ([steps](#content-suggestions-run-the-migration-before-merging)). The API will
 not start without that table.
 
-**And before merging the market-research pull request:** run
-`supabase/migrations/2026-11-21_market_research.sql` the same way
-([steps and order](#market-research-run-the-migration-before-merging)). The job itself
+**And that the market-research migration has been run** (also #86):
+`supabase/migrations/2026-11-21_market_research.sql`, the same way
+([steps](#market-research-run-the-migration-before-merging)). The job itself
 stays off until its three variables are set ([turn it on](#turn-on-market-research)).
 
-**Also, once, on the live database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
+**Done on the live database on 2026-12-05; repeat on any new or restored database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
 as `postgres` in the Supabase SQL editor. It takes every privilege on `public` away from
 `anon` and `authenticated` (Supabase grants them all by default; row level security was the
 only thing standing in the way), also revokes `EXECUTE` on functions in `public` from `PUBLIC`, which they inherit, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is not affected; running it again
@@ -94,10 +94,10 @@ table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0`.
 6. **Security follow-ups** (Swagger behind GitHub sign-in, Content-Security-Policy,
    contact rate limit, two CodeQL alerts to dismiss) are under "Security follow-ups" in
    the [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8) in Notion.
-7. **Dependabot PR #38** (Maven wrapper 3.10.0 → 3.10.1) is held: its diff rewrites
-   `backend/mvnw.cmd` with CRLF line endings. Once the file is stored as LF
-   ([practices review P15](PRACTICES_REVIEW_2026-12.md)), ask Dependabot to recreate it, then
-   review it.
+7. **Dependabot PR #38** (Maven wrapper 3.10.0 → 3.10.1) was closed without merging
+   because its diff rewrote `backend/mvnw.cmd` with CRLF line endings. The file is now
+   stored as LF ([practices review P15](PRACTICES_REVIEW_2026-12.md)) and the wrapper is on
+   3.10.2 (#93), so nothing is left to do here.
 8. **Product work, not operations:** Vercel Web Analytics (decided, not
    added); turning on the weekly market research (built, off:
    [steps](#turn-on-market-research)); the monorepo move (later);
@@ -301,7 +301,7 @@ messages; the Vercel variables then serve as the fallback.
 
 ## Content suggestions: run the migration before merging
 
-The suggest-and-approve feature adds a table, `content_suggestions`. The API runs
+The suggest-and-approve feature (merged in #86) adds a table, `content_suggestions`. The API runs
 Hibernate with `ddl-auto: validate`, so **the API will not start if the table is
 missing**, and Railway deploys `main` on every push. The order that is safe:
 
@@ -333,7 +333,7 @@ What to know when using it:
 
 ## Market research: run the migration before merging
 
-The weekly market research adds three tables, `market_research_runs`,
+The weekly market research (merged in #86) adds three tables, `market_research_runs`,
 `market_role_totals` and `market_skill_counts`. As with content suggestions, the API runs Hibernate with
 `ddl-auto: validate`, so **the API will not start if they are missing**, and Railway
 deploys `main` on every push. The order that is safe:

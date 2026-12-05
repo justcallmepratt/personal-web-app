@@ -74,7 +74,7 @@ The gaps fall into four areas:
 
 ## Suggested order
 
-1. P3: small, and it removes day-to-day friction.
+1. P3: done.
 2. P7 and P8: owner settings, a few minutes each.
 4. P6: the largest. It changes how you deploy, so it needs a short plan first.
 5. P12: a workflow habit. The PR template from the baseline kit now asks for one logical change per PR.

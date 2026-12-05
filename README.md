@@ -3,7 +3,7 @@
 [![CI](https://github.com/justcallmepratt/personal-web-app/actions/workflows/ci.yml/badge.svg)](https://github.com/justcallmepratt/personal-web-app/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/justcallmepratt/personal-web-app/actions/workflows/codeql.yml/badge.svg)](https://github.com/justcallmepratt/personal-web-app/actions/workflows/codeql.yml)
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk)](https://openjdk.org/projects/jdk/21/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?style=flat&logo=springboot)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?style=flat&logo=springboot)](https://spring.io/projects/spring-boot)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000?style=flat&logo=nextdotjs)](https://nextjs.org)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat&logo=tailwindcss)](https://tailwindcss.com)
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-000?style=flat&logo=vercel)](https://vercel.com)
@@ -53,8 +53,8 @@ It is not a micro-frontend; see [Athlink demo](docs/DEPLOYMENT.md#athlink-demo).
 | Layer | Technology | Version |
 |---|---|---|
 | Backend runtime | Java (Amazon Corretto in Docker) | 21 |
-| Backend framework | Spring Boot | 4.1 |
-| Backend ORM | Spring Data JPA + Hibernate | 7.4 (resolved by Boot 4.1) |
+| Backend framework | Spring Boot | 4.2 |
+| Backend ORM | Spring Data JPA + Hibernate | 7.4 (resolved by Boot 4.2) |
 | Database | Supabase Postgres (backend only) | — |
 | JWT | jjwt | 0.13 |
 | API docs | springdoc-openapi | 3.2 |
@@ -218,7 +218,7 @@ Interactive docs at `/swagger-ui/index.html` on a running instance; health at
 | `GET` | `/api/contact/validate-email` | public | Check an email address |
 | `POST` | `/api/admin/auth/login` | — | Returns JWT; 503 until `ADMIN_PASSWORD_HASH` is set; 429 after too many failures |
 | `GET` | `/api/admin/messages` | JWT | Contact message inbox |
-| `PATCH` | `/api/admin/messages/{id}/read` | JWT | Toggle read status |
+| `PATCH` | `/api/admin/messages/{id}/read` | JWT | Set read status (`?read=`, default true) |
 
 The frontend also has its own `POST /api/contact` route handler, which relays to the
 API when `BACKEND_URL` is set and otherwise sends mail itself.

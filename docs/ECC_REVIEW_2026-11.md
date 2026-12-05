@@ -72,7 +72,7 @@
 | 31 | Low | admin | `api/session/route.ts` re-implements `readJsonBody` and counts UTF-16 units, not bytes | Note |
 | 32 | Info | frontend | `knip` finds 10 exports used only in their own file, such as `PLANNED_HEADING`, `withTimeout`, `KAFKA_LIMITS` and `socialImage`. Removing `export` is enough | Note |
 | 33 | Info | live DB | Two leftover tables: `_RLS Check 2` and `_rls_trigger_check` | Done: dropped by the owner, 2026-11-24 |
-| 34 | Info | repo | `ecc:harness-audit` scored 15/29. The root has no `CLAUDE.md` or `AGENTS.md`, and there is no `.claude/settings.json` or `.mcp.json`. Quality gates scored 10/10 | Note |
+| 34 | Info | repo | `ecc:harness-audit` scored 15/29. The root had no `CLAUDE.md` or `AGENTS.md`, and there was no `.claude/settings.json` or `.mcp.json`. Quality gates scored 10/10 | Partly fixed: root `CLAUDE.md`, `AGENTS.md` and `.claude/settings.json` now exist; there is still no `.mcp.json` |
 
 ## Dropped as false positives or already handled
 

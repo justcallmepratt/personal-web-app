@@ -23,8 +23,8 @@ Pages get their data through `src/lib/api.ts`.
   Spring Boot API and fall back to `src/content/index.ts` if it is down or slow.
 
 `src/content/index.ts` is the owner's real profile and the site is public: add only
-confirmed facts. There is no `public/cv.pdf`; the "Download CV" button appears once
-`profile.cvUrl` is set (add the file, then set `cvUrl: '/cv.pdf'`). Certifications live
+confirmed facts. There is no `public/cv.pdf`; the "Download CV" button always points at the
+PDF generated from the site content and ignores `profile.cvUrl`. Certifications live
 in the same file and are served by `api.getCertifications()`, which has no API
 endpoint and always reads the repo content.
 
