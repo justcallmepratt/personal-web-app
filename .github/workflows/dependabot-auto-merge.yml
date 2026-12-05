@@ -82,7 +82,8 @@ jobs:
         run: gh pr merge "$PR_URL" --squash --auto --delete-branch
 
       - name: Ask for manual review
-        if: steps.policy.outputs.merge != 'true'
+        # Once per PR: later events (each rebase is a synchronize) would repeat it.
+        if: steps.policy.outputs.merge != 'true' && (github.event.action == 'opened' || github.event.action == 'reopened')
         env:
           DEPENDENCIES: ${{ steps.meta.outputs.dependency-names }}
           REASON: ${{ steps.policy.outputs.reason }}
@@ -91,6 +92,6 @@ jobs:
             --body "**Needs manual review:** $REASON. Updated: \`$DEPENDENCIES\`. Check the changelogs, then merge by hand if it looks right."
 
       - name: Label major updates
-        if: steps.policy.outputs.merge != 'true' && steps.meta.outputs.update-type == 'version-update:semver-major'
+        if: (github.event.action == 'opened' || github.event.action == 'reopened') && steps.policy.outputs.merge != 'true' && steps.meta.outputs.update-type == 'version-update:semver-major'
         continue-on-error: true  # the label may not exist yet
         run: gh pr edit "$PR_URL" --add-label "major-update"
