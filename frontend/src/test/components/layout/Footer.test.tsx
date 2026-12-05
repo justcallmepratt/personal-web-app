@@ -35,6 +35,22 @@ describe('Footer', () => {
     expect(link).toHaveClass('inline-flex', 'min-h-6', 'items-center')
   })
 
+  it('keeps the brand name on one line without changing the text', () => {
+    render(<Footer />)
+    const brand = screen.getByText('CD PROJEKT RED')
+    expect(brand.tagName).toBe('SPAN')
+    expect(brand).toHaveClass('whitespace-nowrap')
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(DISCLAIMER_SHORT)
+  })
+
+  it('separates the two items with an aria-hidden dot shown from sm up only', () => {
+    render(<Footer />)
+    const sep = screen.getByRole('contentinfo').querySelector('span[aria-hidden="true"]')
+    expect(sep).not.toBeNull()
+    expect(sep).toHaveTextContent('·')
+    expect(sep).toHaveClass('hidden', 'sm:inline')
+  })
+
   it('defaults to the current year', () => {
     render(<Footer />)
     expect(screen.getByRole('contentinfo')).toHaveTextContent(String(new Date().getFullYear()))
