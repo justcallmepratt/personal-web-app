@@ -30,8 +30,13 @@ describe('site content', () => {
     expect(profile.socials).toEqual({ linkedin: 'https://linkedin.com/in/prathamsachan' })
   })
 
-  // Off-site demos, each deployed from its own repo: Athlink (Athllinkmvp-DEMO) and Ledger (ledger-demo).
-  const OFF_SITE_DEMOS = ['https://athllinkmvp-demo.vercel.app/', 'https://ledger-core-demo.vercel.app']
+  // Off-site demos, each deployed from its own repo: Athlink (Athllinkmvp-DEMO), Ledger (ledger-demo)
+  // and Vibe Engine (vibe-engine-xp-demo).
+  const OFF_SITE_DEMOS = [
+    'https://athllinkmvp-demo.vercel.app/',
+    'https://ledger-core-demo.vercel.app',
+    'https://vibe-engine-xp-demo.vercel.app',
+  ]
 
   it('links projects only to the owner\'s GitHub, to pages of this site or to a listed off-site demo', () => {
     for (const p of projects) {
@@ -85,6 +90,14 @@ describe('site content', () => {
       expect(c.date).toBeUndefined()
       expect(c.credentialId).toBeUndefined()
       expect(c.url).toBeUndefined()
+    }
+  })
+
+  it('points every on-site project image at a file in public/', () => {
+    const local = projects.filter((p) => p.imageUrl.startsWith('/'))
+    expect(local.length).toBeGreaterThan(0)
+    for (const p of local) {
+      expect(existsSync(join(process.cwd(), 'public', p.imageUrl)), p.imageUrl).toBe(true)
     }
   })
 })

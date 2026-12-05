@@ -121,7 +121,7 @@ export const projects: Project[] = [
     stack: ['Python', 'spotipy', 'Spotify Web API', 'Claude', 'PostgreSQL'],
     demoUrl: 'https://vibe-engine-xp-demo.vercel.app',
     repoUrl: 'https://github.com/justcallmepratt/vibe-engine',
-    imageUrl: '',
+    imageUrl: '/projects/vibe-engine-demo.webp',
     featured: true,
     sortOrder: 4,
     createdAt: '2026-12-05',
