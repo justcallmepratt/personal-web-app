@@ -17,9 +17,10 @@ export const MX_TIMEOUT_MS = 2_000
 export const SMTP_TIMEOUT_MS = 10_000
 
 const LIMITS = { name: 100, email: 255, subject: 200, body: 2000 } as const
-// No ? & = # % or quotes: they are not needed in real addresses and let a
-// visitor smuggle parameters into mailto: links and headers downstream.
-const EMAIL = /^[^\s@?&=#%"']+@[^\s@?&=#%"']+\.[^\s@?&=#%"']+$/
+// No ? & = # % or double quotes: they are not needed in real addresses and let
+// a visitor smuggle parameters into mailto: links and headers downstream. An
+// apostrophe is valid (o'brien) and harmless, so it stays allowed.
+const EMAIL = /^[^\s@?&=#%"]+@[^\s@?&=#%"]+\.[^\s@?&=#%"]+$/
 
 // Common throwaway inbox providers.
 const DISPOSABLE = new Set([

@@ -43,8 +43,8 @@ describe('validatePayload', () => {
     expect(r).toMatchObject({ ok: false, status: 400 })
   })
 
-  it.each(['a?bcc=x@example.test', 'a&b@example.test', 'a=b@example.test', 'a#b@example.test', 'a%41@example.test', 'a"b@example.test', "a'b@example.test", 'a@exa?mple.test', 'a@example.test?subject=x'])(
-    'rejects an address with a URL-significant character or quote: %s',
+  it.each(['a?bcc=x@example.test', 'a&b@example.test', 'a=b@example.test', 'a#b@example.test', 'a%41@example.test', 'a"b@example.test', 'a@exa?mple.test', 'a@example.test?subject=x'])(
+    'rejects an address with a URL-significant character or double quote: %s',
     (email) => {
       const r = validatePayload({ ...valid, email })
       expect(r.ok).toBe(false)
@@ -53,7 +53,7 @@ describe('validatePayload', () => {
   )
 
   it('still accepts ordinary addresses with + . _ -', () => {
-    for (const email of ['a.b+tag@example.test', 'first_last-1@sub.example.test']) {
+    for (const email of ['a.b+tag@example.test', 'first_last-1@sub.example.test', "o'brien@example.test"]) {
       expect(validatePayload({ ...valid, email }).ok).toBe(true)
     }
   })
