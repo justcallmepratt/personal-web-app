@@ -19,6 +19,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SecurityHeadersTest {
 
     @Autowired MockMvc mockMvc;
+    @Autowired com.resume.security.JwtUtil jwt;
+
+    /** SecurityConfig denies unlisted paths, so the framework's own 404 and 405 are only seen behind a token. */
+    private String admin() { return "Bearer " + jwt.generate("admin"); }
 
     @Test
     void sendsHstsAndReferrerPolicyEvenOverPlainHttp() throws Exception {
@@ -29,8 +33,13 @@ class SecurityHeadersTest {
     }
 
     @Test
-    void anUnknownPathIsA404NotA500() throws Exception {
-        mockMvc.perform(get("/api/does-not-exist"))
+    void anUnknownPathIsDeniedForAnonymousCallers_notA500() throws Exception {
+        mockMvc.perform(get("/api/does-not-exist")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anUnknownAdminPathIsA404NotA500() throws Exception {
+        mockMvc.perform(get("/api/admin/does-not-exist").header("Authorization", admin()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.success").value(false))
             .andExpect(jsonPath("$.message").value("Not Found"));
@@ -38,7 +47,8 @@ class SecurityHeadersTest {
 
     @Test
     void aWrongMethodIsA405WithItsAllowHeader() throws Exception {
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/profile"))
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/messages")
+                .header("Authorization", admin()))
             .andExpect(status().isMethodNotAllowed())
             .andExpect(header().exists("Allow"));
     }
