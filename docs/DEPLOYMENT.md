@@ -623,7 +623,9 @@ a demo change is made in `frontend`.
   `apps/admin`, `apps/kafka`) get one grouped PR for all minor and patch bumps; majors
   arrive one per dependency. Maven groups Spring Boot and jjwt and GitHub Actions are
   grouped, all limited to minor and patch. It also watches the Docker base images
-  (`backend/`, `frontend/`) and `docker-compose.yml`. Alerts and security updates are on.
+  (`backend/`, `frontend/`) and `docker-compose.yml`, but never proposes a major bump of
+  the Node or Corretto images, or a minor or major bump of the Maven image (its tag carries the
+  JDK): runtimes stay on LTS lines and move by hand. Alerts and security updates are on.
 - **Auto-merge** (`dependabot-auto-merge.yml`): it does not approve anything. It runs
   `gh pr merge --auto`, which merges once the required checks pass, and only for npm and
   Maven PRs: development and indirect dependencies on patch or minor bumps, production
