@@ -146,7 +146,7 @@ export default function HudFrame({ build }: { build?: string }) {
 
       <aside
         aria-label="Display"
-        className="hud-status hud-fringe fixed inset-x-0 bottom-0 z-40 box-content h-7 pb-[env(safe-area-inset-bottom)] flex items-center gap-4 px-3 bg-cp-dark/90 backdrop-blur border-t border-cp-border font-[var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-cp-muted print:hidden"
+        className="hud-status hud-fringe fixed inset-x-0 bottom-0 z-40 box-content h-8 pb-[env(safe-area-inset-bottom)] flex items-center gap-3 sm:gap-4 px-3 bg-cp-dark/90 backdrop-blur border-t border-cp-border font-[var(--font-mono)] text-xs uppercase tracking-[0.16em] text-cp-muted print:hidden"
       >
         <div aria-hidden="true" ref={barRef} className="hud-progress" />
         {/* The sector waits for mount (clock set): on a 404 the server renders
@@ -178,7 +178,7 @@ export default function HudFrame({ build }: { build?: string }) {
           aria-keyshortcuts="Control+K Meta+K"
           data-sfx-silent
           onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-          className="ml-auto md:ml-0 inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-yellow hover:text-cp-teal focus-visible:-outline-offset-2 whitespace-nowrap"
+          className="ml-auto md:ml-0 inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-yellow hover:text-cp-teal focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           Jump<span className="sr-only"> to a page</span>
           <span aria-hidden="true" className="hidden sm:inline">&nbsp;[ctrl k]</span>
@@ -187,7 +187,7 @@ export default function HudFrame({ build }: { build?: string }) {
           type="button"
           aria-pressed={fxOn}
           onClick={() => setFx(!fxOn)}
-          className="inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
+          className="inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           FX<span className="sr-only"> visual effects</span>
           <span aria-hidden="true">: {fxOn ? 'on' : 'off'}</span>
@@ -201,7 +201,7 @@ export default function HudFrame({ build }: { build?: string }) {
             setSfx(!sfxOn)
             if (!sfxOn) playSfx('on')
           }}
-          className="inline-flex items-center min-h-6 px-2 cursor-pointer uppercase tracking-[0.2em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
+          className="inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           SFX<span className="sr-only"> interface sounds</span>
           <span aria-hidden="true">: {sfxOn ? (sfxMuted ? 'muted' : 'on') : 'off'}</span>

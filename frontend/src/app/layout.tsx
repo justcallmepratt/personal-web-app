@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       {/* Bottom padding keeps the footer clear of the fixed HUD status bar. No
           background here: it lives on <html> (globals.css). */}
-      <body className="min-h-full flex flex-col text-cp-text pb-[calc(1.75rem+env(safe-area-inset-bottom))] print:pb-0">
+      <body className="min-h-full flex flex-col text-cp-text pb-[calc(2rem+1px+env(safe-area-inset-bottom))] print:pb-0">
         {/* Before first paint: restore the FX switch and the boot flag (lib/fxScript.ts). A constant string, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: FX_INIT_SCRIPT }} />
         <BootScreen />

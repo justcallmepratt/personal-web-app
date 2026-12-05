@@ -80,9 +80,9 @@ html {
   background-size: 40px 40px;
   background-attachment: fixed;
   /* Anchors and keyboard focus stop clear of the sticky navbar (57px) and the
-     fixed status bar (28px), so a focused control is never hidden under them. */
+     fixed status bar (32px), so a focused control is never hidden under them. */
   scroll-padding-top: 72px;
-  scroll-padding-bottom: 44px;
+  scroll-padding-bottom: 48px;
 }
 
 /* The body has no background of its own: the page background and grid are on
@@ -265,7 +265,7 @@ body {
   opacity: 1;
 }
 
-/* Brackets frame the area between the navbar (57px) and the status bar (28px).
+/* Brackets frame the area between the navbar (57px) and the status bar (32px).
    z-index 30: over the page, under the navbar and its mobile menu (40). */
 .hud-corner {
   display: none;
@@ -279,8 +279,8 @@ body {
 
 .hud-corner-tl { top: 63px; left: 4px; border-top-width: 2px; border-left-width: 2px; }
 .hud-corner-tr { top: 63px; right: 4px; border-top-width: 2px; border-right-width: 2px; }
-.hud-corner-bl { bottom: 34px; left: 4px; border-bottom-width: 2px; border-left-width: 2px; }
-.hud-corner-br { bottom: 34px; right: 4px; border-bottom-width: 2px; border-right-width: 2px; }
+.hud-corner-bl { bottom: 38px; left: 4px; border-bottom-width: 2px; border-left-width: 2px; }
+.hud-corner-br { bottom: 38px; right: 4px; border-bottom-width: 2px; border-right-width: 2px; }
 
 .hud-gauge {
   display: none;
