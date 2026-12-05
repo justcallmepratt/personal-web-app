@@ -49,7 +49,7 @@ cors:
   allowed-origins: ${CORS_ORIGIN:http://localhost:3000}
 
 request:
-  # Largest request body accepted on /api/**, in bytes. The default (96 KiB) admits the
+  # Largest request body accepted on any request, in bytes. The default (96 KiB) admits the
   # largest valid admin suggestion with every character escaped as a six-byte \uXXXX.
   max-body-bytes: ${MAX_REQUEST_BODY_BYTES:98304}
 

@@ -112,15 +112,18 @@ class RequestSizeLimitFilterTest {
     }
 
     @Test
-    void pathsOutsideTheApiAreLeftAlone() throws Exception {
+    void theLimitAppliesToEveryPath_notOnlyApiPaths() throws Exception {
         RequestSizeLimitFilter filter = new RequestSizeLimitFilter(10);
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        AtomicInteger reached = new AtomicInteger();
 
-        filter.doFilter(declared("/actuator/health", new byte[1_000]), response, (req, res) -> reached.incrementAndGet());
+        for (String path : new String[] {"/actuator/health", "/%61pi/contact", "/anything"}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            AtomicInteger reached = new AtomicInteger();
 
-        assertThat(reached).hasValue(1);
-        assertThat(response.getStatus()).isEqualTo(200);
+            filter.doFilter(declared(path, new byte[1_000]), response, (req, res) -> reached.incrementAndGet());
+
+            assertThat(reached).as(path).hasValue(0);
+            assertThat(response.getStatus()).as(path).isEqualTo(413);
+        }
     }
 
     @Test

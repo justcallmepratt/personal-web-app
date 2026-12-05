@@ -185,7 +185,7 @@ curl -s $A/actuator/env         # 500
 
 ## 10. Body-size checks trust `Content-Length` (Low) — API fixed; Next.js routes open
 
-**Update 2026-12-05:** the Spring API had no limit at all (a 15 MB JSON body was parsed before validation). `RequestSizeLimitFilter` now answers 413 for a declared `Content-Length` over 96 KiB and counts bytes while reading, so a chunked body is cut off too; `LoginRequest` fields have `@Size`. **Still open:** the `frontend` contact route and both `kafka/produce` routes below.
+**Update 2026-12-05:** the Spring API had no limit at all (a 15 MB JSON body was parsed before validation). `RequestSizeLimitFilter` (applied to every request, not by path) now answers 413 for a declared `Content-Length` over 96 KiB and counts bytes while reading, so a chunked body is cut off too; `LoginRequest` fields have `@Size`. **Still open:** the `frontend` contact route and both `kafka/produce` routes below.
 
 **What:** `frontend/src/app/api/contact/route.ts` and both `kafka/produce` routes reject large bodies by header only. A chunked request skips that check before `request.json()`.
 

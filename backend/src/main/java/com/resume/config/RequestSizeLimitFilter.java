@@ -20,7 +20,9 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Caps the size of request bodies on the JSON API ({@code /api/**}) before any of it is parsed.
+ * Caps the size of request bodies on every request before any of it is parsed. There is no path
+ * condition: the raw request URI is not what Spring maps (percent-encoded letters such as
+ * {@code /%61pi/contact} still reach {@code /api/contact}), and no endpoint here needs a large body.
  *
  * <ol>
  *   <li>A declared {@code Content-Length} over the limit is answered with 413 without
@@ -48,11 +50,6 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
 
     public RequestSizeLimitFilter(@Value("${request.max-body-bytes:98304}") long maxBytes) {
         this.maxBytes = maxBytes > 0 ? maxBytes : DEFAULT_MAX_BYTES;
-    }
-
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/api/");
     }
 
     @Override

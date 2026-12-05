@@ -47,6 +47,25 @@ class RequestSizeLimitIntegrationTest {
     }
 
     @Test
+    void anEncodedPathCannotSkipTheLimit() throws Exception {
+        for (String path : new String[] {"/%61pi/contact", "/api/%63ontact", "/%61pi/admin/auth/login"}) {
+            int status = mockMvc.perform(post(java.net.URI.create(path)).contentType(MediaType.APPLICATION_JSON)
+                            .content(contactJson(200_000)))
+                    .andReturn().getResponse().getStatus();
+            assertThat(status).as(path).isEqualTo(413);
+        }
+    }
+
+    @Test
+    void theEncodedPathReallyReachesTheApi_soTheLimitMattersThere() throws Exception {
+        // A small body gets past security and the firewall and is handled by /api/contact.
+        int status = mockMvc.perform(post(java.net.URI.create("/%61pi/contact")).contentType(MediaType.APPLICATION_JSON)
+                        .content(contactJson(5_000)))
+                .andReturn().getResponse().getStatus();
+        assertThat(status).isEqualTo(400);   // the contact DTO's own field-size error, not 403 or 404
+    }
+
+    @Test
     void anOversizedLoginBodyIsRefusedToo() throws Exception {
         mockMvc.perform(post("/api/admin/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"admin\",\"password\":\"" + "p".repeat(200_000) + "\"}"))
