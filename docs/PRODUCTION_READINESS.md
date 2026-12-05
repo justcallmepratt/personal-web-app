@@ -61,4 +61,5 @@ cost, and the network is not homogeneous.
 - [ ] The container runs as a non-root user.
 - [ ] Every input from outside is validated at the edge. Every call outward has an allowlist
       where the target comes from user input (SSRF).
-- [ ] Dependencies are updated on a schedule (Dependabot), and image and code scanning run in CI.
+- [ ] Dependencies are updated on a schedule (Dependabot), and CodeQL code scanning runs in CI. No
+      container image scan runs yet.

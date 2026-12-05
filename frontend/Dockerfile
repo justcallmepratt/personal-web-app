@@ -1,5 +1,5 @@
 # ── base ──────────────────────────────────────────────────────────────────────
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 RUN corepack enable && corepack prepare pnpm@9 --activate
 
 # ── deps ──────────────────────────────────────────────────────────────────────
@@ -23,7 +23,7 @@ ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME \
 RUN pnpm build
 
 # ── runtime (standalone) ──────────────────────────────────────────────────────
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
