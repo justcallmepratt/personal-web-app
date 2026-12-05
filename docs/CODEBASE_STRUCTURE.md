@@ -381,7 +381,7 @@ Tests (`backend/src/test/`): Mockito unit tests for services and security,
 context on the `test` profile. H2 cannot create the `JSONB` tables there (the failed
 DDL is only logged), so that profile never exercises the profile, project or experience
 tables. `persistence/PostgresPersistenceTest` covers them: Testcontainers starts
-PostgreSQL 15 (the major version in `docker-compose.yml`), `supabase/init.sql` is run
+PostgreSQL 17 (the major version production runs), `supabase/init.sql` is run
 unchanged, the application starts with Hibernate in `validate` mode, and the test
 round-trips each entity, checks the JSONB columns and indexes, and calls every
 repository query method. `persistence/PostgresSuggestionTest` does the same for

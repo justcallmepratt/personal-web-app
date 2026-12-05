@@ -82,7 +82,7 @@ class PostgresSuggestionTest {
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
-            DockerImageName.parse(System.getProperty("postgres.image", "postgres:15-alpine"))
+            DockerImageName.parse(System.getProperty("postgres.image", "postgres:17-alpine"))
                     .asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("postgres")
             .withUsername("postgres")

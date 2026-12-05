@@ -46,8 +46,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>Needs Docker. Without it the class is skipped ("Docker is not available") instead of
  * failing or hanging; CI fails the build if that happens there.
  *
- * <p>The image defaults to the major version in {@code docker-compose.yml} and can be
- * changed with {@code -Dpostgres.image=postgres:17-alpine}.
+ * <p>The image defaults to {@code postgres:17-alpine}, the major version production runs, and
+ * can be changed with {@code -Dpostgres.image=postgres:15-alpine}.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(properties = {
@@ -69,7 +69,7 @@ class PostgresPersistenceTest {
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
-            DockerImageName.parse(System.getProperty("postgres.image", "postgres:15-alpine"))
+            DockerImageName.parse(System.getProperty("postgres.image", "postgres:17-alpine"))
                     .asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("postgres")
             .withUsername("postgres")
