@@ -6,7 +6,7 @@ Which document answers which question, and everything still open across the revi
 
 | File | What it is for | Who |
 |---|---|---|
-| [README.md](../README.md) | What the site is, how to run it, API reference, contributing | visitor, owner |
+| [README.md](../README.md) | What the site is, quick start, architecture, key decisions, tech stack, running it locally, API reference, licence | visitor, owner |
 | [SECURITY.md](../SECURITY.md) | How to report a security issue | visitor |
 | [AGENTS.md](../AGENTS.md) | Layout, checks and rules for coding agents (`CLAUDE.md` imports it) | agent |
 | `frontend/`, `apps/admin/`, `apps/kafka/` `AGENTS.md` | Per-app warning: read the Next.js 16 docs in `node_modules` first | agent |
