@@ -10,7 +10,7 @@ COPY src ./src
 RUN mvn clean package -DskipTests -B -q
 
 # ── runtime stage ─────────────────────────────────────────────────────────────
-FROM amazoncorretto:21-alpine AS runtime
+FROM amazoncorretto:27-alpine AS runtime
 WORKDIR /app
 
 # Non-root user (12-factor: security)
