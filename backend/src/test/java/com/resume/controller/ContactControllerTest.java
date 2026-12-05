@@ -3,6 +3,7 @@ package com.resume.controller;
 import tools.jackson.databind.ObjectMapper;
 import com.resume.dto.ContactRequest;
 import com.resume.model.Message;
+import com.resume.security.ClientAddressResolver;
 import com.resume.security.JwtFilter;
 import com.resume.security.JwtUtil;
 import com.resume.service.ContactService;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ContactController.class)
+@Import(ClientAddressResolver.class)
 @AutoConfigureMockMvc(addFilters = false)
 class ContactControllerTest {
 
@@ -51,6 +54,21 @@ class ContactControllerTest {
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    void postContact_keysTheRateLimitOnTheProxyAddedAddress_notOnWhatTheCallerSent() throws Exception {
+        when(rateLimiter.isAllowed(anyString())).thenReturn(false);
+        String body = objectMapper.writeValueAsString(
+                new ContactRequest("Bob", "bob@example.com", "Hi", "Payload body text here"));
+
+        for (String forged : new String[] {"192.0.2.1", "192.0.2.2", "<script>"}) {
+            mockMvc.perform(post("/api/contact")
+                            .header("X-Forwarded-For", forged + ", 203.0.113.7")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+        }
+        verify(rateLimiter, org.mockito.Mockito.times(3)).isAllowed("203.0.113.7");
     }
 
     @Test

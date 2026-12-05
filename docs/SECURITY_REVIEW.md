@@ -18,8 +18,8 @@ Status key: **Fixed** means fixed in the PR that added this file, with tests. **
 | # | Severity | Finding | Status |
 |---|----------|---------|--------|
 | 1 | High | `GET /api/contact/validate-email` let anyone send DNS queries to a host and port they chose (SSRF) | Fixed |
-| 2 | Medium | Admin sign-in limiter: the per-client key is forgeable, and the shared bucket can lock out the owner | Owner + Open |
-| 3 | Medium | Contact rate limit trusts the forwarded client address, and limiter memory never shrank | Memory: Fixed; rest: Owner + Open |
+| 2 | Medium | Admin sign-in limiter: the per-client key is forgeable, and the shared bucket can lock out the owner | Key: Fixed (see #2); lockout lever: Owner + Open |
+| 3 | Medium | Contact rate limit trusts the forwarded client address, and limiter memory never shrank | Fixed in code; Railway header behaviour unverified; relay secret: Owner + Open |
 | 4 | Medium | No Content-Security-Policy on any app | Owner |
 | 5 | Medium | Swagger UI and the OpenAPI spec are public | Owner |
 | 6 | Low | A line break in the contact subject reached `setSubject` on the API's mail path | Fixed |
@@ -56,7 +56,9 @@ The 3-second timeout shows the API tried to reach `192.0.2.1:53`. `192.0.2.1` is
 - Tests: `EmailValidationEdgeCaseTest` (`rejects_domains_that_are_not_plain_hostnames`, `accepts_plain_hostnames`).
 - After deploy, the second command above returns 422 at once.
 
-## 2. Admin sign-in limiter (Medium) — Owner + Open
+## 2. Admin sign-in limiter (Medium) — Key fixed; lockout lever Owner + Open
+
+**Update 2026-12-05:** `AdminController` and `ContactController` now share `ClientAddressResolver`, which takes the `X-Forwarded-For` entry the trusted proxy appended (right-most; `security.trusted-proxy-hops`, default 1), not the first. A forged first entry no longer changes the key. **Still open:** the admin app does not forward the visitor's address, so all `/admin` sign-ins still share the address of the Vercel egress and the lockout lever below remains; the relay secret is the fix. See the follow-up section for what the code assumes about Railway.
 
 **What:**
 - `AdminController.clientAddress` keys the limiter on the first `X-Forwarded-For` entry, which the caller controls.
@@ -73,7 +75,9 @@ The 3-second timeout shows the API tried to reach `192.0.2.1:53`. `192.0.2.1` is
 
 With real per-client buckets, the overall cap can be raised so that it stops being a lockout lever.
 
-## 3. Contact rate limit and limiter memory (Medium)
+## 3. Contact rate limit and limiter memory (Medium) — Fixed in code; Railway behaviour unverified
+
+**Update 2026-12-05:** same resolver as #2, so the 3-per-hour limit keys on an address the caller cannot choose. Both limiter maps are now capped (10,000 keys, then new keys are refused with one WARN) and the contact form has an overall cap (30 accepted per window). **Caveat:** the `frontend` relay sends the visitor's address in `X-Forwarded-For` and Railway's proxy adds the relay's own address after it, so the API now sees the Vercel egress address, not the visitor. The per-visitor limit therefore lives only in the relay, and the API's 3-per-hour applies per egress address. See the follow-up section.
 
 **What:**
 - `ContactController.extractIp` also trusts the first `X-Forwarded-For` entry, so the 3-per-hour limit is only as strong as that header.
@@ -84,7 +88,7 @@ With real per-client buckets, the overall cap can be raised so that it stops bei
 - Both limiters now sweep expired entries once they track 1,000 addresses.
 - Tests: `RateLimitEdgeCaseTest.sweepsExpiredAddressesSoTheMapStaysBounded` and `LoginRateLimiterTest.forgetsClientsWhoseFailuresHaveExpired`.
 
-**Open:** trust the forwarded address only with the relay secret from #2.
+**Open:** trust the forwarded address only with the relay secret from #2, which would restore a per-visitor key at the API.
 
 ## 4. No Content-Security-Policy (Medium) — Owner
 
@@ -234,3 +238,6 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 ## 2026-12-05 follow-up
 
 - **Test profile in the JAR:** `application-test.yml` (sample JWT secret and admin hash) sat in `src/main/resources`, so it shipped in the production JAR. Moved to `src/test/resources`; `TestProfileNotPackagedTest` guards it. The `test` profile is only used by tests and by CI's `SPRING_PROFILES_ACTIVE: test` on `mvn verify`; no Dockerfile, Makefile or deploy path uses it.
+- **Forgeable limiter key (#2, #3):** both limiters used the first `X-Forwarded-For` entry, which a direct caller picks, so every request could get a fresh key. Now one shared `ClientAddressResolver` takes the right-most entry (`TRUSTED_PROXY_HOPS`, default 1), validated as an IP of at most 45 characters, else the socket address. **Not verified:** how Railway fills `X-Forwarded-For` (append or replace) was not checked against production; confirm with `curl -H 'X-Forwarded-For: 192.0.2.1' <api>/...` and a request log before relying on it.
+- **Unbounded limiter maps:** the contact limiter tracks at most 10,000 addresses and the login limiter 10,000 clients; when full after sweeping, new keys are refused and one WARN is logged without the key.
+- **Contact flood from many addresses:** added an overall cap, `CONTACT_RATE_LIMIT_GLOBAL_MAX` (default 30 accepted per window).

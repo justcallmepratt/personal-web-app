@@ -48,11 +48,24 @@ jwt:
 cors:
   allowed-origins: ${CORS_ORIGIN:http://localhost:3000}
 
+security:
+  # How many reverse proxies sit in front of the API. The client address used by the rate
+  # limiters is the Nth entry from the RIGHT of X-Forwarded-For, the one the last trusted
+  # proxy appended; entries further left are whatever the caller sent and are never trusted.
+  # 1 = Railway's proxy only. 0 = ignore the header and use the socket address.
+  # UNVERIFIED: how Railway fills X-Forwarded-For has not been checked against production;
+  # confirm it before relying on this (docs/SECURITY_REVIEW.md, 2026-12-05 follow-up).
+  trusted-proxy-hops: ${TRUSTED_PROXY_HOPS:1}
+
 contact:
   notify-to: ${CONTACT_NOTIFY_TO:${MAIL_USER:}}
   rate-limit:
     max-submissions: ${CONTACT_RATE_LIMIT_MAX:3}
     window-seconds:  ${CONTACT_RATE_LIMIT_WINDOW:3600}
+    # Most client addresses remembered at once; when full, new addresses are refused.
+    max-tracked-addresses: ${CONTACT_RATE_LIMIT_MAX_ADDRESSES:10000}
+    # Most submissions accepted from all clients together within the window.
+    global-max-submissions: ${CONTACT_RATE_LIMIT_GLOBAL_MAX:30}
 
 admin:
   # Failed sign-ins allowed per client address, and in total, within the window.
@@ -60,6 +73,8 @@ admin:
     max-attempts: ${ADMIN_LOGIN_MAX_ATTEMPTS:5}
     max-attempts-overall: ${ADMIN_LOGIN_MAX_ATTEMPTS_OVERALL:30}
     window-seconds: ${ADMIN_LOGIN_WINDOW_SECONDS:900}
+    # Most client addresses remembered at once; when full, new addresses are refused.
+    max-tracked-clients: ${ADMIN_LOGIN_MAX_TRACKED_CLIENTS:10000}
   username: ${ADMIN_USERNAME:admin}
   password-hash: ${ADMIN_PASSWORD_HASH:}
 

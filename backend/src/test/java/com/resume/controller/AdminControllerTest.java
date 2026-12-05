@@ -4,11 +4,13 @@ import tools.jackson.databind.ObjectMapper;
 import com.resume.model.Message;
 import com.resume.repository.MessageRepository;
 import com.resume.security.JwtFilter;
+import com.resume.security.ClientAddressResolver;
 import com.resume.security.JwtUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AdminController.class)
+@Import(ClientAddressResolver.class)
 @AutoConfigureMockMvc(addFilters = false)
 @TestPropertySource(properties = {
         "admin.username=admin",
@@ -50,12 +53,27 @@ class AdminControllerTest {
         String body = objectMapper.writeValueAsString(Map.of("username", "admin", "password", "secret"));
 
         mockMvc.perform(post("/api/admin/auth/login")
-                        .header("X-Forwarded-For", "203.0.113.7, 10.0.0.1")
+                        .header("X-Forwarded-For", "198.51.100.1, 203.0.113.7")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string("Retry-After", "900"));
 
         org.mockito.Mockito.verifyNoInteractions(passwordEncoder);
+    }
+
+    @Test
+    void login_keysTheLimiterOnTheProxyAddedAddress_notOnWhatTheCallerSent() throws Exception {
+        when(loginRateLimiter.isBlocked("203.0.113.7")).thenReturn(true);
+        when(loginRateLimiter.windowSeconds()).thenReturn(900L);
+        String body = objectMapper.writeValueAsString(Map.of("username", "admin", "password", "secret"));
+
+        // A different forged first entry each time still lands on the same, blocked, client.
+        for (String forged : new String[] {"192.0.2.1", "192.0.2.2", "not-an-ip"}) {
+            mockMvc.perform(post("/api/admin/auth/login")
+                            .header("X-Forwarded-For", forged + ", 203.0.113.7")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isTooManyRequests());
+        }
     }
 
     @Test

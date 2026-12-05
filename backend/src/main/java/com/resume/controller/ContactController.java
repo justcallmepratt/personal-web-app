@@ -2,6 +2,7 @@ package com.resume.controller;
 
 import com.resume.dto.ApiResponse;
 import com.resume.dto.ContactRequest;
+import com.resume.security.ClientAddressResolver;
 import com.resume.service.ContactService;
 import com.resume.service.EmailValidationService;
 import com.resume.service.RateLimitService;
@@ -18,13 +19,16 @@ public class ContactController {
     private final ContactService          svc;
     private final EmailValidationService  emailValidator;
     private final RateLimitService        rateLimiter;
+    private final ClientAddressResolver   clients;
 
     public ContactController(ContactService svc,
                              EmailValidationService emailValidator,
-                             RateLimitService rateLimiter) {
+                             RateLimitService rateLimiter,
+                             ClientAddressResolver clients) {
         this.svc            = svc;
         this.emailValidator = emailValidator;
         this.rateLimiter    = rateLimiter;
+        this.clients        = clients;
     }
 
     /**
@@ -45,7 +49,7 @@ public class ContactController {
      * Submit the contact form.
      * Guards:
      *  1. Bean Validation (@NotBlank, @Email, @Size)
-     *  2. IP-based rate limit (3 submissions / hour)
+     *  2. rate limit per client address, and overall (see RateLimitService)
      *  3. Email domain validation (MX check + disposable blocklist + pattern)
      */
     @PostMapping
@@ -54,7 +58,7 @@ public class ContactController {
             HttpServletRequest httpReq) {
 
         // ── 1. Rate limiting ────────────────────────────────────────────────
-        String ip = extractIp(httpReq);
+        String ip = clients.resolve(httpReq);
         if (!rateLimiter.isAllowed(ip)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .body(new ApiResponse(false,
@@ -73,14 +77,5 @@ public class ContactController {
         // ── 3. Persist + notify ─────────────────────────────────────────────
         svc.handle(req);
         return ResponseEntity.ok(new ApiResponse(true, "Message received. I'll get back to you soon."));
-    }
-
-    /** Prefer X-Forwarded-For (Vercel/Railway proxy), fall back to direct remote addr. */
-    private String extractIp(HttpServletRequest req) {
-        String forwarded = req.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();  // first hop is the real client
-        }
-        return req.getRemoteAddr();
     }
 }

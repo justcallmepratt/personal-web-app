@@ -3,6 +3,7 @@ package com.resume.controller;
 import com.resume.dto.LoginRequest;
 import com.resume.model.Message;
 import com.resume.repository.MessageRepository;
+import com.resume.security.ClientAddressResolver;
 import com.resume.security.JwtUtil;
 import com.resume.security.LoginRateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,28 +25,22 @@ public class AdminController {
     private final String adminUser;
     private final String adminPassHash;
     private final LoginRateLimiter loginLimiter;
+    private final ClientAddressResolver clients;
 
     public AdminController(JwtUtil jwt,
                            PasswordEncoder encoder,
                            MessageRepository messages,
                            LoginRateLimiter loginLimiter,
+                           ClientAddressResolver clients,
                            @Value("${admin.username:admin}") String adminUser,
                            @Value("${admin.password-hash:}") String adminPassHash) {
         this.jwt = jwt;
         this.encoder = encoder;
         this.messages = messages;
         this.loginLimiter = loginLimiter;
+        this.clients = clients;
         this.adminUser = adminUser;
         this.adminPassHash = adminPassHash;
-    }
-
-    /** Prefers the forwarded address set by the hosting proxy; falls back to the socket address. */
-    private static String clientAddress(HttpServletRequest req) {
-        String forwarded = req.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return req.getRemoteAddr();
     }
 
     @PostMapping("/auth/login")
@@ -53,7 +48,7 @@ public class AdminController {
         if (adminPassHash == null || adminPassHash.isBlank()) {
             return ResponseEntity.status(503).body(Map.of("error", "Admin not configured"));
         }
-        String client = clientAddress(httpReq);
+        String client = clients.resolve(httpReq);
         if (loginLimiter.isBlocked(client)) {
             return ResponseEntity.status(429)
                     .header("Retry-After", String.valueOf(loginLimiter.windowSeconds()))
