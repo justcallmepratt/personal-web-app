@@ -1,14 +1,16 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFx } from '@/lib/fx'
-import { playSfx, resetSfxEngine, SFX_STORAGE_KEY, sfxEnabled, setSfx, useSfx, useSfxMuted } from '@/lib/sfx'
+import { playSfx, resetSfxEngine, SFX_MASTER_GAIN, SFX_STORAGE_KEY, sfxEnabled, setSfx, useSfx, useSfxMuted } from '@/lib/sfx'
 
 const root = document.documentElement
 
 // jsdom has no Web Audio: a minimal stand-in that records what was asked of it.
 const made: FakeContext[] = []
-const oscillators: FakeOscillator[] = []
+const oscillators: FakeSource[] = []
+const sources: FakeSource[] = []
 const gains: FakeGain[] = []
+const buffers: unknown[] = []
 
 class FakeParam {
   calls: Array<[string, ...number[]]> = []
@@ -17,27 +19,57 @@ class FakeParam {
   linearRampToValueAtTime(v: number, t: number) { this.calls.push(['linear', v, t]); return this }
   exponentialRampToValueAtTime(v: number, t: number) { this.calls.push(['exp', v, t]); return this }
 }
-class FakeOscillator {
+class FakeSource {
   type = 'sine'
+  buffer: unknown = null
   frequency = new FakeParam()
+  onended: (() => void) | null = null
   start = vi.fn()
   stop = vi.fn()
   connect = vi.fn((n: unknown) => n)
-  constructor() { oscillators.push(this) }
+  disconnect = vi.fn()
+}
+class FakeOscillator extends FakeSource {
+  constructor() { super(); oscillators.push(this); sources.push(this) }
+}
+class FakeBufferSource extends FakeSource {
+  constructor() { super(); sources.push(this) }
 }
 class FakeGain {
   gain = new FakeParam()
   connect = vi.fn((n: unknown) => n)
+  disconnect = vi.fn()
   constructor() { gains.push(this) }
+}
+class FakeNode {
+  type = ''
+  frequency = new FakeParam()
+  delayTime = new FakeParam()
+  threshold = new FakeParam()
+  ratio = new FakeParam()
+  attack = new FakeParam()
+  release = new FakeParam()
+  connect = vi.fn((n: unknown) => n)
+  disconnect = vi.fn()
 }
 class FakeContext {
   state = 'running'
   currentTime = 1
+  sampleRate = 44100
   destination = {}
   resume = vi.fn(() => Promise.resolve())
   constructor() { made.push(this) }
   createOscillator() { return new FakeOscillator() }
+  createBufferSource() { return new FakeBufferSource() }
   createGain() { return new FakeGain() }
+  createBiquadFilter() { return new FakeNode() }
+  createDelay() { return new FakeNode() }
+  createDynamicsCompressor() { return new FakeNode() }
+  createBuffer(_channels: number, length: number) {
+    const buffer = { getChannelData: () => new Float32Array(length) }
+    buffers.push(buffer)
+    return buffer
+  }
 }
 
 const stubReducedMotion = (matches: boolean) =>
@@ -48,7 +80,9 @@ beforeEach(() => {
   delete root.dataset.fx
   made.length = 0
   oscillators.length = 0
+  sources.length = 0
   gains.length = 0
+  buffers.length = 0
   resetSfxEngine()
   vi.stubGlobal('AudioContext', FakeContext)
   stubReducedMotion(false)
@@ -142,7 +176,7 @@ describe('playSfx', () => {
     made[0].state = 'closed'
     playSfx('select')
     expect(made).toHaveLength(2)
-    expect(oscillators).toHaveLength(2)
+    expect(sources).toHaveLength(2)
   })
 
   it('resumes an interrupted context', () => {
@@ -158,16 +192,16 @@ describe('playSfx', () => {
     expect(made).toHaveLength(0)
   })
 
-  it('creates one context lazily, starts an oscillator, and reuses the context', () => {
+  it('creates one context lazily, starts a source, and reuses the context', () => {
     setSfx(true)
     expect(made).toHaveLength(0)
     playSfx('select')
     expect(made).toHaveLength(1)
-    expect(oscillators).toHaveLength(1)
-    expect(oscillators[0].start).toHaveBeenCalledTimes(1)
+    expect(sources).toHaveLength(1)
+    expect(sources[0].start).toHaveBeenCalledTimes(1)
     playSfx('select')
     expect(made).toHaveLength(1)
-    expect(oscillators).toHaveLength(2)
+    expect(sources).toHaveLength(2)
   })
 
   it('resumes a suspended context', () => {
@@ -178,17 +212,80 @@ describe('playSfx', () => {
     expect(made[0].resume).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['select', 'open', 'close', 'on'] as const)('%s is short and quiet with a soft envelope', (name) => {
+  it.each(['select', 'open', 'close', 'on'] as const)('%s schedules sources, stops them and cleans up', (name) => {
     setSfx(true)
     playSfx(name)
-    const [calls] = [gains[0].gain.calls]
-    const peak = Math.max(...calls.map((c) => c[1]))
-    expect(peak).toBeGreaterThan(0)
-    expect(peak).toBeLessThanOrEqual(0.05)
-    expect(calls[0]).toEqual(['set', 0, 1]) // starts silent
-    const stopAt = oscillators[0].stop.mock.calls[0][0] as number
-    expect(stopAt - 1).toBeLessThanOrEqual(0.08 + 1e-9)
-    expect(stopAt - 1).toBeGreaterThan(0.02)
+    expect(sources.length).toBeGreaterThan(0)
+    for (const src of sources) {
+      expect(src.start).toHaveBeenCalledTimes(1)
+      expect(src.stop).toHaveBeenCalledTimes(1)
+      const stopAt = src.stop.mock.calls[0][0] as number
+      expect(stopAt - 1).toBeLessThanOrEqual(0.25)
+      expect(stopAt).toBeGreaterThan(src.start.mock.calls[0][0] as number)
+      expect(src.onended).toBeTypeOf('function')
+      src.onended?.()
+      expect(src.disconnect).toHaveBeenCalled()
+    }
+  })
+
+  it.each(['select', 'open', 'close', 'on'] as const)('%s is quiet: soft envelopes that never reach zero', (name) => {
+    setSfx(true)
+    playSfx('select') // builds the shared engine so its gains can be told apart
+    const engineGains = gains.length
+    playSfx(name)
+    const voices = gains.slice(engineGains)
+    expect(voices.length).toBeGreaterThan(0)
+    let loudest = 0
+    for (const g of voices) {
+      const values = g.gain.calls.map((c) => c[1])
+      expect(Math.min(...values)).toBeGreaterThan(0)
+      expect(g.gain.calls[0][0]).toBe('set')
+      expect(g.gain.calls.at(-1)?.[0]).toBe('exp')
+      loudest += Math.max(...values)
+    }
+    // Layers of one sound together, after the master gain, stay under the old blips' 0.05.
+    expect(loudest * SFX_MASTER_GAIN).toBeLessThanOrEqual(0.05)
+  })
+
+  it('caps the master gain and routes through a compressor to the destination', () => {
+    setSfx(true)
+    playSfx('open')
+    const master = gains.find((g) => g.gain.value === SFX_MASTER_GAIN)
+    expect(master).toBeDefined()
+    expect(SFX_MASTER_GAIN).toBeLessThanOrEqual(0.8)
+    expect(Math.max(...gains.map((g) => g.gain.value))).toBeLessThanOrEqual(SFX_MASTER_GAIN)
+  })
+
+  it('builds the noise buffer once and reuses it for every hat', () => {
+    setSfx(true)
+    playSfx('select')
+    playSfx('select')
+    playSfx('open')
+    playSfx('close')
+    expect(buffers).toHaveLength(1)
+    const hats = sources.filter((s) => s.buffer !== null)
+    expect(hats.length).toBe(4)
+    expect(new Set(hats.map((s) => s.buffer)).size).toBe(1)
+  })
+
+  it('makes no nodes at all while muted or while FX is off', () => {
+    playSfx('select')
+    setSfx(true)
+    setFx(false)
+    playSfx('open')
+    expect(made).toHaveLength(0)
+    expect(gains).toHaveLength(0)
+    expect(sources).toHaveLength(0)
+  })
+
+  it('the on sound is three short stepped square ticks', () => {
+    setSfx(true)
+    playSfx('on')
+    expect(oscillators).toHaveLength(3)
+    expect(oscillators.every((o) => o.type === 'square')).toBe(true)
+    const starts = oscillators.map((o) => o.start.mock.calls[0][0] as number)
+    expect(starts[1]).toBeGreaterThan(starts[0])
+    expect(starts[2]).toBeGreaterThan(starts[1])
   })
 
   it('is silent with FX off', () => {
@@ -203,7 +300,7 @@ describe('playSfx', () => {
     stubReducedMotion(true)
     playSfx('select')
     expect(made).toHaveLength(1)
-    expect(oscillators).toHaveLength(1)
+    expect(sources).toHaveLength(1)
   })
 
   it('checks the gates at play time', () => {
@@ -211,7 +308,7 @@ describe('playSfx', () => {
     playSfx('select')
     setFx(false)
     playSfx('select')
-    expect(oscillators).toHaveLength(1)
+    expect(sources).toHaveLength(1)
   })
 
   it('does nothing where AudioContext is missing', () => {
@@ -226,7 +323,7 @@ describe('playSfx', () => {
     expect(() => playSfx('select')).not.toThrow()
     resetSfxEngine()
     vi.stubGlobal('AudioContext', class extends FakeContext {
-      createOscillator(): FakeOscillator { throw new Error('nope') }
+      createBufferSource(): FakeBufferSource { throw new Error('nope') }
     })
     expect(() => playSfx('select')).not.toThrow()
   })

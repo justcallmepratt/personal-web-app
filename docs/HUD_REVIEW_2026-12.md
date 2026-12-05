@@ -56,7 +56,7 @@ No finding was rated high.
 | A closed or interrupted `AudioContext` was never recovered. | Fixed (#147). |
 | No cross-tab sync of the switch. | Fixed (#147). |
 | Modified clicks (new tab) played the blip. | Fixed (#147). |
-| Nobody has heard the sounds: headless Chromium only counts oscillator starts. | Ask. Listen on the preview before merging. |
+| Nobody has heard the sounds: headless Chromium only counts audio node starts. | Ask. The sounds were re-voiced to a house palette (hat ticks, sub thumps, stepped square ticks) in this change and still need the owner's ear. Listen on the preview before merging. |
 
 ## Journal layout on `/experience` (#149)
 

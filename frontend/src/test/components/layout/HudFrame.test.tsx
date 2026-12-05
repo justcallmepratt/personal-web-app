@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HudFrame, { hudDensity, pageLoadMs, scrollProgress, sectorLabel } from '@/components/layout/HudFrame'
 import { OPEN_PALETTE_EVENT } from '@/lib/nav'
+import { makeFakeAudioContext } from '@/test/helpers/fakeAudio'
 import { resetSfxEngine, setSfx } from '@/lib/sfx'
 
 let pathname = '/'
@@ -222,20 +223,14 @@ describe('HudFrame', () => {
 
   it('plays the confirming blip only when SFX is switched on', async () => {
     const started = vi.fn()
-    const param = { setValueAtTime() { return this }, linearRampToValueAtTime() { return this }, exponentialRampToValueAtTime() { return this } }
-    vi.stubGlobal('AudioContext', class {
-      state = 'running'; currentTime = 0; destination = {}
-      resume() { return Promise.resolve() }
-      createGain() { return { gain: param, connect: (n: unknown) => n } }
-      createOscillator() { return { type: '', frequency: param, connect: (n: unknown) => n, start: started, stop() {} } }
-    })
+    vi.stubGlobal('AudioContext', makeFakeAudioContext(started))
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
     render(<HudFrame />)
     const toggle = screen.getByRole('button', { name: /^SFX/ })
     await userEvent.click(toggle)
-    expect(started).toHaveBeenCalledTimes(1)
+    expect(started).toHaveBeenCalledTimes(3) // three stepped ticks
     await userEvent.click(toggle)
-    expect(started).toHaveBeenCalledTimes(1)
+    expect(started).toHaveBeenCalledTimes(3)
   })
 
   it('ticks a UTC clock once mounted', () => {
