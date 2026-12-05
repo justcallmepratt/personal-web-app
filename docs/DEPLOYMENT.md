@@ -207,9 +207,25 @@ Service `personal-web-app-api` in the Railway project `kafka-demo` (the same pro
 holds the Kafka demo services), created from this GitHub repository with root directory
 `backend`. Railway rebuilds on every push to `main`; no CI job or deploy hook is involved.
 
-- **Build and health check** come from [`backend/railway.toml`](../backend/railway.toml):
-  Dockerfile build (Maven, then Amazon Corretto 21), health check `/actuator/health`
-  (60 s), restart on failure up to 3 times. It answers 200 at
+- **Build and health check** come from [`backend/railway.toml`](../backend/railway.toml)
+  today: Dockerfile build (Maven, then Amazon Corretto 21), redeploy only on changes under
+  `backend/`, health check `/actuator/health` (60 s), restart on failure up to 3 times.
+  Railway's Config as Code (`railway.toml`) is deprecated and stops being read on
+  2027-01-01. Its replacement, Infrastructure as Code, is in
+  [`.railway/railway.ts`](../.railway/railway.ts), generated with
+  `railway config migrate --service personal-web-app-api --variables=unmanaged`. It holds
+  the same settings except the restart policy, which the IaC format has no field for.
+  Variables stay unmanaged: they live on the service, never in the file. **Until the
+  cutover below, `railway.toml` is what Railway reads; keep the two in step.**
+  - **Cutover (not done yet):** `railway config migrate cutover`, then
+    `railway config plan` (needs `npm install railway` at the repository root, not
+    committed), then `railway config apply`. Afterwards set the restart policy in the
+    dashboard (on failure, 3 retries), then delete `backend/railway.toml`.
+    `railway config migrate undo` reverses the cutover.
+  - **Plan on 2026-12-05:** 0 to add, 2 to change, 0 to destroy. The builder,
+    `watchPatterns`, health check and start command move from the file into the service's
+    own settings, where they are empty today.
+  - The service answers 200 at
   `https://personal-web-app-api-production.up.railway.app/actuator/health`.
 - **Database:** the existing Supabase project, through the **session pooler** (port 5432),
   not the direct `db.<ref>.supabase.co` host, which is IPv6-only on the free plan. How the
