@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { LOGIN_EXPIRED, errorOf, fetchErrorMessage, leave, timeoutSignal } from '@/lib/client'
 import { formatSentAt } from '@/lib/messages'
+import { mailtoHref } from '@/lib/mailto'
 import type { Message } from '@/lib/types'
 import { NavLink, NeonButton, Notice, Panel } from './ui'
 
@@ -147,9 +148,13 @@ export default function Inbox({ initialMessages, loadError }: Props) {
                   {selected.email && (
                     <>
                       {' · '}
-                      <a className="text-cp-teal hover:underline" href={`mailto:${selected.email}`}>
-                        {selected.email}
-                      </a>
+                      {mailtoHref(selected.email) ? (
+                        <a className="text-cp-teal hover:underline" href={mailtoHref(selected.email)!}>
+                          {selected.email}
+                        </a>
+                      ) : (
+                        <span>{selected.email}</span>
+                      )}
                     </>
                   )}
                   {' · '}

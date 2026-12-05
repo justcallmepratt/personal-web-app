@@ -44,6 +44,23 @@ describe('Inbox', () => {
     expect(within(detail).getByText(/2026-11-20 10:15/)).toBeInTheDocument()
   })
 
+  it.each([
+    'a?bcc=x@evil.example',
+    'a&cc=x@evil.example',
+    'a=b@example.com',
+    'a#b@example.com',
+    'a%b@example.com?x',
+    'a b@example.com',
+    'a@example.com\nbcc:x@evil.example',
+  ])('shows an unsafe address as plain text with no link: %j', async (email) => {
+    render(<Inbox initialMessages={[message({ email })]} />)
+    await userEvent.click(screen.getByRole('button', { name: /hello/i }))
+    const detail = screen.getByRole('article')
+    expect(within(detail).queryByRole('link')).toBeNull()
+    expect(detail.querySelector('[href]')).toBeNull()
+    expect(detail.textContent).toContain(email.split('\n')[0])
+  })
+
   it('renders message text as text, not markup', async () => {
     render(<Inbox initialMessages={[message({ body: '<img src=x onerror=alert(1)>' })]} />)
     await userEvent.click(screen.getByRole('button', { name: /hello/i }))

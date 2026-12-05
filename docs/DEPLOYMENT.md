@@ -62,6 +62,13 @@ not start without that table.
 ([steps and order](#market-research-run-the-migration-before-merging)). The job itself
 stays off until its three variables are set ([turn it on](#turn-on-market-research)).
 
+**Also, once, on the live database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
+as `postgres` in the Supabase SQL editor. It takes every privilege on `public` away from
+`anon` and `authenticated` (Supabase grants them all by default; row level security was the
+only thing standing in the way), also revokes `EXECUTE` on functions in `public` from `PUBLIC`, which they inherit, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is not affected; running it again
+changes nothing. Check: `select count(*) from information_schema.role_table_grants where
+table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0`.
+
 1. **Check the GitHub environments of the deleted Vercel projects.** The unused Vercel
    projects `personal-web-app` and `backend` were removed (2026-11-23). If the GitHub
    environments they created (`… – backend`, `… – personal-web-app`) are still listed
@@ -662,12 +669,24 @@ its own micro-frontend (see
   `Frontend — Node 22 / pnpm` and `Admin — Node 22 / pnpm` must pass before merging.
   `Kafka — Node 22 / pnpm` also runs on every PR but is not required. No review is
   required and admins can bypass.
-- **Dependabot** (`.github/dependabot.yml`): weekly. npm apps (`frontend`, `apps/admin`,
-  `apps/kafka`) get one grouped PR for all minor and patch bumps; majors arrive one per
-  dependency. Maven groups Spring Boot and jjwt; GitHub Actions are grouped.
-  `dependabot-auto-merge.yml` approves patch and minor bumps and merges them once the
-  required checks pass; major bumps get a comment and the `major-update` label. Alerts and
-  security updates are on.
+- **Dependabot** (`.github/dependabot.yml`): weekly, and it waits 7 days (`cooldown`) before
+  it proposes a new release; security updates ignore the cooldown. npm apps (`frontend`,
+  `apps/admin`, `apps/kafka`) get one grouped PR for all minor and patch bumps; majors
+  arrive one per dependency. Maven groups Spring Boot and jjwt and GitHub Actions are
+  grouped, all limited to minor and patch. It also watches the Docker base images
+  (`backend/`, `frontend/`) and `docker-compose.yml`. Alerts and security updates are on.
+- **Auto-merge** (`dependabot-auto-merge.yml`): it does not approve anything. It runs
+  `gh pr merge --auto`, which merges once the required checks pass, and only for npm and
+  Maven PRs: development and indirect dependencies on patch or minor bumps, production
+  dependencies on patch bumps. For a grouped PR the highest bump and the most
+  production-like dependency type decide. GitHub Actions, Docker and devcontainer
+  updates, major bumps and production minor bumps are not merged: the workflow comments
+  with the reason (and adds the `major-update` label for majors) and a person merges.
+  Because `main` deploys to production, the required checks are the only gate on an
+  auto-merged update. Kafka, Baseline and CodeQL are not required checks.
+- **Workflow supply chain:** every `uses:` in `.github/workflows/` is pinned to a full
+  commit SHA with the release tag in a comment; Dependabot updates both. `release.yml`
+  runs read-only except the jobs that push images or create the release.
 - **Actions variables:** `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_SITE_URL` (used by CI and
   image builds). **No Actions secrets**; no workflow needs one.
 - **Images:** `docker-build.yml` (every push to `main`) and `release.yml` (`v*.*.*` tags)

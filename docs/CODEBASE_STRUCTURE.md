@@ -473,7 +473,7 @@ tools/jobsync-importer/
 | `docker-build.yml` | push to `main`, manual | Builds and pushes backend and frontend images to GHCR |
 | `release.yml` | `v*.*.*` tag | JAR + versioned images + GitHub release |
 | `codeql.yml` | schedule / push | Code scanning |
-| `dependabot-auto-merge.yml` | Dependabot PRs | Auto-merges patch/minor updates |
+| `dependabot-auto-merge.yml` | Dependabot PRs | Auto-merges only npm and Maven dev/indirect patch and minor updates and production patch updates; flags the rest for review |
 | `stale.yml`, `summary.yml` | schedule / issues | Housekeeping |
 
 Deployment is done by Vercel's Git integration (site) and Railway's GitHub integration
