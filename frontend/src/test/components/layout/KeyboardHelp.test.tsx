@@ -43,7 +43,7 @@ describe('KeyboardHelp', () => {
     for (const cap of ['Ctrl', '⌘', 'K', '?', 'Esc', 'Tab', 'Shift', 'Enter', '↑', '↓']) {
       expect(caps.some((c) => c?.includes(cap))).toBe(true)
     }
-    for (const label of ['Jump to a page', 'This help', 'Close a dialog or the mobile menu', 'Move between controls', 'Activate a link or button, or the selected palette result', 'Move through the palette results']) {
+    for (const label of ['Jump to a page', 'This help', 'Close a dialog or the mobile menu', 'Move between controls', 'Activate a link or button, or the selected palette result', 'Move through the palette results', 'Browse the entry list on Projects and Experience']) {
       expect(screen.getByText(label)).toBeInTheDocument()
     }
   })

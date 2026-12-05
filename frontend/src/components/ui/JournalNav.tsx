@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import { useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react'
 
 export interface JournalNavItem {
   id: string
@@ -31,12 +31,24 @@ interface Props {
  * page is static, so there is nothing to fetch, and the links are not
  * prefetched; Next syncs the push with `useSearchParams`). Modified clicks fall
  * through to the browser. Arrow keys, Home and End move focus between the
- * links as an enhancement; they stay in the tab order and Enter still follows
- * them. Links keep their DOM nodes, so focus stays on the one that was activated.
+ * links, and Enter still follows them. Links keep their DOM nodes, so focus
+ * stays on the one that was activated.
+ *
+ * The list is one Tab stop (a roving tabindex): only the selected link, or the
+ * one focus is on while it is inside the list, has tabIndex 0. The entry's
+ * content comes right after the list in the tab order, so one Tab reaches it
+ * and one Shift+Tab returns. Focus leaving the list resets the stop to the
+ * selected link, so it also follows back and forward. A hint above the list
+ * (visible while focus is inside) tells keyboard users about the arrow keys.
  * Shown only where the journal is two-pane (`journal:`), which needs scripting.
  */
 export default function JournalNav({ items, selected, label, param = 'entry' }: Props) {
   const list = useRef<HTMLUListElement>(null)
+  // The link that has focus while focus is inside the list (null outside), and
+  // whether it got there by arrow key (the hint is then already known).
+  const [inside, setInside] = useState<{ id: string; arrowed: boolean } | null>(null)
+  const stop = items.some((it) => it.id === inside?.id) ? inside!.id : selected
+  const hintId = `journal-hint-${param}`
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -52,7 +64,19 @@ export default function JournalNav({ items, selected, label, param = 'entry' }: 
     // Leave the key alone when focus stays put (ends of the list), so the page can scroll.
     if (to < 0 || to === at) return
     e.preventDefault()
+    // Set before focusing: the focus handler keeps the flag.
+    setInside({ id: links[to].dataset.entry ?? '', arrowed: true })
     links[to].focus()
+  }
+
+  function onFocus(e: FocusEvent<HTMLElement>) {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('a[data-entry]')?.dataset.entry
+    if (id === undefined) return
+    setInside((cur) => (cur?.id === id ? cur : { id, arrowed: false }))
+  }
+
+  function onBlur(e: FocusEvent<HTMLElement>) {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setInside(null)
   }
 
   function onClick(e: MouseEvent<HTMLAnchorElement>, href: string) {
@@ -67,16 +91,34 @@ export default function JournalNav({ items, selected, label, param = 'entry' }: 
 
   return (
     // Hidden unless the journal is two-pane (everything is stacked otherwise) and on paper.
-    <nav aria-label={label} onKeyDown={onKeyDown} className="hidden journal:block print:hidden">
+    <nav
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      className="group hidden journal:block print:hidden"
+    >
+      {/* Above the list, so it is in view whatever the list's length. Shown while focus is inside it (visibility keeps the space, so nothing shifts). Spoken once: only the Tab stop points at it, and not after arrow keys. */}
+      <p
+        id={hintId}
+        className="invisible group-focus-within:visible mb-3 px-3 text-[11px] uppercase tracking-[0.2em] font-[var(--font-mono)] text-cp-muted"
+      >
+        <span aria-hidden="true">↑ ↓ browse · Enter open</span>
+        <span className="sr-only">Up and down arrows browse the entries. Enter opens one.</span>
+      </p>
       <ul ref={list} className="space-y-2">
         {items.map((it) => {
           const on = it.id === selected
+          const tabStop = it.id === stop
           const bar = it.accent === 'red' ? 'border-cp-red-deep' : 'border-cp-teal'
           return (
             <li key={it.id}>
               <Link
                 href={it.href}
                 prefetch={false}
+                data-entry={it.id}
+                tabIndex={tabStop ? 0 : -1}
+                aria-describedby={tabStop && !inside?.arrowed ? hintId : undefined}
                 onClick={(e) => onClick(e, it.href)}
                 aria-current={on ? 'true' : undefined}
                 className={[

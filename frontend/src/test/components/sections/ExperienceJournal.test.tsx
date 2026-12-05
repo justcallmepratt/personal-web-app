@@ -159,9 +159,9 @@ describe('ExperienceJournal', () => {
       expect(links()[0]).toHaveFocus()
     })
 
-    it('keeps links in the tab order (no roving tabindex)', () => {
+    it('is one Tab stop (roving tabindex): only the selected link is tabbable', () => {
       render(<ExperienceJournal items={items} />)
-      expect(links().every((a) => !a.hasAttribute('tabindex'))).toBe(true)
+      expect(links().filter((a) => a.tabIndex === 0)).toEqual(current())
     })
   })
 

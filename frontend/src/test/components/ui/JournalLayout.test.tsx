@@ -30,7 +30,7 @@ window.history.pushState = (...args: Parameters<History['pushState']>) => { real
 const at = (query = '') => act(() => { window.history.replaceState(null, '', `/things${query}`); url.notify() })
 beforeEach(() => { at() })
 
-const entries = ['a', 'b'].map((id) => ({
+const entries = ['a', 'b', 'c'].map((id) => ({
   id, label: `Label ${id}`, meta: `Meta ${id}`,
   detail: <h2 id={journalHeadingId('item', id)}>Title {id}</h2>,
 }))
@@ -43,7 +43,7 @@ describe('JournalLayout', () => {
   it('uses the configured param and base path in every href', () => {
     at('?item=b')
     render(journal)
-    expect(links().map((l) => l.getAttribute('href'))).toEqual(['/things?item=a', '/things?item=b'])
+    expect(links().map((l) => l.getAttribute('href'))).toEqual(['/things?item=a', '/things?item=b', '/things?item=c'])
     expect(links()[1]).toHaveAttribute('aria-current', 'true')
   })
 
@@ -72,7 +72,8 @@ describe('JournalLayout', () => {
     const html = renderToString(journal).replace(/<!-- -->/g, '')
     expect(html).toContain('Title a')
     expect(html).toContain('Title b')
-    expect((html.match(/<article/g) ?? []).length).toBe(2)
+    expect(html).toContain('Title c')
+    expect((html.match(/<article/g) ?? []).length).toBe(3)
   })
 
   it('names each panel by the heading the entry renders', () => {
@@ -169,6 +170,130 @@ describe('JournalLayout', () => {
   it('escapes ids in the query string', () => {
     render(<JournalLayout entries={[{ ...entries[0], id: 'a b&c' }]} basePath="/x" navLabel="X" />)
     expect(screen.getByRole('link')).toHaveAttribute('href', '/x?entry=a%20b%26c')
+  })
+})
+
+const tabbable = () => links().filter((l) => l.tabIndex === 0)
+
+describe('JournalNav roving tabindex', () => {
+  it('has exactly one tabbable link: the first entry with no query', () => {
+    render(journal)
+    expect(tabbable()).toEqual([links()[0]])
+    expect(links().filter((l) => l.tabIndex === -1)).toHaveLength(2)
+  })
+
+  it('makes the deep-linked entry the tabbable one', () => {
+    at('?item=c')
+    render(journal)
+    expect(tabbable()).toEqual([links()[2]])
+  })
+
+  it('renders the same tabindex on the server as on first render', () => {
+    const html = renderToString(journal)
+    expect((html.match(/tabindex="0"/g) ?? []).length).toBe(1)
+    expect((html.match(/tabindex="-1"/g) ?? []).length).toBe(2)
+  })
+
+  it('moves the tabbable link with the arrow keys, Home and End', async () => {
+    const user = userEvent.setup()
+    render(journal)
+    await user.tab()
+    expect(links()[0]).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(links()[1]).toHaveFocus()
+    expect(tabbable()).toEqual([links()[1]])
+    await user.keyboard('{End}')
+    expect(tabbable()).toEqual([links()[2]])
+    await user.keyboard('{Home}')
+    expect(tabbable()).toEqual([links()[0]])
+  })
+
+  it('reaches the entry content in one Tab and returns on one Shift+Tab', async () => {
+    const user = userEvent.setup()
+    render(
+      <JournalLayout
+        entries={entries.map((e) => ({ ...e, detail: <><h2 id={journalHeadingId('item', e.id)}>T {e.id}</h2><button>Act {e.id}</button></> }))}
+        basePath="/things" param="item" navLabel="Things"
+      />,
+    )
+    await user.tab()
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    expect(links()[2]).toHaveFocus()
+    await user.tab()
+    // jsdom applies no CSS, so the hidden panels are in the tab order here; the browser check covers them.
+    expect(screen.getAllByRole('button', { name: /^Act / })[0]).toHaveFocus()
+    expect(links().every((l) => l.tabIndex !== 0 || l === links()[2])).toBe(true)
+    await user.tab({ shift: true })
+    expect(links()[2]).toHaveFocus()
+  })
+
+  it('goes back to the selected link when focus leaves after browsing without selecting', async () => {
+    const user = userEvent.setup()
+    render(<><JournalLayout entries={entries} basePath="/things" param="item" navLabel="Things" /><button>after</button></>)
+    await user.tab()
+    await user.keyboard('{ArrowDown}')
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'after' })).toHaveFocus()
+    expect(tabbable()).toEqual([links()[0]])
+    await user.tab({ shift: true })
+    expect(links()[0]).toHaveFocus()
+  })
+
+  it('moves to the selected entry after a click, Enter, back and forward', async () => {
+    const user = userEvent.setup()
+    render(journal)
+    await user.click(links()[1])
+    expect(tabbable()).toEqual([links()[1]])
+    act(() => { window.history.replaceState(null, '', '/things?item=c'); window.dispatchEvent(new PopStateEvent('popstate')) })
+    expect(tabbable()).toEqual([links()[1]]) // focus is still in the list on the clicked link
+    act(() => (document.activeElement as HTMLElement).blur())
+    expect(tabbable()).toEqual([links()[2]])
+    act(() => { window.history.replaceState(null, '', '/things'); window.dispatchEvent(new PopStateEvent('popstate')) })
+    expect(tabbable()).toEqual([links()[0]])
+  })
+
+  it('follows back and forward when focus is outside the list', () => {
+    render(journal)
+    act(() => { window.history.replaceState(null, '', '/things?item=b'); window.dispatchEvent(new PopStateEvent('popstate')) })
+    expect(tabbable()).toEqual([links()[1]])
+    act(() => { window.history.replaceState(null, '', '/things'); window.dispatchEvent(new PopStateEvent('popstate')) })
+    expect(tabbable()).toEqual([links()[0]])
+  })
+
+  it('keeps one tabbable link when a mouse click lands on a link and focus moves on', async () => {
+    const user = userEvent.setup()
+    render(journal)
+    await user.click(links()[2])
+    expect(tabbable()).toEqual([links()[2]])
+    await user.click(document.body)
+    expect(tabbable()).toEqual([links()[2]])
+  })
+
+  it('shows a hint that is not a link, described to assistive tech once', () => {
+    render(journal)
+    const nav = screen.getByRole('navigation', { name: 'Things' })
+    const hint = nav.querySelector('#journal-hint-item')!
+    expect(hint).toHaveTextContent('↑ ↓ browse · Enter open')
+    expect(hint).toHaveTextContent('Up and down arrows browse the entries. Enter opens one.')
+    expect(links()[0]).toHaveAccessibleDescription('Up and down arrows browse the entries. Enter opens one.')
+    expect(links()[1]).not.toHaveAttribute('aria-describedby')
+    expect(links()[1]).toHaveAccessibleDescription('')
+  })
+
+  it('shows the hint only while focus is inside the list, without moving anything', () => {
+    render(journal)
+    const hint = screen.getByRole('navigation', { name: 'Things' }).querySelector('#journal-hint-item')!
+    expect(hint.className).toContain('invisible')
+    expect(hint.className).toContain('group-focus-within:visible')
+  })
+
+  it('stops describing the link once the arrow keys are in use', async () => {
+    const user = userEvent.setup()
+    render(journal)
+    await user.tab()
+    expect(links()[0]).toHaveAttribute('aria-describedby', 'journal-hint-item')
+    await user.keyboard('{ArrowDown}')
+    expect(links()[1]).not.toHaveAttribute('aria-describedby')
   })
 })
 
