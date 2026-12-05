@@ -45,9 +45,14 @@ class AdminControllerTest {
     @MockitoBean PasswordEncoder passwordEncoder;
     @MockitoBean com.resume.security.LoginRateLimiter loginRateLimiter;
 
+    @org.junit.jupiter.api.BeforeEach
+    void limiterAllowsByDefault() {
+        when(loginRateLimiter.tryReserve(anyString())).thenReturn(true);
+    }
+
     @Test
     void login_whenTooManyFailedAttempts_returns429WithoutCheckingThePassword() throws Exception {
-        when(loginRateLimiter.isBlocked("203.0.113.7")).thenReturn(true);
+        when(loginRateLimiter.tryReserve("203.0.113.7")).thenReturn(false);
         when(loginRateLimiter.windowSeconds()).thenReturn(900L);
 
         String body = objectMapper.writeValueAsString(Map.of("username", "admin", "password", "secret"));
@@ -63,7 +68,7 @@ class AdminControllerTest {
 
     @Test
     void login_keysTheLimiterOnTheProxyAddedAddress_notOnWhatTheCallerSent() throws Exception {
-        when(loginRateLimiter.isBlocked("203.0.113.7")).thenReturn(true);
+        when(loginRateLimiter.tryReserve("203.0.113.7")).thenReturn(false);
         when(loginRateLimiter.windowSeconds()).thenReturn(900L);
         String body = objectMapper.writeValueAsString(Map.of("username", "admin", "password", "secret"));
 
@@ -77,7 +82,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void login_recordsAFailureForTheClient_andClearsItOnSuccess() throws Exception {
+    void login_reservesAnAttemptForTheClient_andReleasesItOnSuccess() throws Exception {
         String body = objectMapper.writeValueAsString(Map.of("username", "admin", "password", "wrongpass"));
         when(passwordEncoder.matches(eq("wrongpass"), any())).thenReturn(false);
 
@@ -85,7 +90,9 @@ class AdminControllerTest {
                         .header("X-Forwarded-For", "203.0.113.7")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isUnauthorized());
-        org.mockito.Mockito.verify(loginRateLimiter).recordFailure("203.0.113.7");
+        // The attempt was reserved before the password was checked, and is left counted.
+        org.mockito.Mockito.verify(loginRateLimiter).tryReserve("203.0.113.7");
+        org.mockito.Mockito.verify(loginRateLimiter, org.mockito.Mockito.never()).releaseReservation(anyString());
 
         when(passwordEncoder.matches(eq("secret"), any())).thenReturn(true);
         when(jwtUtil.generate("admin")).thenReturn("generated-jwt-token");
@@ -95,7 +102,7 @@ class AdminControllerTest {
                         .header("X-Forwarded-For", "203.0.113.7")
                         .contentType(MediaType.APPLICATION_JSON).content(good))
                 .andExpect(status().isOk());
-        org.mockito.Mockito.verify(loginRateLimiter).recordSuccess("203.0.113.7");
+        org.mockito.Mockito.verify(loginRateLimiter).releaseReservation("203.0.113.7");
     }
 
     @Test

@@ -120,4 +120,51 @@ class LoginRateLimiterTest {
         assertThat(limiter.isBlocked("203.0.113.1")).isTrue();
         assertThat(limiter.trackedClients()).isEqualTo(2);
     }
+
+    @Test
+    void tryReserveCountsTheAttemptAtOnce_soTheCapHoldsWithoutAnyRecordFailure() {
+        LoginRateLimiter limiter = new LoginRateLimiter(3, 100, 900);
+
+        assertThat(limiter.tryReserve("203.0.113.7")).isTrue();
+        assertThat(limiter.tryReserve("203.0.113.7")).isTrue();
+        assertThat(limiter.tryReserve("203.0.113.7")).isTrue();
+        assertThat(limiter.tryReserve("203.0.113.7")).isFalse();
+        assertThat(limiter.tryReserve("198.51.100.9")).isTrue();
+    }
+
+    @Test
+    void tryReserveRefusesOnceTheOverallLimitIsReached() {
+        LoginRateLimiter limiter = new LoginRateLimiter(100, 2, 900);
+
+        assertThat(limiter.tryReserve("203.0.113.1")).isTrue();
+        assertThat(limiter.tryReserve("203.0.113.2")).isTrue();
+        assertThat(limiter.tryReserve("203.0.113.3")).isFalse();
+    }
+
+    @Test
+    void releasingAReservationClearsTheClientAndGivesBackTheOverallSlot() {
+        LoginRateLimiter limiter = new LoginRateLimiter(3, 2, 900);
+        limiter.recordFailure("203.0.113.7");           // an earlier wrong password
+        assertThat(limiter.tryReserve("203.0.113.7")).isTrue();   // overall is now 2 of 2
+
+        limiter.releaseReservation("203.0.113.7");
+
+        assertThat(limiter.isBlocked("203.0.113.7")).isFalse();   // own count cleared, overall 1 of 2
+        assertThat(limiter.tryReserve("198.51.100.9")).isTrue();
+    }
+
+    @Test
+    void releasingWithNothingTrackedIsHarmless() {
+        new LoginRateLimiter(3, 2, 900).releaseReservation("203.0.113.7");
+    }
+
+    @Test
+    void aFullMapRefusesToReserveForANewClient() {
+        LoginRateLimiter limiter = new LoginRateLimiter(5, 1_000, 900, 3);   // overall bucket + 2 clients
+        assertThat(limiter.tryReserve("203.0.113.1")).isTrue();
+        assertThat(limiter.tryReserve("203.0.113.2")).isTrue();
+
+        assertThat(limiter.tryReserve("203.0.113.3")).isFalse();
+        assertThat(limiter.trackedClients()).isEqualTo(3);
+    }
 }

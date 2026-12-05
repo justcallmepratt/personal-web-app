@@ -49,16 +49,17 @@ public class AdminController {
             return ResponseEntity.status(503).body(Map.of("error", "Admin not configured"));
         }
         String client = clients.resolve(httpReq);
-        if (loginLimiter.isBlocked(client)) {
+        // Reserve the attempt before checking the password: bcrypt takes long enough for a
+        // parallel burst to pass a plain check, and every request in it would then be tried.
+        if (!loginLimiter.tryReserve(client)) {
             return ResponseEntity.status(429)
                     .header("Retry-After", String.valueOf(loginLimiter.windowSeconds()))
                     .body(Map.of("error", "Too many failed sign-in attempts. Try again later."));
         }
         if (!adminUser.equals(req.username()) || !encoder.matches(req.password(), adminPassHash)) {
-            loginLimiter.recordFailure(client);
             return ResponseEntity.status(401).body(Map.of("error", "Invalid credentials"));
         }
-        loginLimiter.recordSuccess(client);
+        loginLimiter.releaseReservation(client);
         return ResponseEntity.ok(Map.of("token", jwt.generate(adminUser)));
     }
 

@@ -77,6 +77,32 @@ public class LoginRateLimiter {
         add(ALL_CLIENTS, now);
     }
 
+    /**
+     * Checks the limits and, if the client may try, counts the attempt at once. The check and
+     * the count are one step under one lock, so a parallel burst cannot all pass the check
+     * before any of it is counted. The caller verifies the password after this returns true
+     * and calls {@link #releaseReservation} if it was right; a wrong password just leaves
+     * the attempt counted.
+     *
+     * @return false when the client, or sign-in as a whole, is out of attempts
+     */
+    public synchronized boolean tryReserve(String client) {
+        if (isBlocked(client)) return false;
+        recordFailure(client);
+        return true;
+    }
+
+    /** The reserved attempt turned out to be a correct sign-in: clear the client's count and give back its overall slot. */
+    public synchronized void releaseReservation(String client) {
+        recordSuccess(client);
+        Deque<Long> overall = failures.get(ALL_CLIENTS);
+        if (overall != null) {
+            synchronized (overall) {
+                overall.pollLast();
+            }
+        }
+    }
+
     /** Clears the client's own count after a successful sign-in. The overall count is left to expire. */
     public synchronized void recordSuccess(String client) {
         failures.remove(key(client));
