@@ -167,8 +167,8 @@ apps.
 ## Admin — Next.js 16 (TypeScript, Tailwind 4)
 
 `apps/admin` is a self-contained app with its own `package.json` and lockfile: admin
-sign-in, the contact-message inbox and the content-suggestions page, served under `/admin/*`. Ready but not deployed (no
-Vercel project, and sign-in is off until `ADMIN_PASSWORD_HASH` is set on the API); see
+sign-in, the contact-message inbox and the content-suggestions page, served under `/admin/*`. Deployed as the Vercel project `admin` and served under `/admin` via
+`frontend/microfrontends.json`; sign-in needs `ADMIN_PASSWORD_HASH` set on the API; see
 [DEPLOYMENT.md](DEPLOYMENT.md#turn-on-admin). `apps/admin/AGENTS.md` applies here too.
 `apps/kafka/AGENTS.md` likewise.
 
@@ -186,7 +186,7 @@ apps/admin/src/
 │           ├── session/route.ts          → POST sign in (sets cookie), DELETE sign out
 │           ├── session/expired/route.ts  → GET: clear cookie, redirect to login
 │           ├── messages/route.ts         → GET list
-│           ├── messages/[id]/read/route.ts → PATCH toggle read
+│           ├── messages/[id]/read/route.ts → PATCH set read (`?read=`)
 │           ├── suggestions/route.ts      → GET list (?status=), POST create
 │           ├── suggestions/targets/route.ts → GET rows and fields that may be changed
 │           └── suggestions/[id]/[decision]/route.ts → POST accept | reject
@@ -231,7 +231,7 @@ The handlers follow the messages handlers: session token from the cookie, 8 s ti
 64 KB body limit, same-origin check, 401/403 from the API treated as signed out, and the
 API's own message passed on for a 400, 404 or 409.
 
-## Backend — Spring Boot 4.1 (Java 21)
+## Backend — Spring Boot 4.2 (Java 21)
 
 The service layer: content, contact messages, admin auth and the weekly market research. Deployed on Railway from
 `backend/` (service `personal-web-app-api`, see `backend/railway.toml` and

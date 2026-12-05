@@ -217,17 +217,18 @@ out correctly. The notes below record the steps along the way.
   - Publications lists the 2023 paper. The AP paper carries `resume: false`,
     so it stays on /research only.
 - **Partly done: 2.** The resume now prints only featured projects (at most
-  3, `MAX_RESUME_PROJECTS`), with 10 pt body text and 0.6 in margins. It is
-  **still two pages**: about 220 pt of Skills, Certifications and Leadership
-  spills over. Getting to one page needs trims to content, so the test still
-  allows two pages until you decide:
+  3, `MAX_RESUME_PROJECTS`), with 10 pt body text and 0.6 in margins. It was
+  **still two pages** at this point (superseded: the final status above is one
+  page): about 220 pt of Skills, Certifications and Leadership spilled over.
+  Getting to one page needed trims to content, so the test still allowed two
+  pages until the owner decided:
   - turn the current role's tool paragraph into bullets (3).
 - **Done: 9, by leaving them out.** The two Udemy courses carry
   `resume: false`, so they stay on /certifications and are left off the
   resume.
 - **Done: the soft-skills part of 6.** The "Business & Leadership" row is off
-  the resume (`RESUME_HIDDEN_SKILL_AREAS`) and stays on the site. The resume
-  is still two pages: Skills, Certifications and Leadership spill over.
+  the resume (`RESUME_HIDDEN_SKILL_AREAS`) and stays on the site. At that point the resume
+  was still two pages (superseded: it is now one).
 - **Still to do.** Layout-based extractors such as pdfminer still file a
   right-aligned date as its own text block. If that matters, the date can move
   onto the subtitle row (`Raymond James · Tampa, FL · Jul 2024 – Present`).
