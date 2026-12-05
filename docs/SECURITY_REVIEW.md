@@ -230,3 +230,11 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 - **Dependencies:** `pnpm audit --prod` finds no known vulnerabilities in `frontend`, `apps/admin` or `apps/kafka`. I did not run the Maven OWASP dependency-check, because it needs a large NVD download. Dependabot covers `pom.xml`.
 - **Server-side fetch:** no user-controlled URL anywhere. The Adzuna, `BACKEND_URL` and `KAFKA_DEMO_URL` targets all come from the environment.
 - **Wildcard CORS:** `Access-Control-Allow-Origin: *` appears on public HTML from Vercel's CDN, on the site root and on the Athlink demo. It has no credentials and the content is public, so there is no impact.
+
+## 2026-12-05 follow-up
+
+- **Dependabot auto-merge (Medium):** patch and minor PRs merged to `main`, which deploys, with no cooldown and no filter. Fixed: 7-day cooldown on every ecosystem, grouped PRs limited to minor and patch, and auto-merge only for npm and Maven dev/indirect patch and minor, and production patch. Actions and Docker never auto-merge. Untested until it runs on GitHub.
+- **Actions pinned to tags (Medium):** every action used a movable tag. Fixed: all `uses:` are pinned to a commit SHA.
+- **Docker base images unwatched, Node 20 image (Low):** Fixed: Dependabot watches the Dockerfiles and `docker-compose.yml`; `frontend/Dockerfile` is on `node:22-alpine`.
+- **Release workflow permissions (Low):** `contents: write` and `packages: write` applied to every job. Fixed: read-only default, write only where needed. `summary.yml` no longer checks out the repo.
+- **Owner (settings, not in the repo):** make Kafka, Baseline and CodeQL required checks, and set the default workflow token to read-only.
