@@ -1,7 +1,7 @@
 # Deployment
 
-How the site is built, deployed and configured, and what is still outstanding. State as of
-2026-11-24. The roadmap and research notes this page used to link moved to Notion; see
+How the site is built, deployed and configured, and what is still outstanding. Written as
+the current state; production facts carry the date they were checked. The roadmap and research notes this page used to link moved to Notion; see
 "Planning docs" in the [README](../README.md#planning-docs). This replaces the earlier `REMAINING_WORK.md`, `DEPLOYMENT_OPTIONS.md` and
 `docs/MIGRATION_TO_GITHUB_PAGES.md` (see git history).
 
@@ -9,14 +9,14 @@ How the site is built, deployed and configured, and what is still outstanding. S
 
 | Part | Where | State |
 |---|---|---|
-| Public site (`frontend/`) | Vercel project `frontend`, root directory `frontend`, <https://justcallmepratt.dev> (`www` redirects to it) | Live. Profile, projects and experience come from the API (database); certifications, education, research and "In the works" come from `frontend/src/content/index.ts`, which is also the fallback. The two research PDFs are static files in `frontend/public/research/`. |
+| Public site (`frontend/`) | Vercel project `frontend`, root directory `frontend`, <https://justcallmepratt.dev> (`www` redirects to it) | Live. Profile, projects and experience come from the API; the rest, and the fallback, from `frontend/src/content/index.ts` (below). The two research PDFs are static files in `frontend/public/research/`. |
 | API (`backend/`) | Railway project `kafka-demo`, service `personal-web-app-api` | Deployed and healthy at `https://personal-web-app-api-production.up.railway.app`. **Used by the production site** (`BACKEND_URL`); previews have no `BACKEND_URL` and use the repo content. |
-| API custom domain `api.justcallmepratt.dev` | Railway + Vercel DNS | Not attached. |
+| API custom domain `api.justcallmepratt.dev` | Railway + Vercel DNS | Not attached ([item 4](#outstanding-work)). |
 | Kafka demo | Site page `/projects/kafka`, relaying to Railway service `kafka-demo-api` | Live. This is the demo's only home; `/kafka` and everything under it redirect here (308, from `frontend`). |
-| `apps/kafka` | Nothing | Built and tested in CI, **not deployed**. The team that owns `frontend` has no `kafka` project, and the microfrontends group holds only `frontend` and `admin`. Optional; see [the checklist](#if-you-want-the-separate-kafka-project-later). |
-| `apps/admin` (`/admin`) | Vercel project `admin`, served at `justcallmepratt.dev/admin` through the microfrontends group | Deployed. `ADMIN_PASSWORD_HASH` is set on Railway, but as of 2026-11-23 the owner's password did not match it, so sign-in is not working yet: redo [Turn on admin](#turn-on-admin) step 3. |
+| `apps/kafka` | Nothing | Built and tested in CI, **not deployed** (no `kafka` project; the microfrontends group holds only `frontend` and `admin`). Optional: [checklist](#if-you-want-the-separate-kafka-project-later). |
+| `apps/admin` (`/admin`) | Vercel project `admin`, served at `justcallmepratt.dev/admin` through the microfrontends group | Deployed. Sign-in was not working on 2026-11-23 (the owner's password did not match the hash on Railway): [item 2](#outstanding-work). |
 | Athlink demo | Its own repo [`justcallmepratt/Athllinkmvp-DEMO`](https://github.com/justcallmepratt/Athllinkmvp-DEMO) and its own Vercel project, <https://athllinkmvp-demo.vercel.app/> | Live, sample data only. Not part of this repo or the microfrontends group; the Athlink project card links to it. See [Athlink demo](#athlink-demo). |
-| Database | Supabase Postgres | Used by the API (session pooler) and by the Kafka demo (`kafka_demo` schema). |
+| Database | Supabase Postgres | Used by the API (session pooler) and by the Kafka demo (`kafka_demo` schema). Schema applied by hand from `supabase/`; Flyway has never run there ([Schema and migrations](#schema-and-migrations)). |
 
 ```
                        justcallmepratt.dev (Vercel)
@@ -45,63 +45,44 @@ How the site is built, deployed and configured, and what is still outstanding. S
 - **`SeedRunner` is stale.** [`SeedRunner.java`](../backend/src/main/java/com/resume/SeedRunner.java)
   still seeds the old placeholder persona into *empty* tables (dev and docker profiles).
   The database was loaded with the real content separately, so production is unaffected,
-  but a fresh database would get placeholder content.
+  but a fresh database would get placeholder content. (On the `docker` profile it runs
+  at every start but does nothing while the tables are filled.)
 
 ## Outstanding work
 
 One list, in order. Nothing done is on it; what is done is in the Roadmap page in Notion
-([Planning docs](../README.md#planning-docs)), which is no longer kept current.
-
-**First, check that the content-suggestions migration has been run** (its pull request,
-#86, is merged): `supabase/migrations/2026-11-21_content_suggestions.sql` on the Supabase
-database ([steps](#content-suggestions-run-the-migration-before-merging)). The API will
-not start without that table.
-
-**And that the market-research migration has been run** (also #86):
-`supabase/migrations/2026-11-21_market_research.sql`, the same way
-([steps](#market-research-run-the-migration-before-merging)). The job itself
-stays off until its three variables are set ([turn it on](#turn-on-market-research)).
-
-**Done on the live database on 2026-12-05; repeat on any new or restored database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
-as `postgres` in the Supabase SQL editor. It takes every privilege on `public` away from
-`anon` and `authenticated` (Supabase grants them all by default; row level security was the
-only thing standing in the way), also revokes `EXECUTE` on functions in `public` from `PUBLIC`, which they inherit, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is not affected; running it again
-changes nothing. Check: `select count(*) from information_schema.role_table_grants where
-table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0`.
+([Planning docs](../README.md#planning-docs)), which is no longer kept current. Items
+that describe production are checks: this repository cannot show the live state.
 
 1. **Check the GitHub environments of the deleted Vercel projects.** The unused Vercel
    projects `personal-web-app` and `backend` were removed (2026-11-23). If the GitHub
    environments they created (`… – backend`, `… – personal-web-app`) are still listed
    under the repository's Environments, delete them.
-2. **Reset the admin password** ([Turn on admin](#turn-on-admin), step 3). The `admin`
-   project is deployed and served at `/admin`, and a hash is set on Railway, but the
-   owner's password did not match it on 2026-11-23. Make a new hash, set it, and sign in
-   typing the password by hand (browser autofill may hold an older one).
-3. **Turn on contact email.** The contact form relays to the API, which stores each
+2. **Reset the admin password** ([Turn on admin](#turn-on-admin), step 3). A hash is set on
+   Railway, but the owner's password did not match it on 2026-11-23. Make a new hash,
+   set it, and sign in typing the password by hand (browser autofill may hold an older
+   one).
+3. **Turn on contact email** ([steps](#turn-on-contact-email)). The API stores each
    message but sends no email until `MAIL_USER` and `MAIL_PASS` are set on the Railway
-   service. Also set the Vercel variables ([steps](#turn-on-contact-email)) for the SMTP
-   fallback and the `mailto:` link.
+   service; the Vercel variables serve the SMTP fallback and the `mailto:` link.
 4. **Attach `api.justcallmepratt.dev`:** add it as a custom domain on the Railway
    service, create the CNAME Railway shows in the Vercel DNS zone, then change
    `BACKEND_URL` on Vercel to `https://api.justcallmepratt.dev` and redeploy. Set
    `CORS_ORIGIN` on Railway to `https://justcallmepratt.dev`.
-5. **Fix stale content about the API itself:**
-   - the Supabase `projects` row for `justcallmepratt.dev` still says the API is "built
-     and tested in CI but not deployed yet" (the content file in the repo is already
-     correct), so the live site shows the old text;
-   - `SeedRunner.java` still seeds the old placeholder persona into *empty* tables, so a
-     fresh database would get it.
+5. **Fix stale content about the API itself.** The Supabase `projects` row for
+   `justcallmepratt.dev` may still say the API is "built and tested in CI but not deployed
+   yet" (the content file in the repo is already correct); check the live site and edit
+   the row if so. `SeedRunner.java` is also still stale (see above).
 6. **Security follow-ups** (Swagger behind GitHub sign-in, Content-Security-Policy,
    contact rate limit, two CodeQL alerts to dismiss) are under "Security follow-ups" in
-   the [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8) in Notion.
-7. **Dependabot PR #38** (Maven wrapper 3.10.0 → 3.10.1) was closed without merging
-   because its diff rewrote `backend/mvnw.cmd` with CRLF line endings. The file is now
-   stored as LF ([practices review P15](PRACTICES_REVIEW_2026-12.md)) and the wrapper is on
-   3.10.2 (#93), so nothing is left to do here.
-8. **Product work, not operations:** Vercel Web Analytics (decided, not
+   the [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8) in Notion
+   and in [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+7. **Product work, not operations:** Vercel Web Analytics (decided, not
    added); turning on the weekly market research (built, off:
    [steps](#turn-on-market-research)); the monorepo move (later);
    and an optional separate `kafka` project. See the [Roadmap page](https://app.notion.com/p/4225bf59b8cc81c2a80cd113cd9d99d8).
+
+To verify the database against the migrations, see [Schema and migrations](#schema-and-migrations).
 
 ## Vercel
 
@@ -130,7 +111,7 @@ Every push to `main` deploys production and every PR gets a preview; CI does not
   change in the API therefore reaches the PDF within about an hour with no deploy; a
   change to `frontend/src/content/index.ts` reaches it with the deploy that push
   triggers. No visitor request runs the generator, and nothing needs a headless
-  browser: the PDF is written by about 500 lines of code in `frontend/src/lib/pdf/` and
+  browser: the PDF is written by the code in `frontend/src/lib/pdf/` and
   `lib/resumePdf.ts`, with no added dependency. To force a refresh sooner, redeploy.
 
 ### Environment variables for `frontend`
@@ -161,10 +142,9 @@ section). In the repository:
   `frontend/microfrontends.json` lists `frontend` and `admin` (`/admin` and
   `/admin/:path*`); every other path is served by the public site.
 - **Every key under `applications` must be a Vercel project already in the group.** If
-  it names one the group does not contain, Vercel fails the `frontend` deployment. This
-  happened in PR #101, which routed `/projects/athlink` to an `athlink` app before that
-  project existed; the route was taken out and the PR closed (see
-  [Athlink demo](#athlink-demo)). Add the project to the group first, then the entry.
+  it names one the group does not contain, Vercel fails the `frontend` deployment (this
+  is what happened in PR #101, see [Athlink demo](#athlink-demo)). Add the project to the
+  group first, then the entry.
 - `/kafka`, `/kafka/` and `/kafka/<anything>` are redirected by `frontend` to
   `/projects/kafka` (308; `frontend/src/lib/redirects.ts`, tested in
   `src/test/lib/redirects.test.ts`). The two addresses the micro-frontend would have
@@ -177,9 +157,7 @@ section). In the repository:
   directory: files there are not covered by the asset prefix.
 
 `admin` is deployed this way; [Turn on admin](#turn-on-admin) records how, for a
-rebuild.
-
-Notes: moving between the public site and an app is a full page load. **Rollback:**
+rebuild. Moving between the public site and an app is a full page load. **Rollback:**
 remove the app's entry from `microfrontends.json` and redeploy `frontend`.
 
 #### If you want the separate `kafka` project later
@@ -226,20 +204,19 @@ holds the Kafka demo services), created from this GitHub repository with root di
   `https://personal-web-app-api-production.up.railway.app/actuator/health`.
 - **Database:** the existing Supabase project, through the **session pooler** (port 5432),
   not the direct `db.<ref>.supabase.co` host, which is IPv6-only on the free plan. The
-  schema from [`supabase/init.sql`](../supabase/init.sql) is already applied.
+  schema comes from [`supabase/init.sql`](../supabase/init.sql) plus the dated scripts in
+  `supabase/migrations/` ([Schema and migrations](#schema-and-migrations)).
 - **The database variables are references** to the same variables on the Railway service
   `kafka-demo-api`, not copies. Changing or removing them there changes this service
   too.
-- **Variables set** (as reported by the owner on 2026-11-20): `SPRING_DATASOURCE_URL`,
-  `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` (references) and
-  `JWT_SECRET`. I could not read the Railway dashboard, so whether
-  `SPRING_PROFILES_ACTIVE=docker`, `DB_POOL_SIZE` and `CORS_ORIGIN` are set is not
-  confirmed; the service is healthy, so the profile and datasource are right.
-- **`ADMIN_USERNAME`** is set to `psachan` on the service (the code default is `admin`).
-  The sign-in rate limit needs no variables (defaults below).
-- **Variables not set:** `ADMIN_PASSWORD_HASH` (admin sign-in answers 503 "Admin not configured" until the owner sets it; see [Turn on admin](#turn-on-admin)) and
-  `MAIL_USER`, `MAIL_PASS` (and `MAIL_HOST`, `MAIL_PORT`, `CONTACT_NOTIFY_TO`; contact
-  messages are stored in the database but no notification email is sent).
+- **Which variables are set** on the service is not visible from this repository. As
+  reported by the owner on 2026-11-20: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
+  `SPRING_DATASOURCE_PASSWORD` (references) and `JWT_SECRET`; `ADMIN_USERNAME` is
+  `psachan` (the code default is `admin`). Check `SPRING_PROFILES_ACTIVE`, `DB_POOL_SIZE`
+  and `CORS_ORIGIN` in the dashboard; the service is healthy, so the profile and
+  datasource are right. Without `ADMIN_PASSWORD_HASH` admin sign-in answers 503 "Admin
+  not configured"; without `MAIL_*` contact messages are stored but no email is sent;
+  the market research stays off ([Turn on market research](#turn-on-market-research)).
 
 | Variable | Value |
 |---|---|
@@ -250,15 +227,14 @@ holds the Kafka demo services), created from this GitHub repository with root di
 | `DB_POOL_SIZE` | `5` (the pooler caps connections on the free plan) |
 | `JWT_SECRET` | `openssl rand -base64 32` |
 | `ADMIN_PASSWORD_HASH` | bcrypt hash of the admin password ([how to make it](#turn-on-admin)) |
-| `ADMIN_USERNAME` | admin username (default `admin`; `psachan` in production) |
+| `ADMIN_USERNAME` | admin username (default `admin`; `psachan` in production). The sign-in rate limit needs no variable |
 | `ADMIN_LOGIN_MAX_ATTEMPTS`, `ADMIN_LOGIN_MAX_ATTEMPTS_OVERALL`, `ADMIN_LOGIN_WINDOW_SECONDS` | optional sign-in rate limit; defaults 5 per client address, 30 overall, 900 s |
 | `MAIL_USER`, `MAIL_PASS` (and `MAIL_HOST`, `MAIL_PORT`) | SMTP credentials for notifications |
 | `CORS_ORIGIN` | `https://justcallmepratt.dev` (only matters for browser calls; the site calls the API server-side) |
-| `MARKET_RESEARCH_ENABLED`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | not set; the weekly market research is off until all three are ([turn it on](#turn-on-market-research), with the optional variables) |
+| `MARKET_RESEARCH_ENABLED`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | the weekly market research is off until all three are set ([turn it on](#turn-on-market-research)) |
+| `FLYWAY_ENABLED` | `true` turns Flyway on; unset means off ([Schema and migrations](#schema-and-migrations)) |
 
-On the `docker` profile `SeedRunner` fills **empty** tables with the old placeholder
-persona; the Supabase tables hold the real content, so it does nothing there. Free Supabase projects
-pause after about a week without database activity; hourly page re-renders keep it
+Free Supabase projects pause after about a week without database activity; hourly page re-renders keep it
 active once the site uses the API. The Railway token is only needed for CLI or API
 automation; never commit it (`gh secret set RAILWAY_TOKEN` if a workflow ever needs it).
 
@@ -267,8 +243,9 @@ automation; never commit it (`gh secret set RAILWAY_TOKEN` if a workflow ever ne
 `POST /api/contact` on the site tries these in order:
 
 1. **Relay** to the API when `BACKEND_URL` is set (production). The API stores the message;
-   it emails a notification only if mail variables are set on the Railway service. A definite answer (2xx, or a 4xx such
-   as validation or rate limit) is returned to the visitor as is.
+   it emails a notification only if mail variables are set on the Railway service. A
+   definite answer (2xx, or a 4xx such as validation or rate limit) is returned to the
+   visitor as is.
 2. **Direct SMTP** (`nodemailer`, `MAIL_*`) when there is no `BACKEND_URL`, or the relay
    failed: unreachable, no answer within 4 s, a 5xx, or a non-JSON reply. The site then
    applies its own rate limit and email-domain checks and logs a warning.
@@ -299,27 +276,50 @@ previews should send):
 Also set `MAIL_*` on the Railway service so the API emails notifications for relayed
 messages; the Vercel variables then serve as the fallback.
 
+## Schema and migrations
+
+The API runs Hibernate with `ddl-auto: validate`, so **it does not start if a table or
+column it maps is missing**, and Railway deploys `main` on every push. Schema changes are
+therefore applied to the Supabase database by hand **before** the pull request that needs
+them is merged: Supabase dashboard → SQL editor → paste the script from
+[`supabase/migrations/`](../supabase/migrations/) → Run. A new database is built from
+[`supabase/init.sql`](../supabase/init.sql) instead. Keep the two in step. The dated
+scripts are written to be run again without effect.
+
+**State of the live database, checked 2026-12-05:**
+
+- **Flyway has never run in production.** There is no `flyway_schema_history` table. The
+  schema was applied by hand, per [MIGRATIONS_PLAN.md](MIGRATIONS_PLAN.md).
+- Flyway is in the API but **off**: `spring.flyway.enabled` is `${FLYWAY_ENABLED:false}`
+  in `backend/src/main/resources/application.yml`. With `FLYWAY_ENABLED=true` it
+  uses `db/migration` with `baseline-on-migrate` and baseline version 1: on an existing
+  database it records `V1__baseline.sql` as applied and runs nothing, on an empty one it
+  runs V1. Switching it on is the owner's step 3 in the plan; until then nothing records
+  which scripts have run, so use the checks below.
+- `supabase/migrations/2026-12-05_revoke_api_roles.sql` was applied on 2026-12-05.
+
+| Script | What it does | Check (answer when applied) |
+|---|---|---|
+| `2026-11-21_content_suggestions.sql` | Creates `content_suggestions`, its two indexes and row level security (suggest-and-approve feature) | `select count(*) from content_suggestions;` answers a number, not an error |
+| `2026-11-21_market_research.sql` | Creates `market_research_runs`, `market_role_totals`, `market_skill_counts` and turns on RLS. Re-run it if an earlier version was applied: it brings that up to date (adds the per-role column and table) | `select count(*) from market_role_totals;` answers a number, not an error |
+| `2026-12-05_revoke_api_roles.sql` | Takes every privilege on `public` away from `anon` and `authenticated` (Supabase grants them all by default; RLS was the only barrier), revokes `EXECUTE` on `public` functions from `PUBLIC`, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is unaffected. Run as `postgres` | `select count(*) from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0` |
+| `2026-12-05_fintech_projects.sql` | Adds the two fintech projects to `projects` and shifts `sort_order`; refuses to run twice (one transaction) | `select title from projects where title in ('Ledger + Payments Core', 'Real-Time Fraud Scoring');` lists both |
+
+Which of the other scripts have been applied is not recorded in the repository; run the
+checks. On a **new or restored**
+database: load `init.sql`, then run the scripts that are newer than the dump, and run
+`2026-12-05_revoke_api_roles.sql` last.
+
+If a pull request is merged before its script has run, the new deployment fails at
+startup with a schema-validation error naming the table (`content_suggestions`,
+`market_research_runs`). Run the script, then redeploy the service from the Railway
+dashboard; do not rely on the health check keeping the old deployment serving.
+
 ## Content suggestions: run the migration before merging
 
-The suggest-and-approve feature (merged in #86) adds a table, `content_suggestions`. The API runs
-Hibernate with `ddl-auto: validate`, so **the API will not start if the table is
-missing**, and Railway deploys `main` on every push. The order that is safe:
-
-1. **Run the migration first.** Supabase dashboard → SQL editor → paste
-   [`supabase/migrations/2026-11-21_content_suggestions.sql`](../supabase/migrations/2026-11-21_content_suggestions.sql)
-   → Run. It only creates the new table, its two indexes and row level security on it;
-   it changes no existing table or row and can be run again without effect. The API
-   that is running now ignores the extra table, so doing this early is harmless.
-2. **Check it:** `select count(*) from content_suggestions;` answers `0`.
-3. **Then merge the pull request.** Railway redeploys the API and Vercel the admin app.
-4. **Confirm** `/actuator/health` on the API answers 200, then open `/admin/suggestions`.
-
-If the pull request is merged before step 1, the new API deployment fails at startup with
-a schema-validation error naming `content_suggestions`. Railway's health check should keep
-the previous deployment serving, but do not rely on that: run the migration, then
-redeploy the service from the Railway dashboard.
-
-What to know when using it:
+The suggest-and-approve feature (merged in #86) stores its queue in `content_suggestions`
+([script and check](#schema-and-migrations)). After it is applied, `/actuator/health`
+answers 200 and `/admin/suggestions` opens.
 
 - A suggestion changes nothing until it is accepted at `/admin/suggestions`. Accepting
   writes the one field to the database; the public site shows it at its next hourly
@@ -327,35 +327,16 @@ What to know when using it:
 - `frontend/src/content/index.ts`, the fallback the site uses when the API is down, is
   **not** updated by accepting a suggestion. Update it by hand to match, or the fallback
   drifts from the database.
-- Rolling back: reverting the pull request is safe with the table left in place. To undo
-  one accepted change, make and accept a suggestion that puts the old value back (the
+- Rolling back: reverting the code is safe with the table left in place. To undo one
+  accepted change, make and accept a suggestion that puts the old value back (the
   history view shows what it was).
 
 ## Market research: run the migration before merging
 
-The weekly market research (merged in #86) adds three tables, `market_research_runs`,
-`market_role_totals` and `market_skill_counts`. As with content suggestions, the API runs Hibernate with
-`ddl-auto: validate`, so **the API will not start if they are missing**, and Railway
-deploys `main` on every push. The order that is safe:
-
-1. **Run the migration first.** Supabase dashboard → SQL editor → paste
-   [`supabase/migrations/2026-11-21_market_research.sql`](../supabase/migrations/2026-11-21_market_research.sql)
-   → Run. It only creates the three new tables and turns row level security on for them;
-   it changes no table or row that existed before and can be run again without effect.
-   **If you ran an earlier version of this file, run it again:** the per-role breakdown
-   added a column and a table, and the file brings an earlier run up to date. The API that
-   is running now ignores the extra tables, so doing this early is harmless.
-2. **Check it:** `select count(*) from market_role_totals;` answers `0`.
-3. **Then merge the pull request.** Railway redeploys the API. Nothing else changes: the
-   job is **off** until you turn it on (below), and the log says so once at startup:
-   `Market research is disabled: MARKET_RESEARCH_ENABLED is not true`.
-4. **Confirm** `/actuator/health` on the API answers 200.
-
-If the pull request is merged before step 1, the new API deployment fails at startup with
-a schema-validation error naming `market_research_runs`. Run the migration, then redeploy
-the service from the Railway dashboard. It also needs `content_suggestions`
-([above](#content-suggestions-run-the-migration-before-merging)), which is already merged.
-Rolling back: reverting the pull request is safe with the tables left in place.
+The weekly market research (merged in #86) needs `content_suggestions` and its own three
+tables (above). With the tables in place the API starts with the job **off**, and the log
+says so once at startup: `Market research is disabled: MARKET_RESEARCH_ENABLED is not true`.
+Reverting the code is safe with the tables left in place.
 
 ### Turn on market research
 
@@ -421,14 +402,11 @@ summaries and suggestions stay.
   common in both roles names both), and asks you to accept only if you have that
   experience. It never edits anything itself, never
   touches experience or project text, and never words a claim about you.
-- **Safe to run twice.** One summary per week (weeks start on Monday, UTC). A second run
-  in the same week fetches nothing and only re-checks suggestions; `?force=true` on the
-  manual call fetches again and replaces that week. Two runs never overlap.
-- **A failed run** (Adzuna down, rate limited, bad key) is retried per request up to
-  three times with a growing wait, then the run stops, logs
-  `Market research run FAILED for the week of …` with the reason, stores no counts, and
-  leaves earlier summaries exactly as they were. Nothing retries it until the next
-  scheduled run or a manual call.
+- **Safe to run twice, and failures.** One summary per week (weeks start on Monday, UTC);
+  a manual call with `?force=true` fetches again and replaces that week. Two runs never
+  overlap. A failed run stores no counts and leaves earlier summaries as they were;
+  nothing retries it until the next scheduled run or a manual call. Each case is in
+  [Edge cases](#edge-cases-and-what-happens).
 - **Accepting one suggestion supersedes the others still pending** for the tech stack
   (the suggestions queue does that for any field: they were made against the old list).
   Trigger a run, or wait for the next one, and the remaining skills are proposed again
@@ -462,15 +440,10 @@ request.
 - **[`backend/src/main/resources/market/roles.json`](../backend/src/main/resources/market/roles.json)**:
   the target roles. Each has an `id` (stored with the counts; do not change it once runs
   exist), a `name` (how it is written in a suggestion's reason), the `titles` that count,
-  and the `search` sent to Adzuna. Today: **software developer** (software engineer,
-  software developer, software development engineer, backend / back end developer or
-  engineer, Java developer or engineer, full stack developer or engineer, application
-  developer, programmer analyst, software programmer) and **forward deployed engineer**
-  (forward deployed engineer, forward deployed software engineer, forward deployed
-  developer, forward deployed AI engineer, forward deployed solutions engineer, forward
-  deployment engineer). A title counts when it contains a variant as whole words, so
-  "Senior Software Engineer II" counts and "Software Engineering Manager" does not. To
-  add a variant, add a line to `titles`. Each role costs one request per company a week.
+  and the `search` sent to Adzuna. Today: **software developer** and **forward deployed
+  engineer**, each with its title variants listed in the file. A title counts when it contains a
+  variant as whole words, so "Senior Software Engineer II" counts and "Software
+  Engineering Manager" does not. To add a variant, add a line to `titles`. Each role costs one request per company a week.
 
 - **[`backend/src/main/resources/market/allow-list.json`](../backend/src/main/resources/market/allow-list.json)**:
   the companies that count. The rule (yours, 2026-11-21): on the current Fortune 500
@@ -497,12 +470,13 @@ API still starts.
 
 ## Turn on admin
 
-`apps/admin` is sign-in and the contact-message inbox: `/admin` (inbox), `/admin/login`,
-and handlers under `/admin/api/*`. Steps 1, 2 and 5 are done: the Vercel project `admin`
-exists and is in the microfrontends group, and `frontend/microfrontends.json` routes
-`/admin` to it. A hash is set on Railway, but on 2026-11-23 the owner's password did not
-match it, so step 3 needs redoing. Only the owner can do these steps. They are kept in
-order, for a rebuild.
+`apps/admin` is sign-in, the contact-message inbox and the content-suggestion queue:
+`/admin` (inbox), `/admin/login`, `/admin/suggestions` and handlers under `/admin/api/*`.
+The Vercel project `admin` exists, is in the microfrontends group, and
+`frontend/microfrontends.json` routes `/admin` to it (steps 1, 2 and 5). Step 3 needs
+redoing ([item 2](#outstanding-work)): on 2026-11-23 the owner's password did not match
+the hash on Railway. Only the owner can do these steps. They are kept in order, for a
+rebuild.
 
 1. **Create the Vercel project.** Vercel dashboard → Add New → Project → import
    `justcallmepratt/personal-web-app`, in the **same team as `frontend`**.
@@ -546,12 +520,10 @@ order, for a rebuild.
    `https://justcallmepratt.dev/admin/login`. Sign in again there: the session cookie
    belongs to one address. To undo, remove the entry and redeploy `frontend`.
 
-**Cost.** One more Vercel project on the `*.vercel.app` address costs nothing extra.
-For step 5, per the note under
-[the Kafka checklist](#if-you-want-the-separate-kafka-project-later), the plan includes
-two microfrontends projects: `frontend` and `admin` fit, and a third (a separate `kafka`
-project) would be billed extra. Confirm Vercel's current microfrontends pricing before
-doing step 5; skipping it keeps the footprint smallest.
+**Cost.** A project on the `*.vercel.app` address costs nothing extra. Step 5 fits the
+plan's two microfrontends projects (`frontend` and `admin`); see the note under
+[the Kafka checklist](#if-you-want-the-separate-kafka-project-later) and confirm Vercel's
+current pricing before doing it.
 
 **Sign-in limits (API, since PR #73).** After 5 failed sign-ins from one address, or 30
 from everyone, within 15 minutes, the API answers 429 with `Retry-After` and the form
@@ -583,11 +555,10 @@ count against the same limit: a stranger guessing passwords can lock sign-in for
 | Message deleted before it is toggled (404) | Removed from the list |
 | Oversized or malformed login request, request from another origin | Rejected by `admin` (413 / 400 / 403) without calling the API |
 
-**Checked on 2026-11-21.** Against the live API, through the app run locally: the login
-page loads and one dummy sign-in shows the "not switched on yet" message; the API
-answers 403 to the inbox endpoints without a token. Everything after a successful
-sign-in (inbox, mark read, expiry, 429, outages) has only been run against a local
-stand-in for the API and in the unit tests, because no admin password exists yet.
+**Last checked against the live API on 2026-11-21** (through the app run locally): the
+login page loads and the API answers 403 to the inbox endpoints without a token.
+Everything after a successful sign-in (inbox, mark read, expiry, 429, outages) has only
+been run against a local stand-in for the API and in the unit tests.
 
 ## Athlink demo
 
@@ -615,10 +586,8 @@ The demo produces and consumes real records through the Spring Boot service in
 It runs from the main site at `/projects/kafka`; `POST /api/kafka/produce` and
 `GET /api/kafka/messages` relay to that service's endpoints of the same name.
 `/projects/kafka` is the demo's only address: `/kafka` and everything under it redirect
-there. `apps/kafka` is an undeployed copy of the page, kept in case it is ever served as
-its own micro-frontend (see
-[the checklist](#if-you-want-the-separate-kafka-project-later)); a demo change is made in
-`frontend`.
+there. `apps/kafka` is an undeployed copy ([checklist](#if-you-want-the-separate-kafka-project-later));
+a demo change is made in `frontend`.
 
 - **Where it runs.** Railway project `kafka-demo`: service `kafka-demo-api` (that repo's
   Dockerfile) and a single-node `kafka` broker on the private network. Consumed records
@@ -642,10 +611,6 @@ its own micro-frontend (see
 | The same, when `/resume` or `/resume.pdf` is re-rendered | Both render from `src/content`, like every page. API rows with missing or wrongly typed fields are dropped, a section with no entries is left out, and if the live content still cannot be laid out the PDF is generated from `src/content` (warning logged) |
 | Resume text that is very long, has no spaces, or uses characters outside Latin-1 | The PDF wraps it (splitting an unbroken string between characters), continues on another page, and replaces unsupported characters with a plain equivalent or `?`; the page wraps it with CSS |
 | GitHub unreachable, slow (5 s), rate limited, 404, 5xx, bad JSON or no public repos | The GitHub activity section shrinks to a link to the profile; build and page still succeed |
-| API down, or relay slower than 4 s / 5xx / non-JSON, when the form is submitted | Falls back to SMTP if `MAIL_USER` / `MAIL_PASS` are set (warning logged); otherwise 503 and the `mailto:` link |
-| API answers 4xx (validation, 429) | Passed to the visitor; no fallback |
-| SMTP rejects (bad app password, etc.) or takes over 10 s | 502, logged as `undeliverable`; the form offers the `mailto:` link |
-| `NEXT_PUBLIC_CONTACT_EMAIL` unset or malformed | No `mailto:` link or "email me directly" line |
 | A suggestion is accepted after its target was edited some other way | The API refuses with 409 and applies nothing; the admin page shows the value on the site now. Reject it and make a new one |
 | A suggestion's target row was deleted, or the suggestion was already decided | 409 with the reason; nothing changes |
 | Market research variables missing, or a data file unreadable | The API starts normally; one log line says the job is disabled and why; the manual trigger answers 409 `disabled` |
@@ -657,6 +622,7 @@ its own micro-frontend (see
 | A title fits both roles ("Forward Deployed Software Engineer") | It counts once, for the role whose matching variant is longest (forward deployed engineer) |
 | The API restarts at the scheduled minute, or mid-run | That week's run is missed or lost (nothing half-written: counts are saved in one transaction at the end). Trigger it by hand, or wait a week |
 | API down or slow while using `/admin/suggestions` | The page stays signed in, says why, and offers Refresh; no decision is half-applied (accept is one transaction) |
+| `NEXT_PUBLIC_CONTACT_EMAIL` unset or malformed | No `mailto:` link or "email me directly" line (other contact failures: [Contact delivery](#contact-delivery)) |
 | Invalid or oversized contact payload | Rejected by the site (400 / 413) without calling the API |
 | `BACKEND_URL` not set | Fully static site; contact handled over SMTP, or 503 if not configured |
 | `KAFKA_DEMO_URL` not set | `/projects/kafka` shows "broker offline" and a disabled form |
@@ -691,8 +657,8 @@ its own micro-frontend (see
   image builds). **No Actions secrets**; no workflow needs one.
 - **Images:** `docker-build.yml` (every push to `main`) and `release.yml` (`v*.*.*` tags)
   publish to GHCR, for hosting somewhere other than Railway.
-- **Environments:** the `… – backend` and `… – personal-web-app` environments were created
-  by the two unused Vercel projects; delete them after the projects ([item 1](#outstanding-work)).
+- **Environments:** see [item 1](#outstanding-work) for the leftover environments of the
+  deleted Vercel projects.
 - **Supabase:** its security advisors reported no issues on 2026-11-20; re-check after any
   schema change.
 
