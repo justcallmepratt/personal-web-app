@@ -2,12 +2,16 @@ package com.resume.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.naming.NamingException;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.InitialDirContext;
 import java.util.Hashtable;
 import java.util.Set;
+import java.util.concurrent.Semaphore;
 import java.util.regex.Pattern;
 
 /**
@@ -20,11 +24,30 @@ import java.util.regex.Pattern;
  *
  * DNS failures are non-fatal: if lookup times out we allow the submission
  * rather than blocking legitimate senders due to infrastructure issues.
+ *
+ * At most {@code contact.email-validation.max-concurrent-lookups} lookups run at once. A
+ * request that finds them all busy skips the MX check and gets the same fail-open answer a
+ * timeout would, instead of queueing: the endpoint is unauthenticated, and each lookup can
+ * hold a thread for the 3 s timeout.
  */
 @Service
 public class EmailValidationService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailValidationService.class);
+
+    static final int DEFAULT_MAX_CONCURRENT_LOOKUPS = 8;
+
+    private final Semaphore lookups;
+
+    @Autowired
+    public EmailValidationService(
+            @Value("${contact.email-validation.max-concurrent-lookups:8}") int maxConcurrentLookups) {
+        this.lookups = new Semaphore(Math.max(1, maxConcurrentLookups));
+    }
+
+    public EmailValidationService() {
+        this(DEFAULT_MAX_CONCURRENT_LOOKUPS);
+    }
 
     // ── Disposable / throwaway email providers ───────────────────────────────
     private static final Set<String> DISPOSABLE = Set.of(
@@ -164,15 +187,25 @@ public class EmailValidationService {
         return s == null ? null : s.replaceAll("\\R", "_");
     }
 
-    private ValidationResult checkMxRecord(String domain) {
-        try {
-            Hashtable<String, String> env = new Hashtable<>();
-            env.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
-            env.put("com.sun.jndi.dns.timeout.initial", "3000");  // 3 s timeout
-            env.put("com.sun.jndi.dns.timeout.retries", "1");
+    /** The DNS answer for the domain's MX records. A seam for tests; the 3 s timeout is set here. */
+    Attributes lookupMx(String domain) throws NamingException {
+        Hashtable<String, String> env = new Hashtable<>();
+        env.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
+        env.put("com.sun.jndi.dns.timeout.initial", "3000");  // 3 s timeout
+        env.put("com.sun.jndi.dns.timeout.retries", "1");
 
-            InitialDirContext ctx = new InitialDirContext(env);
-            Attributes attrs = ctx.getAttributes("dns:/" + domain, new String[]{"MX"});
+        InitialDirContext ctx = new InitialDirContext(env);
+        return ctx.getAttributes("dns:/" + domain, new String[]{"MX"});
+    }
+
+    private ValidationResult checkMxRecord(String domain) {
+        if (!lookups.tryAcquire()) {
+            // Every lookup slot is busy: answer now, as a DNS timeout would, rather than queue.
+            log.debug("MX lookup skipped for [{}]: too many lookups in flight", safe(domain));
+            return ValidationResult.ok();
+        }
+        try {
+            Attributes attrs = lookupMx(domain);
 
             if (attrs.get("MX") == null || attrs.get("MX").size() == 0) {
                 log.warn("Contact rejected: no MX records for domain [{}]", safe(domain));
@@ -189,6 +222,8 @@ public class EmailValidationService {
             // DNS timeout or other infra issue — fail open to avoid blocking legit users
             log.debug("MX lookup inconclusive for [{}]: {}", safe(domain), e.getMessage());
             return ValidationResult.ok();
+        } finally {
+            lookups.release();
         }
     }
 }

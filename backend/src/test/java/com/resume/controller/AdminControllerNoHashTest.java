@@ -3,11 +3,13 @@ package com.resume.controller;
 import tools.jackson.databind.ObjectMapper;
 import com.resume.repository.MessageRepository;
 import com.resume.security.JwtFilter;
+import com.resume.security.ClientAddressResolver;
 import com.resume.security.JwtUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,6 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AdminController.class)
+@Import(ClientAddressResolver.class)
 @AutoConfigureMockMvc(addFilters = false)
 @TestPropertySource(properties = {
         "admin.username=admin",
