@@ -230,3 +230,7 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 - **Dependencies:** `pnpm audit --prod` finds no known vulnerabilities in `frontend`, `apps/admin` or `apps/kafka`. I did not run the Maven OWASP dependency-check, because it needs a large NVD download. Dependabot covers `pom.xml`.
 - **Server-side fetch:** no user-controlled URL anywhere. The Adzuna, `BACKEND_URL` and `KAFKA_DEMO_URL` targets all come from the environment.
 - **Wildcard CORS:** `Access-Control-Allow-Origin: *` appears on public HTML from Vercel's CDN, on the site root and on the Athlink demo. It has no credentials and the content is public, so there is no impact.
+
+## 2026-12-05 follow-up
+
+- **Test profile in the JAR:** `application-test.yml` (sample JWT secret and admin hash) sat in `src/main/resources`, so it shipped in the production JAR. Moved to `src/test/resources`; `TestProfileNotPackagedTest` guards it. The `test` profile is only used by tests and by CI's `SPRING_PROFILES_ACTIVE: test` on `mvn verify`; no Dockerfile, Makefile or deploy path uses it.

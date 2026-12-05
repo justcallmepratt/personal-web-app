@@ -373,7 +373,8 @@ Endpoints, under `/api/admin/**` like the others (admin JWT, 403 without it):
   the data are listed there too.
 
 Profiles: `dev` (Supabase Postgres via `SUPABASE_DB_PASSWORD`), `docker`
-(`SPRING_DATASOURCE_*`), `test` (H2 in memory). Hibernate runs with
+(`SPRING_DATASOURCE_*`), `test` (H2 in memory; `application-test.yml` is in
+`backend/src/test/resources`, so its sample secrets never reach the JAR). Hibernate runs with
 `ddl-auto: validate`, so the schema must already exist.
 
 Tests (`backend/src/test/`): Mockito unit tests for services and security,
