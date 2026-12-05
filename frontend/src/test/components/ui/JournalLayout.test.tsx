@@ -114,6 +114,24 @@ describe('JournalLayout', () => {
     expect(current()).toEqual([links()[1]])
   })
 
+  it('keeps other query parameters and the hash when it changes the entry', async () => {
+    const user = userEvent.setup()
+    act(() => { window.history.replaceState(null, '', '/things?utm=1&item=a#frag'); url.notify() })
+    render(journal)
+    await user.click(links()[1])
+    expect(window.location.search).toBe('?utm=1&item=b')
+    expect(window.location.hash).toBe('#frag')
+    expect(current()).toEqual([links()[1]])
+  })
+
+  it('adds the entry parameter when the URL has none, keeping the rest', async () => {
+    const user = userEvent.setup()
+    act(() => { window.history.replaceState(null, '', '/things?utm=1'); url.notify() })
+    render(journal)
+    await user.click(links()[1])
+    expect(window.location.search).toBe('?utm=1&item=b')
+  })
+
   it('does not push the same URL twice', async () => {
     const user = userEvent.setup()
     const push = vi.spyOn(window.history, 'pushState')
@@ -159,16 +177,23 @@ describe('JournalLayout without scripting', () => {
     const { container } = render(journal)
     expect(screen.getByRole('navigation', { name: 'Things' }).className).toContain('hidden journal:block')
     const articles = [...container.querySelectorAll('article')]
-    // Nothing hides a panel except the journal: variant (min-width and scripting: enabled), and print shows it again.
+    // Nothing hides a panel except the journal: variant (screen, min-width and scripting: enabled), and print shows it again.
     expect(articles[1].className).toContain('journal:hidden')
     expect(articles[1].className).not.toMatch(/(^|\s)hidden(\s|$)/)
     expect(articles[1].className).toContain('print:block')
   })
 
-  it('defines journal: as wide AND scripting', async () => {
+  it('defines journal: as screen AND wide AND scripting (screen, or it beats print: when printing wide)', async () => {
     const { readFileSync } = await import('node:fs')
     const css = readFileSync('src/app/globals.css', 'utf8')
-    expect(css).toMatch(/@custom-variant journal \(@media \(min-width: 64rem\) and \(scripting: enabled\)\)/)
+    expect(css).toMatch(/@custom-variant journal \(@media screen and \(min-width: 64rem\) and \(scripting: enabled\)\)/)
+  })
+})
+
+describe('JournalNav links', () => {
+  it('are not prefetched: a click only pushes history, so the ?entry= payloads would be wasted', async () => {
+    const { readFileSync } = await import('node:fs')
+    expect(readFileSync('src/components/ui/JournalNav.tsx', 'utf8')).toMatch(/<Link[^>]*\n[^>]*prefetch=\{false\}/)
   })
 })
 

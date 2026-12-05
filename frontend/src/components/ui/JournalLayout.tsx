@@ -65,7 +65,7 @@ function JournalView({
   }))
   return (
     <div className="journal:grid journal:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] journal:gap-10 print:block">
-      <JournalNav items={items} selected={selected} label={navLabel} />
+      <JournalNav items={items} selected={selected} label={navLabel} param={param} />
       <JournalStatus selected={selected} label={entries.find((e) => e.id === selected)?.label ?? ''} />
       <div className="relative max-w-4xl mx-auto journal:mx-0 journal:max-w-none px-4 journal:px-0 print:px-0">
         {stackedBackdrop}

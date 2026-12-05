@@ -21,18 +21,21 @@ interface Props {
   items: JournalNavItem[]
   selected: string
   label: string
+  /** Query parameter that names the entry. */
+  param?: string
 }
 
 /**
  * The list half of a journal: real links, one per entry. A plain click only
- * pushes the new URL onto the history (the page is static, so there is nothing
- * to fetch; Next syncs the push with `useSearchParams`). Modified clicks fall
+ * pushes the new URL onto the history, changing only the entry parameter (the
+ * page is static, so there is nothing to fetch, and the links are not
+ * prefetched; Next syncs the push with `useSearchParams`). Modified clicks fall
  * through to the browser. Arrow keys, Home and End move focus between the
  * links as an enhancement; they stay in the tab order and Enter still follows
  * them. Links keep their DOM nodes, so focus stays on the one that was activated.
  * Shown only where the journal is two-pane (`journal:`), which needs scripting.
  */
-export default function JournalNav({ items, selected, label }: Props) {
+export default function JournalNav({ items, selected, label, param = 'entry' }: Props) {
   const list = useRef<HTMLUListElement>(null)
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
@@ -55,7 +58,11 @@ export default function JournalNav({ items, selected, label }: Props) {
   function onClick(e: MouseEvent<HTMLAnchorElement>, href: string) {
     if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     e.preventDefault()
-    if (href !== window.location.pathname + window.location.search) window.history.pushState(null, '', href)
+    // Change only the entry parameter: other query parameters and the hash stay.
+    const target = new URL(href, window.location.href)
+    const next = new URL(window.location.href)
+    next.searchParams.set(param, target.searchParams.get(param) ?? '')
+    if (next.href !== window.location.href) window.history.pushState(null, '', next)
   }
 
   return (
@@ -69,6 +76,7 @@ export default function JournalNav({ items, selected, label }: Props) {
             <li key={it.id}>
               <Link
                 href={it.href}
+                prefetch={false}
                 onClick={(e) => onClick(e, it.href)}
                 aria-current={on ? 'true' : undefined}
                 className={[
