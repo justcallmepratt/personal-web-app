@@ -94,9 +94,14 @@ Every push to `main` deploys production and every PR gets a preview; CI does not
   `frontend-liard-theta-28.vercel.app` address still works.
 - **`NEXT_PUBLIC_SITE_URL`** is `https://justcallmepratt.dev` (canonical URLs, Open Graph,
   sitemap). `NEXT_PUBLIC_API_URL` is not read by any code; delete it if it is still there.
-- **Settings worth turning on** (dashboard, not in the repo): skip builds when nothing
-  under the project's root directory changed, and a spend limit under Billing → Spend
-  Management.
+- **Builds are skipped when nothing changed.** Each project's `vercel.json` sets an
+  `ignoreCommand` that exits 0 (skip) when nothing under that project's root directory
+  changed since its last deployment (`VERCEL_GIT_PREVIOUS_SHA`, or the previous commit
+  if Vercel does not set it), and for any `dependabot/*` branch, whose previews CI
+  already covers. So backend-only, docs-only and other-app pushes cost no build. If
+  the previous SHA is missing from Vercel's shallow clone, `git diff` fails and the
+  project builds, which is the safe side. To force a build, redeploy from the dashboard.
+- **Spend ceiling is set** under Billing → Spend Management (dashboard, not in the repo).
 - **Footprint:** two projects in this repository's team, `frontend` and `admin`, none for
   services. A separate `kafka` project is optional and not planned. The Athlink demo is a
   third project, deployed from its own repository.
