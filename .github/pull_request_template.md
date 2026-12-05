@@ -17,4 +17,6 @@
       finding against the code myself, and the commit has a `Co-Authored-By:` trailer.
 - [ ] **Model calls:** the model ID comes from config, output is validated before use, and
       evals cover any prompt change (docs/AI_ENGINEERING.md).
+- [ ] **README updated to match what shipped:** quick start, architecture, run it locally,
+      performance and limitations are current, and every link and command works.
 - [ ] **Rollback:** redeploying the previous image is safe after this merges.
