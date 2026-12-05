@@ -233,13 +233,10 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 
 ## 2026-12-05 follow-up
 
-<<<<<<< HEAD
-- **Database: `anon` and `authenticated` held ALL privileges on every `public` table** (Supabase's default grants), so row level security was the only barrier, including for `messages`. Fixed in `supabase/migrations/2026-12-05_revoke_api_roles.sql` and `init.sql`: revoke on tables, sequences and routines, and no default grants for new objects. Applying it to the live database is the owner's step. Not covered: the `kafka_demo` schema, and default privileges of `supabase_admin` when the migration is not run as a member of that role.
-- **Database: unused `uuid-ossp` extension created by `init.sql`.** Nothing calls `uuid_generate_*`, so the `CREATE EXTENSION` was removed from `init.sql` and the Flyway baseline. Supabase's own copy in the `extensions` schema is left alone.
-=======
 - **Dependabot auto-merge (Medium):** patch and minor PRs merged to `main`, which deploys, with no cooldown and no filter. Fixed: 7-day cooldown on every ecosystem, grouped PRs limited to minor and patch, and auto-merge only for npm and Maven dev/indirect patch and minor, and production patch. Actions and Docker never auto-merge. Untested until it runs on GitHub.
 - **Actions pinned to tags (Medium):** every action used a movable tag. Fixed: all `uses:` are pinned to a commit SHA.
 - **Docker base images unwatched, Node 20 image (Low):** Fixed: Dependabot watches the Dockerfiles and `docker-compose.yml`; `frontend/Dockerfile` is on `node:22-alpine`.
 - **Release workflow permissions (Low):** `contents: write` and `packages: write` applied to every job. Fixed: read-only default, write only where needed. `summary.yml` no longer checks out the repo.
 - **Owner (settings, not in the repo):** make Kafka, Baseline and CodeQL required checks, and set the default workflow token to read-only.
->>>>>>> origin/main
+- **Database: `anon` and `authenticated` held ALL privileges on every `public` table** (Supabase's default grants), so row level security was the only barrier, including for `messages`. Fixed in `supabase/migrations/2026-12-05_revoke_api_roles.sql` and `init.sql`: revoke on tables, sequences and routines, and no default grants for new objects. Applying it to the live database is the owner's step. Not covered: the `kafka_demo` schema, and default privileges of `supabase_admin` when the migration is not run as a member of that role.
+- **Database: unused `uuid-ossp` extension created by `init.sql`.** Nothing calls `uuid_generate_*`, so the `CREATE EXTENSION` was removed from `init.sql` and the Flyway baseline. Supabase's own copy in the `extensions` schema is left alone.
