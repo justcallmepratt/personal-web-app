@@ -124,7 +124,7 @@ Services deploy independently, so for a few minutes old and new versions run sid
 
 ## Branch protection (repository settings)
 
-- Require a PR, and require the checks. Here those are Backend, Frontend and Admin today; Baseline, Kafka, JobSync importer and Job scout are candidates (practices review P7).
+- Require a PR, and require the checks. Here those are `Backend — Java 21 / Maven`, `Frontend — Node 22 / pnpm` and `Admin — Node 22 / pnpm` today; Baseline, Kafka, JobSync importer and Job scout are candidates (practices review P7). No review is required and admins can bypass (as reported by the owner; repository settings are not visible from the code).
 - Require branches to be up to date before merging.
 - Squash merge only, so the PR title becomes the commit subject.
 - Environments: `production` with required reviewers if releases need a person.
