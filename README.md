@@ -63,7 +63,7 @@ It is not a micro-frontend; see [Athlink demo](docs/DEPLOYMENT.md#athlink-demo).
 | Language | TypeScript | 5 (`frontend`), 6 (`apps/*`) |
 | Styling | Tailwind CSS | 4 |
 | Animation | Framer Motion | 14 |
-| Node.js | CI runs 22; `frontend/Dockerfile` uses `node:20-alpine` | 22 / 20 |
+| Node.js | CI and `frontend/Dockerfile` (`node:22-alpine`) | 22 |
 | Package manager | pnpm | 9 |
 | Backend tests | JUnit + Mockito + JaCoCo; Testcontainers (PostgreSQL 15) for persistence | — |
 | Frontend tests | Vitest + React Testing Library | — |

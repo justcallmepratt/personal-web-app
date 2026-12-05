@@ -662,12 +662,24 @@ its own micro-frontend (see
   `Frontend — Node 22 / pnpm` and `Admin — Node 22 / pnpm` must pass before merging.
   `Kafka — Node 22 / pnpm` also runs on every PR but is not required. No review is
   required and admins can bypass.
-- **Dependabot** (`.github/dependabot.yml`): weekly. npm apps (`frontend`, `apps/admin`,
-  `apps/kafka`) get one grouped PR for all minor and patch bumps; majors arrive one per
-  dependency. Maven groups Spring Boot and jjwt; GitHub Actions are grouped.
-  `dependabot-auto-merge.yml` approves patch and minor bumps and merges them once the
-  required checks pass; major bumps get a comment and the `major-update` label. Alerts and
-  security updates are on.
+- **Dependabot** (`.github/dependabot.yml`): weekly, and it waits 7 days (`cooldown`) before
+  it proposes a new release; security updates ignore the cooldown. npm apps (`frontend`,
+  `apps/admin`, `apps/kafka`) get one grouped PR for all minor and patch bumps; majors
+  arrive one per dependency. Maven groups Spring Boot and jjwt and GitHub Actions are
+  grouped, all limited to minor and patch. It also watches the Docker base images
+  (`backend/`, `frontend/`) and `docker-compose.yml`. Alerts and security updates are on.
+- **Auto-merge** (`dependabot-auto-merge.yml`): it does not approve anything. It runs
+  `gh pr merge --auto`, which merges once the required checks pass, and only for npm and
+  Maven PRs: development and indirect dependencies on patch or minor bumps, production
+  dependencies on patch bumps. For a grouped PR the highest bump and the most
+  production-like dependency type decide. GitHub Actions, Docker and devcontainer
+  updates, major bumps and production minor bumps are not merged: the workflow comments
+  with the reason (and adds the `major-update` label for majors) and a person merges.
+  Because `main` deploys to production, the required checks are the only gate on an
+  auto-merged update. Kafka, Baseline and CodeQL are not required checks.
+- **Workflow supply chain:** every `uses:` in `.github/workflows/` is pinned to a full
+  commit SHA with the release tag in a comment; Dependabot updates both. `release.yml`
+  runs read-only except the jobs that push images or create the release.
 - **Actions variables:** `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_SITE_URL` (used by CI and
   image builds). **No Actions secrets**; no workflow needs one.
 - **Images:** `docker-build.yml` (every push to `main`) and `release.yml` (`v*.*.*` tags)

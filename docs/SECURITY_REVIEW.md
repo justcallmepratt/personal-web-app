@@ -233,7 +233,15 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 
 ## 2026-12-05 follow-up
 
+<<<<<<< HEAD
 - **Admin inbox `mailto:` injection:** a sender address like `a?bcc=x@evil.example` became a link that added a Bcc or prefilled body. `apps/admin/src/lib/mailto.ts` now links only strict addresses (percent-encoded) and shows anything else as plain text.
 - **Forced admin sign-out:** any page could link to `/admin/api/session/expired` and clear the owner's cookie. The route now clears it only when `Sec-Fetch-Site` is `same-origin`, `none` or absent; a cross-site request is redirected to the login page with the cookie untouched.
 - **`X-XSS-Protection: 1; mode=block`:** deprecated and a side-channel risk in old browsers. `frontend/vercel.json` now sends `0`, with a test. `apps/admin` and `apps/kafka` never set the header.
 - **Contact form email pattern (frontend SMTP path):** accepted `?`, `&`, `=`, `#`, `%` and double quotes. `frontend/src/lib/contact.ts` now rejects them with the existing "Invalid email format." error. The backend validator is tracked separately.
+=======
+- **Dependabot auto-merge (Medium):** patch and minor PRs merged to `main`, which deploys, with no cooldown and no filter. Fixed: 7-day cooldown on every ecosystem, grouped PRs limited to minor and patch, and auto-merge only for npm and Maven dev/indirect patch and minor, and production patch. Actions and Docker never auto-merge. Untested until it runs on GitHub.
+- **Actions pinned to tags (Medium):** every action used a movable tag. Fixed: all `uses:` are pinned to a commit SHA.
+- **Docker base images unwatched, Node 20 image (Low):** Fixed: Dependabot watches the Dockerfiles and `docker-compose.yml`; `frontend/Dockerfile` is on `node:22-alpine`.
+- **Release workflow permissions (Low):** `contents: write` and `packages: write` applied to every job. Fixed: read-only default, write only where needed. `summary.yml` no longer checks out the repo.
+- **Owner (settings, not in the repo):** make Kafka, Baseline and CodeQL required checks, and set the default workflow token to read-only.
+>>>>>>> origin/main
