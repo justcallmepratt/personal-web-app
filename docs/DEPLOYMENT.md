@@ -62,7 +62,7 @@ not start without that table.
 ([steps](#market-research-run-the-migration-before-merging)). The job itself
 stays off until its three variables are set ([turn it on](#turn-on-market-research)).
 
-**Also, once, on the live database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
+**Done on the live database on 2026-12-05; repeat on any new or restored database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
 as `postgres` in the Supabase SQL editor. It takes every privilege on `public` away from
 `anon` and `authenticated` (Supabase grants them all by default; row level security was the
 only thing standing in the way), also revokes `EXECUTE` on functions in `public` from `PUBLIC`, which they inherit, and makes future tables, sequences and functions grant them nothing. The API connects as the owner and is not affected; running it again
