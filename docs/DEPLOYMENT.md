@@ -62,6 +62,14 @@ not start without that table.
 ([steps and order](#market-research-run-the-migration-before-merging)). The job itself
 stays off until its three variables are set ([turn it on](#turn-on-market-research)).
 
+**Also, once, on the live database:** run `supabase/migrations/2026-12-05_revoke_api_roles.sql`
+as `postgres` in the Supabase SQL editor. It takes every privilege on `public` away from
+`anon` and `authenticated` (Supabase grants them all by default; row level security was the
+only thing standing in the way), makes future tables grant them nothing, and drops the unused
+`uuid-ossp` extension. The API connects as the owner and is not affected; running it again
+changes nothing. Check: `select count(*) from information_schema.role_table_grants where
+table_schema = 'public' and grantee in ('anon', 'authenticated');` answers `0`.
+
 1. **Check the GitHub environments of the deleted Vercel projects.** The unused Vercel
    projects `personal-web-app` and `backend` were removed (2026-11-23). If the GitHub
    environments they created (`… – backend`, `… – personal-web-app`) are still listed

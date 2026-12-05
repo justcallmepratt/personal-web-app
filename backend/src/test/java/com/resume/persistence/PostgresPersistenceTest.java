@@ -64,6 +64,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PostgresPersistenceTest {
 
     private static final Path INIT_SQL = Path.of("..", "supabase", "init.sql").toAbsolutePath().normalize();
+    private static final Path REVOKE_MIGRATION = Path.of("..", "supabase", "migrations", "2026-12-05_revoke_api_roles.sql")
+            .toAbsolutePath().normalize();
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
@@ -72,7 +74,10 @@ class PostgresPersistenceTest {
             .withDatabaseName("postgres")
             .withUsername("postgres")
             .withPassword("postgres")
-            // Same mechanism docker-compose.yml uses: the image runs it once on first start.
+            // Same mechanism docker-compose.yml uses: the image runs these once on first start,
+            // in file name order, so the Supabase roles exist before init.sql builds the schema.
+            .withCopyFileToContainer(MountableFile.forClasspathResource("postgres-it/00_supabase_roles.sql"),
+                    "/docker-entrypoint-initdb.d/00_supabase_roles.sql")
             .withCopyFileToContainer(MountableFile.forHostPath(INIT_SQL), "/docker-entrypoint-initdb.d/init.sql");
 
     @DynamicPropertySource
@@ -129,6 +134,72 @@ class PostgresPersistenceTest {
                         + "where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity order by 1",
                 String.class);
         assertThat(withoutRls).isEmpty();
+    }
+
+    @Test
+    void anonAndAuthenticatedHoldNoPrivilegeOnAnythingInPublic() {
+        // Row level security is the first layer; this is the second. The roles exist here
+        // (00_supabase_roles.sql) with Supabase's default grants, so init.sql had to revoke them.
+        assertThat(jdbc.queryForObject(
+                "select count(*) from pg_roles where rolname in ('anon', 'authenticated')", Integer.class)).isEqualTo(2);
+        assertThat(jdbc.queryForList(
+                "select table_name || ':' || grantee || ':' || privilege_type from information_schema.role_table_grants "
+                        + "where table_schema = 'public' and grantee in ('anon', 'authenticated')", String.class)).isEmpty();
+        assertThat(jdbc.queryForList(
+                "select routine_name || ':' || grantee from information_schema.routine_privileges "
+                        + "where routine_schema = 'public' and grantee in ('anon', 'authenticated')", String.class)).isEmpty();
+        assertThat(jdbc.queryForList(
+                "select c.relname || ':' || r.rolname || ':' || p.priv "
+                        + "from pg_class c join pg_namespace n on n.oid = c.relnamespace "
+                        + "cross join pg_roles r cross join (values ('USAGE'), ('SELECT'), ('UPDATE')) p(priv) "
+                        + "where n.nspname = 'public' and c.relkind = 'S' and r.rolname in ('anon', 'authenticated') "
+                        + "and has_sequence_privilege(r.rolname, c.oid, p.priv)", String.class)).isEmpty();
+        // has_table_privilege covers privileges that information_schema hides from non-owners.
+        assertThat(jdbc.queryForList(
+                "select c.relname || ':' || r.rolname from pg_class c join pg_namespace n on n.oid = c.relnamespace "
+                        + "cross join pg_roles r where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm') "
+                        + "and r.rolname in ('anon', 'authenticated') and (has_table_privilege(r.rolname, c.oid, 'SELECT') "
+                        + "or has_table_privilege(r.rolname, c.oid, 'INSERT') or has_table_privilege(r.rolname, c.oid, 'UPDATE') "
+                        + "or has_table_privilege(r.rolname, c.oid, 'DELETE') or has_table_privilege(r.rolname, c.oid, 'TRUNCATE') "
+                        + "or has_table_privilege(r.rolname, c.oid, 'REFERENCES') or has_table_privilege(r.rolname, c.oid, 'TRIGGER'))",
+                String.class)).isEmpty();
+    }
+
+    @Test
+    void objectsCreatedLaterInPublicGrantAnonAndAuthenticatedNothing() {
+        // The owner (postgres) creating a table is what Supabase's default privileges act on.
+        try {
+            jdbc.execute("create table later_table (id bigserial primary key)");
+            for (String role : List.of("anon", "authenticated")) {
+                assertThat(jdbc.queryForObject("select has_table_privilege(?, 'later_table', 'SELECT')",
+                        Boolean.class, role)).as("%s SELECT on a new table", role).isFalse();
+                assertThat(jdbc.queryForObject("select has_table_privilege(?, 'later_table', 'INSERT')",
+                        Boolean.class, role)).as("%s INSERT on a new table", role).isFalse();
+                assertThat(jdbc.queryForObject("select has_sequence_privilege(?, 'later_table_id_seq', 'USAGE')",
+                        Boolean.class, role)).as("%s USAGE on a new sequence", role).isFalse();
+            }
+        } finally {
+            jdbc.execute("drop table if exists later_table");
+        }
+    }
+
+    @Test
+    void theRevokeMigrationCanBeRunAgainAndLeavesThemWithNothing() throws Exception {
+        // An existing database gets the revoke from this file; running it twice changes nothing.
+        String migration = Files.readString(REVOKE_MIGRATION);
+        jdbc.execute(migration);
+        jdbc.execute(migration);
+        assertThat(jdbc.queryForObject(
+                "select count(*) from information_schema.role_table_grants "
+                        + "where table_schema = 'public' and grantee in ('anon', 'authenticated')", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject(
+                "select count(*) from pg_extension where extname = 'uuid-ossp'", Integer.class)).isZero();
+    }
+
+    @Test
+    void theUnusedUuidOsspExtensionIsNotInstalled() {
+        assertThat(jdbc.queryForObject(
+                "select count(*) from pg_extension where extname = 'uuid-ossp'", Integer.class)).isZero();
     }
 
     @Test

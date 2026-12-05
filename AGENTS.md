@@ -39,7 +39,7 @@ node .ci-baseline/bin/ci-baseline.mjs check .
 - **Commit messages and PR titles:** `type(scope): imperative summary`, 72 characters or fewer (`node .ci-baseline/bin/ci-baseline.mjs lint-commit`). CI checks PR titles; run `git config core.hooksPath .githooks` to check commits locally.
 - **Dependencies:** prefer LTS lines (Node, Java, Spring Boot). Non-LTS libraries wait about three months after a release.
 - **Tests:** every fix or feature comes with tests. Tests live in `src/test` in each app and `backend/src/test`.
-- **Database:** RLS must stay on for every table (`PostgresPersistenceTest` checks this). The API connects as the owner, and Supabase's anon role must get nothing.
+- **Database:** RLS must stay on for every table (`PostgresPersistenceTest` checks this). The API connects as the owner, and Supabase's anon role must get nothing. Privileges are revoked from `anon` and `authenticated` too (`supabase/migrations/2026-12-05_revoke_api_roles.sql`, also checked by `PostgresPersistenceTest`).
 - **Design:** the HUD design reference is `design/CP2077_DESIGN_BIBLE.html` in `justcallmepratt/engineering-baseline`. It is project-neutral; when the two differ, the code in `frontend/src` wins for this site.
 - **Secrets:** they live only in Railway and Vercel. `.env.example` and `docker-compose.yml` must not carry real or sample credentials.
 

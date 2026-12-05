@@ -1,8 +1,6 @@
 -- Database initialization — matches JPA entity definitions exactly
 -- Used by Docker Compose (supabase/postgres image) for local development
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- profile
 CREATE TABLE IF NOT EXISTS profile (
     id          BIGSERIAL PRIMARY KEY,
@@ -158,3 +156,44 @@ CREATE INDEX IF NOT EXISTS idx_projects_tags_gin    ON projects   USING GIN (tag
 CREATE INDEX IF NOT EXISTS idx_projects_stack_gin   ON projects   USING GIN (stack);
 CREATE INDEX IF NOT EXISTS idx_experience_tech_gin  ON experience USING GIN (technologies);
 CREATE INDEX IF NOT EXISTS idx_profile_skills_gin   ON profile    USING GIN (skills);
+
+-- Second layer behind RLS. Supabase grants anon and authenticated every privilege on new
+-- public tables by default; nothing here should be reachable through its Data API, so take
+-- the grants away, and stop future tables, sequences and functions from getting them.
+-- The block does nothing where those roles do not exist. USAGE on the schema stays: the
+-- roles need it to resolve names, and without table privileges it exposes nothing.
+-- An existing database gets this from supabase/migrations/2026-12-05_revoke_api_roles.sql;
+-- keep the two in step.
+DO $$
+DECLARE
+  api_role text;
+  owner_role text;
+BEGIN
+  -- Only on Supabase: a plain PostgreSQL (tests, Docker Compose) has neither role.
+  FOR api_role IN
+    SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated') ORDER BY rolname
+  LOOP
+    EXECUTE format('REVOKE ALL ON ALL TABLES    IN SCHEMA public FROM %I', api_role);
+    EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM %I', api_role);
+    EXECUTE format('REVOKE ALL ON ALL ROUTINES  IN SCHEMA public FROM %I', api_role);
+
+    -- Objects created later by the roles that normally create them. Supabase sets its
+    -- defaults FOR ROLE postgres and FOR ROLE supabase_admin; ALTER DEFAULT PRIVILEGES
+    -- FOR ROLE needs membership of that role, so a role we are not a member of is
+    -- skipped (with a notice) instead of failing the whole migration.
+    FOR owner_role IN
+      SELECT rolname FROM pg_roles
+      WHERE (rolname = current_user OR rolname IN ('postgres', 'supabase_admin'))
+        AND pg_has_role(current_user, oid, 'MEMBER')
+      ORDER BY rolname
+    LOOP
+      EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON TABLES    FROM %I', owner_role, api_role);
+      EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I', owner_role, api_role);
+      EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM %I', owner_role, api_role);
+    END LOOP;
+  END LOOP;
+
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname IN ('postgres', 'supabase_admin') AND NOT pg_has_role(current_user, oid, 'MEMBER')) THEN
+    RAISE NOTICE 'default privileges of roles you are not a member of were not changed; run this as postgres (or a member of supabase_admin) to cover them';
+  END IF;
+END $$;
