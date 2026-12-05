@@ -1,6 +1,6 @@
 {
   "name": "ci-baseline",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A reusable CI/CD baseline: twelve-factor checks, commit message rules and a deployment pipeline template. No dependencies.",
   "type": "module",
