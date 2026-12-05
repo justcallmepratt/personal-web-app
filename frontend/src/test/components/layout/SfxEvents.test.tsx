@@ -2,26 +2,14 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SfxEvents from '@/components/layout/SfxEvents'
+import { makeFakeAudioContext } from '@/test/helpers/fakeAudio'
 import { resetSfxEngine, setSfx } from '@/lib/sfx'
 import { setFx } from '@/lib/fx'
 
 const made: unknown[] = []
 const started = vi.fn()
-class FakeParam {
-  setValueAtTime() { return this }
-  linearRampToValueAtTime() { return this }
-  exponentialRampToValueAtTime() { return this }
-}
-class FakeContext {
-  state = 'running'
-  currentTime = 0
-  destination = {}
-  constructor() { made.push(this) }
-  resume() { return Promise.resolve() }
-  createGain() { return { gain: new FakeParam(), connect: (n: unknown) => n } }
-  createOscillator() {
-    return { type: '', frequency: new FakeParam(), connect: (n: unknown) => n, start: started, stop: () => {} }
-  }
+const FakeContext = class extends makeFakeAudioContext(started) {
+  constructor() { super(); made.push(this) }
 }
 
 function Page() {
@@ -60,7 +48,7 @@ describe('SfxEvents', () => {
     expect(made).toHaveLength(0)
   })
 
-  it('on a click of a button or link, constructs one context and starts an oscillator', async () => {
+  it('on a click of a button or link, constructs one context and starts one noise tick', async () => {
     setSfx(true)
     render(<Page />)
     expect(made).toHaveLength(0)
