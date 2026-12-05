@@ -26,7 +26,7 @@ Status key: **Fixed** means fixed in the PR that added this file, with tests. **
 | 7 | Low | The API sent no HSTS or Referrer-Policy | Fixed |
 | 8 | Low | Unknown paths and bad input returned 500, and unexpected exceptions were never logged | Fixed |
 | 9 | Low | `docker-compose.yml` fell back to a sample JWT secret and a published admin password hash | Fixed |
-| 10 | Low | Body-size limits on `/api/contact` and `/api/kafka/produce` only check `Content-Length` | Open |
+| 10 | Low | Body-size limits on `/api/contact` and `/api/kafka/produce` only check `Content-Length` | API: Fixed; Next.js routes: Open |
 | 11 | Low | JWT hardening: 24 h tokens, no revocation, a username timing difference | Open |
 | 12 | Low | CORS origin list isn't trimmed, and `allowedHeaders=*` is broader than needed | Open |
 | 13 | Info | Old secrets and stale variables | Owner |
@@ -183,7 +183,9 @@ curl -s $A/actuator/env         # 500
 
 **Fix:** both now use `${VAR:?…}`, so compose refuses to start without them. README updated. This doesn't affect production, which runs on Railway.
 
-## 10. Body-size checks trust `Content-Length` (Low) — Open
+## 10. Body-size checks trust `Content-Length` (Low) — API fixed; Next.js routes open
+
+**Update 2026-12-05:** the Spring API had no limit at all (a 15 MB JSON body was parsed before validation). `RequestSizeLimitFilter` now answers 413 for a declared `Content-Length` over 96 KiB and counts bytes while reading, so a chunked body is cut off too; `LoginRequest` fields have `@Size`. **Still open:** the `frontend` contact route and both `kafka/produce` routes below.
 
 **What:** `frontend/src/app/api/contact/route.ts` and both `kafka/produce` routes reject large bodies by header only. A chunked request skips that check before `request.json()`.
 
@@ -243,3 +245,4 @@ Live check: preflight from `https://evil.example` gets 403, and from `https://ju
 - **Contact flood from many addresses:** added an overall cap, `CONTACT_RATE_LIMIT_GLOBAL_MAX` (default 30 accepted per window).
 - **Login limiter race (#2):** `isBlocked` ran before bcrypt and `recordFailure` after, so a parallel burst all passed the check. `LoginRateLimiter.tryReserve` now checks and counts in one step before the password is verified; a correct password releases its slot. `AdminLoginConcurrencyTest` fires 50 parallel attempts and sees at most the cap (5) reach `matches`.
 - **`validate-email` had no limit:** an unauthenticated DNS lookup per request. Now limited to 30 a minute per client (`VALIDATE_EMAIL_RATE_LIMIT_MAX`, 429 beyond that), and at most 8 lookups run at once (`EMAIL_VALIDATION_MAX_CONCURRENT_LOOKUPS`); when all are busy the MX check is skipped and the endpoint gives its usual fail-open answer. The same bound applies to the MX check on `POST /api/contact`, which is already rate-limited. The 3 s lookup timeout is unchanged.
+- **No request-body limit on the API (#10):** a 15 MB JSON body was fully parsed before validation. `RequestSizeLimitFilter` (before Spring Security) returns 413 in the API's JSON shape for a declared length over `MAX_REQUEST_BODY_BYTES` (default 98,304 = 96 KiB) and counts bytes as they are read, which also stops chunked bodies. 96 KiB admits the largest valid suggestion (50 items of 255 characters, all written as `\uXXXX`, is about 80 KB; `RequestSizeLimitIntegrationTest` computes it). `LoginRequest` now has `@Size` limits (100 and 256).

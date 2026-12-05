@@ -48,6 +48,11 @@ jwt:
 cors:
   allowed-origins: ${CORS_ORIGIN:http://localhost:3000}
 
+request:
+  # Largest request body accepted on /api/**, in bytes. The default (96 KiB) admits the
+  # largest valid admin suggestion with every character escaped as a six-byte \uXXXX.
+  max-body-bytes: ${MAX_REQUEST_BODY_BYTES:98304}
+
 security:
   # How many reverse proxies sit in front of the API. The client address used by the rate
   # limiters is the Nth entry from the RIGHT of X-Forwarded-For, the one the last trusted

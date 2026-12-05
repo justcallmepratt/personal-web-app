@@ -106,6 +106,28 @@ class AdminControllerTest {
     }
 
     @Test
+    void login_withAnOversizedUsernameOrPassword_returns400WithoutCheckingThePassword() throws Exception {
+        for (Map<String, String> body : List.of(
+                Map.of("username", "a".repeat(101), "password", "secret"),
+                Map.of("username", "admin", "password", "p".repeat(257)))) {
+            mockMvc.perform(post("/api/admin/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body)))
+                    .andExpect(status().isBadRequest());
+        }
+        org.mockito.Mockito.verifyNoInteractions(passwordEncoder);
+    }
+
+    @Test
+    void login_withFieldsAtTheLimit_isAccepted() throws Exception {
+        String body = objectMapper.writeValueAsString(Map.of("username", "a".repeat(100), "password", "p".repeat(256)));
+        when(passwordEncoder.matches(any(), any())).thenReturn(false);
+
+        mockMvc.perform(post("/api/admin/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void login_withCorrectCredentials_returnsToken() throws Exception {
         when(passwordEncoder.matches(eq("secret"), any())).thenReturn(true);
         when(jwtUtil.generate("admin")).thenReturn("generated-jwt-token");
