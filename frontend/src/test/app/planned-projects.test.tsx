@@ -82,7 +82,7 @@ describe('planned projects in the content and API', () => {
 describe('/projects page', () => {
   it('lists planned items in their own section, after the real projects', async () => {
     vi.stubEnv('BACKEND_URL', '')
-    render(await ProjectsPage({ searchParams: Promise.resolve({}) }))
+    render(await ProjectsPage())
     const section = screen.getByRole('region', { name: /in the works/i })
     for (const p of plannedProjects) {
       expect(within(section).getByRole('heading', { level: 3, name: p.name })).toBeInTheDocument()
@@ -96,12 +96,12 @@ describe('/projects page', () => {
   it('shows no section when there are no planned items or the getter fails', async () => {
     vi.stubEnv('BACKEND_URL', '')
     vi.spyOn(api, 'getPlannedProjects').mockResolvedValueOnce([])
-    const { unmount } = render(await ProjectsPage({ searchParams: Promise.resolve({}) }))
+    const { unmount } = render(await ProjectsPage())
     expect(screen.queryByText(/in the works/i)).not.toBeInTheDocument()
     unmount()
 
     vi.spyOn(api, 'getPlannedProjects').mockRejectedValueOnce(new Error('boom'))
-    render(await ProjectsPage({ searchParams: Promise.resolve({}) }))
+    render(await ProjectsPage())
     expect(screen.queryByText(/in the works/i)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: projects[0].title })).toBeInTheDocument()
   })
@@ -109,7 +109,7 @@ describe('/projects page', () => {
   it('with no projects shows the notice and no journal nav, and still lists planned items', async () => {
     vi.stubEnv('BACKEND_URL', '')
     vi.spyOn(api, 'getProjects').mockResolvedValueOnce([])
-    render(await ProjectsPage({ searchParams: Promise.resolve({}) }))
+    render(await ProjectsPage())
     expect(screen.getByText('// No projects loaded //')).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Project entries' })).not.toBeInTheDocument()
     const section = screen.getByRole('region', { name: /in the works/i })

@@ -1,5 +1,6 @@
-import JournalLayout, { journalHeadingId, type JournalEntry } from '@/components/ui/JournalLayout'
-import { entrySlugs, fmtRange, resolveEntry } from '@/lib/experience'
+import JournalLayout, { type JournalEntry } from '@/components/ui/JournalLayout'
+import { entrySlugs, fmtRange } from '@/lib/experience'
+import { journalHeadingId } from '@/lib/journal'
 import type { Experience } from '@/lib/types'
 import { ExperienceEntryCard } from './ExperienceTimeline'
 
@@ -7,12 +8,11 @@ const PARAM = 'entry'
 
 /**
  * The career log as a journal: a list of roles with the selected role's detail
- * beside it from lg up, and the stacked timeline below that and on paper.
- * `selected` is the raw `?entry=` value.
+ * beside it where there is room and scripting, and the stacked timeline
+ * otherwise and on paper. The selection comes from `?entry=` in the browser
+ * (see JournalLayout).
  */
-export default function ExperienceJournal({
-  items, selected,
-}: { items: Experience[]; selected?: string | string[] }) {
+export default function ExperienceJournal({ items }: { items: Experience[] }) {
   const slugs = entrySlugs(items)
   const entries: JournalEntry[] = items.map((e, i) => ({
     id: slugs[i],
@@ -21,7 +21,7 @@ export default function ExperienceJournal({
     meta: e.company,
     accent: e.current ? 'red' : 'teal',
     detail: (
-      <div className="pl-8 lg:pl-0 print:pl-8">
+      <div className="pl-8 journal:pl-0 print:pl-8">
         <ExperienceEntryCard e={e} leftAligned headingId={journalHeadingId(PARAM, slugs[i])} />
       </div>
     ),
@@ -29,7 +29,7 @@ export default function ExperienceJournal({
     adornment: (
       <span
         aria-hidden
-        className="lg:hidden print:block absolute left-0 top-4 -translate-x-1/2 w-3 h-3 rotate-45 bg-cp-teal"
+        className="journal:hidden print:block absolute left-0 top-4 -translate-x-1/2 w-3 h-3 rotate-45 bg-cp-teal"
         style={{ boxShadow: '0 0 12px #55EAD4' }}
       />
     ),
@@ -37,12 +37,11 @@ export default function ExperienceJournal({
   return (
     <JournalLayout
       entries={entries}
-      selected={resolveEntry(slugs, selected)}
       basePath="/experience"
       param={PARAM}
       navLabel="Experience entries"
       stackedBackdrop={
-        <div aria-hidden className="lg:hidden print:block absolute left-4 top-0 bottom-0 w-px bg-cp-border" />
+        <div aria-hidden className="journal:hidden print:block absolute left-4 top-0 bottom-0 w-px bg-cp-border" />
       }
     />
   )

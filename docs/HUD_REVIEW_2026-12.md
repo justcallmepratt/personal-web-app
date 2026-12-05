@@ -68,15 +68,15 @@ No finding was rated high.
 | Every stacked entry was a region landmark. | Fixed (#149). `article`. |
 | Focus might be lost if the loading fallback replaced the page on selection. | Note. Not reproduced: in Chromium focus stayed on the link. |
 | A bookmarked `?entry=` silently falls back to the first entry when a slug changes (a rename, or a second entry with the same company and role). | Note. |
-| The page renders per request instead of statically, so the links work without JavaScript. | Note. A trade-off, stated in the PR. |
+| The page renders per request instead of statically, so the links work without JavaScript. | Fixed. `/experience` is static again (`○` in the build). It no longer reads `searchParams`; the browser picks the `?entry=` role with `useSearchParams`, and the list links update the URL with `history.pushState`. |
 
 ## Journal layout on `/projects` (#151)
 
 | Finding | Status |
 |---|---|
-| With JavaScript off, `/projects`, `/experience` and `/skills` show only the loading skeleton. The pages render per request, so Next streams them behind the root `app/loading.tsx` boundary and the real content stays in a hidden element that a script reveals. Removing `projects/loading.tsx` alone did not change this. | Ask. The comment in both journal pages says plain links work without JavaScript, which is not true today. Either make the pages static again and select the entry on the client, or drop the root loading boundary. |
+| With JavaScript off, `/projects`, `/experience` and `/skills` show only the loading skeleton. | Partly fixed, one Ask left. Fixed: `/projects` and `/experience` are static, every entry is in the HTML, and without scripting (`@media (scripting: enabled)` is false) the journal is the stacked list with the entry list hidden, so all content is reachable. Not fixed: the skeleton still shows. `/skills` was already static, so the page being dynamic was not the whole cause. Any route with a `loading.tsx` (the root one wraps every page) is prerendered with its content in a hidden element that a script reveals, so with JavaScript off the skeleton stays and the content stays hidden. Checked in a scratch build: with every `loading.tsx` deleted, the three pages show their real content with JavaScript off. Ask: delete `app/loading.tsx` and the per-route `loading.tsx` files (the same applies to `/` and `/credits`), or accept the skeleton for no-JS visitors. |
 | `/projects?entry=` URLs were reported to inherit the home page canonical. | Note. Not reproduced: `projects/layout.tsx` sets the canonical to `/projects`, and the served HTML has it. |
-| `/projects` now renders per request, so a slow or failed API call costs each visitor up to the fetch timeout instead of one revalidation. | Note. Same trade-off as `/experience`. |
+| `/projects` now renders per request, so a slow or failed API call costs each visitor up to the fetch timeout instead of one revalidation. | Fixed. `/projects` is static again; the fetch is revalidated, not per visitor. |
 | Titles with no ASCII letters or digits all get the slug `entry-<id>`. | Note. Unique, but not readable. |
 | `resolveEntry` edge values, the empty projects page and `aria-labelledby` targets had no tests. | Fixed (#151). |
 
