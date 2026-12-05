@@ -23,7 +23,7 @@ export default function SkillsChart({ skills }: { skills: Skill[] }) {
 
   return (
     <div className="space-y-6">
-      <div role="group" aria-label="Filter skills by category" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter skills by category" className="noscript:hidden flex flex-wrap gap-2">
         {filters.map((f) => (
           <button
             key={f}

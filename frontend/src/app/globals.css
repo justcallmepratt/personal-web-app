@@ -8,6 +8,15 @@
    page they would win over `print:block` and `print:hidden` when printing. */
 @custom-variant journal (@media screen and (min-width: 64rem) and (scripting: enabled));
 
+/* `noscript:` applies only where scripting is off: controls that need a script
+   (the HUD buttons, the menu button, the skills filter) are hidden there, since
+   they would do nothing. A browser without `@media (scripting)` (Chrome < 120,
+   Firefox < 113, Safari < 17) evaluates this as false, so it keeps every
+   control, which is right: it is almost certainly running the script. It is
+   only ever used to hide, never to show, and it is not screen-only, so it
+   cannot put anything on paper that `print:hidden` removed. */
+@custom-variant noscript (@media (scripting: none));
+
 @theme {
   /* Contrast on #000 / cp-panel / HUD panel #111318 (WCAG AA text needs 4.5:1).
      cp-red is the text-safe neon red: 5.78 / 5.43 / 5.11. The original deep
@@ -362,7 +371,11 @@ html:not([data-fx="off"]) .hud-fringe {
   text-shadow: -1px 0 #FF2E5766, 1px 0 #55EAD466;
 }
 
-/* Hidden unless the motion block below turns it on. */
+/* Hidden unless the motion block below turns it on, and never without a
+   script: only a script marks the visit as booted (FX_INIT_SCRIPT), so with
+   scripting off the overlay would cover every page for its whole run. This sits
+   after the motion block's rule at equal specificity, so it wins. A browser
+   without `@media (scripting)` skips it and keeps the old behaviour. */
 .boot-screen {
   display: none;
   position: fixed;
@@ -758,5 +771,23 @@ html[data-hud="quiet"] .cursor-glow {
   .resume h2,
   .resume h3 {
     break-after: avoid;
+  }
+}
+
+/* No script, no boot screen (see the note on .boot-screen). */
+@media (scripting: none) {
+  html:not([data-fx="off"]):not([data-booted]) .boot-screen {
+    display: none;
+  }
+}
+
+/* The no-script link list in the header (Navbar.tsx) is tall, so the header
+   must not stick below the desktop breakpoint while it is there. Keyed on the
+   list itself, not on a media query: a <noscript> has element children only
+   when the browser parsed it, i.e. scripting is off, so this holds in browsers
+   without `@media (scripting)` too and never matches with a script running. */
+@media (max-width: 63.999rem) {
+  .site-header:has(noscript > ul) {
+    position: static;
   }
 }

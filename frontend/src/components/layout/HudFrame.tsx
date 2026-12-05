@@ -61,7 +61,8 @@ function subscribeLoad(onChange: () => void) {
 // Navigation Timing API.
 // The "screen" around the page: a backdrop glow that follows the pointer,
 // corner brackets, a scroll gauge and a status bar. Everything but the FX
-// button is decorative and hidden from assistive tech. Scroll and pointer
+// button is decorative and hidden from assistive tech. The three buttons need
+// a script, so they are hidden (`noscript:`) when scripting is off. Scroll and pointer
 // updates write straight to the DOM so they never re-render React.
 export default function HudFrame({ build }: { build?: string }) {
   const pathname = usePathname()
@@ -178,7 +179,7 @@ export default function HudFrame({ build }: { build?: string }) {
           aria-keyshortcuts="Control+K Meta+K"
           data-sfx-silent
           onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-          className="ml-auto md:ml-0 inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-yellow hover:text-cp-teal focus-visible:-outline-offset-2 whitespace-nowrap"
+          className="ml-auto md:ml-0 noscript:hidden inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-yellow hover:text-cp-teal focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           Jump<span className="sr-only"> to a page</span>
           <span aria-hidden="true" className="hidden sm:inline">&nbsp;[ctrl k]</span>
@@ -187,7 +188,7 @@ export default function HudFrame({ build }: { build?: string }) {
           type="button"
           aria-pressed={fxOn}
           onClick={() => setFx(!fxOn)}
-          className="inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
+          className="noscript:hidden inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           FX<span className="sr-only"> visual effects</span>
           <span aria-hidden="true">: {fxOn ? 'on' : 'off'}</span>
@@ -201,7 +202,7 @@ export default function HudFrame({ build }: { build?: string }) {
             setSfx(!sfxOn)
             if (!sfxOn) playSfx('on')
           }}
-          className="inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
+          className="noscript:hidden inline-flex items-center min-h-7 px-2 cursor-pointer uppercase tracking-[0.16em] text-cp-teal hover:text-cp-yellow focus-visible:-outline-offset-2 whitespace-nowrap"
         >
           SFX<span className="sr-only"> interface sounds</span>
           <span aria-hidden="true">: {sfxOn ? (sfxMuted ? 'muted' : 'on') : 'off'}</span>

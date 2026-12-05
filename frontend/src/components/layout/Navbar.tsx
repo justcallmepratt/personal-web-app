@@ -33,7 +33,7 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur bg-cp-dark/80 border-b border-cp-border print:hidden">
+    <header className="site-header sticky top-0 z-40 backdrop-blur bg-cp-dark/80 border-b border-cp-border print:hidden">
       <nav aria-label="Primary">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
@@ -51,7 +51,7 @@ export default function Navbar() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls={MOBILE_MENU_ID}
-            className="lg:hidden flex items-center justify-center min-w-[44px] min-h-[44px] text-cp-red text-xs uppercase tracking-widest"
+            className="lg:hidden noscript:hidden flex items-center justify-center min-w-[44px] min-h-[44px] text-cp-red text-xs uppercase tracking-widest"
             onClick={() => setOpen((o) => !o)}
           >
             {open ? '✕' : '≡ MENU'}
@@ -80,6 +80,34 @@ export default function Navbar() {
             })}
           </ul>
         </div>
+
+        {/* Without a script the toggle above cannot open anything (and is hidden
+            by `noscript:`), so the links are in the page itself. A <noscript>
+            element is parsed as markup only when scripting is off: with a script
+            the browser treats it as text, so the links exist once, in the drawer
+            below. globals.css stops the header sticking while this list is parsed (it is tall). */}
+        <noscript>
+          <ul className="lg:hidden border-t border-cp-red-deep bg-cp-panel">
+            {links.map((l) => {
+              const active = pathname === l.href
+              return (
+                <li key={l.href}>
+                  <NavLink
+                    href={l.href}
+                    external={l.external}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center min-h-[52px] px-4 focus-visible:-outline-offset-4 text-xs uppercase tracking-widest border-b border-cp-border transition-colors ${
+                      active ? 'text-cp-red' : 'text-cp-text active:text-cp-red'
+                    }`}
+                  >
+                    {active && <span aria-hidden="true" className="mr-2 text-cp-red">▮</span>}
+                    {l.label}
+                  </NavLink>
+                </li>
+              )
+            })}
+          </ul>
+        </noscript>
 
         {/* Mobile drawer — 44 px min touch targets per link */}
         {open && (
