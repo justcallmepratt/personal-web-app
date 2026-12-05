@@ -169,6 +169,16 @@ DECLARE
   api_role text;
   owner_role text;
 BEGIN
+  -- PostgreSQL grants EXECUTE on every function to PUBLIC, and anon and authenticated are
+  -- members of PUBLIC, so revoking from them alone leaves functions callable. Take it away
+  -- from PUBLIC; the API connects as the owner and trigger functions need no grant. This
+  -- runs with or without the Supabase roles. Functions created later in public are
+  -- executable by PUBLIC again by default (a per-schema default cannot remove that), so
+  -- each new function must be followed by its own REVOKE EXECUTE ... FROM PUBLIC;
+  -- PostgresPersistenceTest enforces it.
+  REVOKE EXECUTE ON ALL ROUTINES IN SCHEMA public FROM PUBLIC;
+  RAISE NOTICE 'revoked EXECUTE on routines in public from PUBLIC';
+
   -- Only on Supabase: a plain PostgreSQL (tests, Docker Compose) has neither role.
   FOR api_role IN
     SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated') ORDER BY rolname
