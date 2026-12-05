@@ -55,6 +55,13 @@ cost, and the network is not homogeneous.
 - [ ] **Alerts on symptoms users feel** (errors, latency), not on every cause.
 - [ ] **No secrets or personal data in logs.**
 
+## Documentation
+
+- [ ] **The README matches what shipped:** quick start ends in output a reader can check,
+      the architecture diagram shows real and demo data, `make` commands and links work,
+      and performance targets and results are current. A sprint is not done until it does.
+- [ ] **The Architecture section of the README** describes the deployed system, not the planned one.
+
 ## Security
 
 - [ ] Secrets come from the platform. None are in the repo, the image or the logs.
