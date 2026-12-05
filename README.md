@@ -39,6 +39,7 @@ as a separate Vercel project at https://athllinkmvp-demo.vercel.app/ (sample dat
 It is not a micro-frontend; see [Athlink demo](docs/DEPLOYMENT.md#athlink-demo).
 
 **Live:** https://justcallmepratt.dev  
+**Documentation index and open review items:** [`docs/README.md`](docs/README.md)  
 **Kafka live demo:** https://justcallmepratt.dev/projects/kafka  
 **Deployment, configuration and outstanding work:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)  
 **Code layout:** [`docs/CODEBASE_STRUCTURE.md`](docs/CODEBASE_STRUCTURE.md)  
