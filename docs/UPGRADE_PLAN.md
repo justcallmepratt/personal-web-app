@@ -6,7 +6,13 @@ Quarterly check run on **2027-01-01**. Report only: nothing was upgraded. Policy
 
 Node 22 ("Jod") is in Maintenance LTS and reaches end of life in under 4 months. We run it in CI (`ci.yml`, six jobs), `frontend/Dockerfile` (`node:22-alpine`, two stages) and `tools/jobsync-importer` (`engines: >=22`). The current Active LTS is **Node 26 ("Lithium")**, which became LTS on 2026-10-28. Under the owner policy it is the target. Node 24 is already in Maintenance, so it is not a stop on the way.
 
-Nothing else we run is out of support today.
+Nothing else we run is out of support today, but there is one open high-severity advisory (next section).
+
+## Open security alerts (Dependabot, checked 2027-01-01)
+
+These outrank everything below because they are advisories, not schedule.
+- **High: `io.jsonwebtoken:jjwt-impl` (backend).** Memory exhaustion through unbounded JWE decompression. GitHub lists **no patched version**, and 0.13.0 is the latest release, so there is no upgrade to take. Check whether the backend ever parses encrypted (JWE) tokens. If it only verifies signed JWTs, the exposure is likely small, but confirm in code and record it in `docs/SECURITY_REVIEW.md`. Otherwise cap token size at the edge. Watch the [jjwt releases](https://github.com/jwtk/jjwt/releases) for a fix. Effort: S.
+- **Medium and low: `minimatch` (frontend, admin, kafka lockfiles).** Fixed in 11.0.25 (CPU use while compiling patterns, and two cache-key issues). It is a transitive build and lint dependency, not shipped to users. Dependabot security updates are exempt from the wait, so expect a PR, or refresh the lockfiles. Effort: S.
 
 ## Outstanding major upgrades
 
